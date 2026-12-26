@@ -20,6 +20,11 @@ const isPhoto = section.collection === 'outside';
 <Layout title={(slug ? entries[0].data.title : section.title) + ' | Vitaly Kirshchenya'} description={section.description} carousel={entries.length > 0}>
   <main id="main" class="wrap">
     <header class="page-intro"><h1>{section.title}</h1><p>{section.description}</p></header>
+    {isPhoto && !slug && <a class="record-link" href="/vinyl/">
+      <span class="record-stack" aria-hidden="true"><img src="/vinyl/covers/vinyl-2756.webp" width="72" height="72" alt="" loading="lazy" /><img src="/vinyl/covers/vinyl-2816.webp" width="72" height="72" alt="" loading="lazy" /><img src="/vinyl/covers/vinyl-2844.webp" width="72" height="72" alt="" loading="lazy" /></span>
+      <span><strong>Our Records</strong><small>Explore the 112 records Anna and I collect together.</small></span>
+      <span aria-hidden="true">↗</span>
+    </a>}
     {entries.length > 0 && <section class={'carousel ' + section.css} aria-label={section.title}>
       <div class="carousel-toolbar" hidden>
         {isPhoto ? <div class="photo-picker" role="group" aria-label="Choose a story">

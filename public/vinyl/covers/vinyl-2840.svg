@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="660" viewBox="0 0 660 660" role="img" aria-label="Nirvana — Nevermind">
+ <defs>
+  <linearGradient id="pool" x2="0" y2="1"><stop stop-color="#28c9d8"/><stop offset="0.6" stop-color="#075da9"/><stop offset="1" stop-color="#0b225e"/></linearGradient>
+  <pattern id="wave" width="360" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><path d="M0 9Q90 -9 180 9T360 9" stroke="#a0ffff" stroke-width="2" fill="none"/></pattern>
+ </defs>
+ <rect width="660" height="660" fill="url(#pool)"/><rect width="660" height="660" fill="url(#wave)" opacity=".43"/>
+ <g fill="none" stroke="#defbff"><circle cx="330" cy="327" r="141" stroke-width="9"/><circle cx="330" cy="327" r="114" stroke-width="2"/><circle cx="330" cy="327" r="56" stroke-width="2"/><circle cx="330" cy="327" r="8" fill="#defbff"/></g>
+ <g fill="#e1fbff" text-anchor="middle"><text font-family="Georgia,serif" x="330" y="134" font-size="116" letter-spacing="-6">NIRVANA</text><text x="330" y="602" font-family="sans-serif" font-weight="bold" letter-spacing="10" font-size="65">NEVERMIND</text></g>
+</svg>

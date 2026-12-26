@@ -15,3 +15,11 @@ For a new image, run `node scripts/prepare-photo.js /absolute/path/to/photo.webp
 ## Local checks
 
 Run `npm test`, `npm run check:bundle` and `npm run dev` as needed. The postdeploy check covers the four pages and all original image digests.
+
+## Our Records
+
+The portfolio serves the vinyl room from `public/vinyl/` at `/vinyl/`. The home page and Outside Work both link to it in Astro and the static fallback. Assets use relative paths. The room runs independently of the editorial database. Record links use `/vinyl/#record/<key>`.
+
+Edit `public/vinyl/collection.js` to update the catalogue. Keep existing keys stable. The initial import has 112 records, 106 with a reference vinyl track order and six with a single ordered list. A list of length one in `sides` means the side break is unknown. Use `edition` to cite the reference pressing. Preserve the `byTrack` flag wherever the vinyl order differs from the Spotify album. For an unlinked release use an empty `spotify` value and omit per-song streams. Guests can search Spotify and pair local files.
+
+Only optimized sleeve assets belong in the site. Keep camera files, personal inventory links, audio, login credentials and local playback sessions out of source control. The portfolio guest player uses Spotify Embed. Premium sign-in is disabled on this host pending a confirmed callback for this domain. Run `npm test` and `npm run check:bundle` after changes.

@@ -214,3 +214,26 @@ small { display: block; font-size: 13px; margin-top: 5px; }
   .carousel.ready .slides { display: block; overflow: visible; height: auto !important; }
   .essay h2, .slide h2 { break-after: avoid; }
 }
+
+.record-link {
+  display:flex;
+  align-items:center;
+  gap:clamp(20px,4vw,48px);
+  padding:clamp(24px,3vw,44px) 0;
+  border-bottom:1px solid var(--line);
+}
+.directory + .record-link { border-top:1px solid var(--line);border-bottom:0; }
+.record-link strong {display:block;font-size:clamp(24px,2.4vw,34px);font-weight:550;letter-spacing:-.05em}
+.record-link small {display:block;font-size:clamp(15px,1.3vw,18px);color:var(--muted);margin-top:5px;line-height:1.4}
+.record-link > span:last-child {color:var(--accent);font-size:23px;margin-left:auto}
+.record-stack {display:flex;isolation:isolate;flex-shrink:0;padding:5px}
+.record-stack img {width:clamp(46px,6vw,80px);height:auto;box-shadow:0 3px 8px #170f0b3b;border-radius:1px}
+.record-stack img + img {margin-left:clamp(-40px,-3vw,-23px)}
+.record-stack img:first-child {transform:rotate(-9deg);z-index:2}
+.record-stack img:nth-child(2) {z-index:1;transform:translateY(-4px)}
+.record-stack img:last-child {transform:rotate(8deg)}
+@media(max-width:480px) {
+  .record-link {gap:12px}
+  .record-link small {font-size:14px}
+  .record-stack img + img {margin-left:-29px}
+}
