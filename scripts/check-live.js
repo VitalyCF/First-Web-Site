@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import media from "../media.json" with { type: "json" };
 
@@ -8,7 +9,8 @@ const pages = [
   ["/", "Kirshchenya"],
   ["/projects", "AI Wordcards"],
   ["/work-notes", "Work Journal"],
-  ["/outside-work", "Outside Work"]
+  ["/outside-work", "Outside Work"],
+  ["/vinyl/", "Our Records"]
 ];
 
 async function verify(path, checkResponse) {
@@ -26,8 +28,33 @@ async function verify(path, checkResponse) {
 }
 
 for (const [path, heading] of pages) {
-  await verify(path, async response => assert.ok((await response.text()).includes(heading), path));
+  await verify(path, async response => {
+    const html = await response.text();
+    assert.ok(html.includes(heading), path);
+    if (path === "/" || path === "/outside-work") assert.match(html, /href="\/vinyl\/"/);
+    if (path === "/vinyl/") assert.ok(html.includes('src="collection.js"'));
+  });
 }
+
+// Relative asset URLs require a trailing slash even when a visitor omits it.
+await verify("/vinyl", async response => {
+  assert.equal(new URL(response.url).pathname, "/vinyl/");
+  assert.ok((await response.text()).includes("Our Records"));
+});
+
+const vinyl = new URL("../public/vinyl/", import.meta.url);
+const files = (await readdir(vinyl, { recursive: true }))
+  .filter(name => /\.(webp|svg|jpe?g|png|js|css|ttf)$/i.test(name));
+for (let i = 0; i < files.length; i += 6) {
+  await Promise.all(files.slice(i, i + 6).map(async name => {
+    const expected = await readFile(new URL(name, vinyl));
+    await verify("/vinyl/" + name, async response => {
+      const actual = Buffer.from(await response.arrayBuffer());
+      assert.ok(actual.equals(expected), "Stale or invalid vinyl asset " + name);
+    });
+  }));
+}
+console.log("Verified " + files.length + " vinyl assets including all covers.");
 
 for (const [key, item] of Object.entries(media)) {
   await verify("/media/" + key, async response => {

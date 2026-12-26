@@ -14,7 +14,7 @@ For a new image, run `node scripts/prepare-photo.js /absolute/path/to/photo.webp
 
 ## Local checks
 
-Run `npm test`, `npm run check:bundle` and `npm run dev` as needed. The postdeploy check covers the four pages and all original image digests.
+Run `npm test`, `npm run check:bundle` and `npm run dev` as needed. The postdeploy check covers the five pages, both links to the collection, the `/vinyl` redirect, all vinyl assets and all original image digests.
 
 ## Our Records
 
