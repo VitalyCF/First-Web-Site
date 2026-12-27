@@ -1,4 +1,4 @@
-name: Check a prepared Spotify player and confirm single touch gestures
+name: Test prepared WebKit playback and browsing on six displays
 on:
   push:
     branches: [vinyl/verify-alpine-26b1e4d]

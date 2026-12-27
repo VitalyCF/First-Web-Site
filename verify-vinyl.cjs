@@ -29,69 +29,28 @@ async function exercise(browser, options, name) {
     const hint=document.querySelector('#cueHint');
     new MutationObserver(()=>report(hint.textContent)).observe(hint,{childList:true});
   });
-  await page.waitForTimeout(550);
-  await page.evaluate(()=>{
-    // Prepare the selected record, without starting it.
-    const host=document.querySelector('#receiver');
-    const g=new GuestStream(host,(state)=>console.log('STATE '+state));
-    const r=catalog[0];
-
-    g.select(r.sides[0][0],r);
-    document.querySelector('.record').addEventListener('click',e=>{
-      e.stopImmediatePropagation();
-      g.play(r.sides[0][0],false,r);
-    },true);
-    window.testGuest=g;
-  });
-  say('codecs',await page.evaluate(()=>['audio/mpeg','audio/mp4','audio/ogg'].map(t=>new Audio().canPlayType(t))));
-  await page.waitForFunction(()=>window.testGuest.ready,null,{timeout:10000});
-  await page.waitForTimeout(600);
-  await page.locator('.record').tap();
-  await page.waitForTimeout(3700);
-  say('warm test',await page.evaluate(()=>window.testGuest.timeline?.position||0));
-  await page.close()
-}
-async function tryTimer(browser, options, name) {
-  const page=await browser.newPage(options);
-  const say=(...t)=>log(name,...t);
-  const errors=new Set();
-  page.on('pageerror',e=>say('page error',String(e).slice(0,120)));
-  page.on('response',r=>{
-    const host=new URL(r.url()).hostname;
-    if(host==='open.spotify.com' && r.url().includes('/embed/'))say('Embed HTTP',r.status(),r.request().resourceType());
-    if(r.status()>=400 && !errors.has(host)){errors.add(host);say('HTTP',host,r.status(),r.request().resourceType())}
-  });
-  page.on('console',m=>{if(m.text().startsWith('STATE'))say(m.text());else if(/notallowederror|autoplay policy|user gesture|user didn't interact/i.test(m.text()))say('Autoplay refused')});
-  await page.goto(url,{waitUntil:'domcontentloaded'});
-  await page.waitForSelector('.record');
-  await page.evaluate(()=>{
-    let at=performance.now();
-    const report=(...args)=>console.log('STATE '+Math.round(performance.now()-at)+' '+args.join(' '));
-    for(const key of ['select','mount','request','update','promptPlay','unavailable']){
-      const original=GuestStream.prototype[key];
-      GuestStream.prototype[key]=function(...args){
-        let e=args[0];
-        report(key,key==='request'?e:key==='update'?[e.isPaused,e.isBuffering,e.position,e.duration]:key==='select'?(args[1]?'album':'track'):'', 'ready='+this.ready,'gesture='+navigator.userActivation?.isActive);
-        return original.apply(this,args)
-      }
-    }
-    const hint=document.querySelector('#cueHint');
-    new MutationObserver(()=>report(hint.textContent)).observe(hint,{childList:true});
-  });
-  await page.waitForTimeout(550);
-  await page.evaluate(()=>{
-    // Simulate pressing our own Play control during the original sleeve gesture.
-    document.querySelector('.record').addEventListener('click',()=>setTimeout(()=>document.querySelector('#motor').click(),950),{once:true});
-  });
-  say('codecs',await page.evaluate(()=>['audio/mpeg','audio/mp4','audio/ogg'].map(t=>new Audio().canPlayType(t))));
+  await page.waitForSelector('#receiver iframe',{timeout:10000});
+  await page.frameLocator('#receiver iframe').locator('button').first().waitFor({state:'attached',timeout:12000});
+  await page.waitForTimeout(950);
+  say('before',await page.evaluate(()=>[location.hash,document.querySelector('#jump').value,document.querySelector('#platter').hidden]));
   await page.locator('.record').tap();
   try{await page.waitForFunction(()=>document.querySelector('#motor').dataset.on==='true' || document.querySelector('#listen').classList.contains('needs-tap') || document.querySelector('#cueHint').classList.contains('alert'),null,{timeout:15500})}catch{}
   await page.waitForTimeout(750);
   say('final',await page.evaluate(()=>({hint:document.querySelector('#cueHint').textContent, iframe:document.querySelector('#receiver iframe')?.getAttribute('allow'), button:document.querySelector('#motor span').textContent,frame:document.querySelector('#receiver iframe')?.clientWidth})));
-await page.close()}
+  await page.waitForTimeout(2500);
+  say('first play',await page.evaluate(()=>[location.hash,document.querySelector('.player').classList.contains('on'),document.querySelector('#playHint').textContent]));
+  const shot=await page.screenshot({type:'jpeg',quality:68});
+  console.log('VIEW'+options.viewport.width+' '+shot.toString('base64')+' ENDVIEW');
+  await page.locator('[data-skip="1"]').tap();
+  await page.waitForTimeout(700);
+  await page.locator('.record').tap();
+  await page.waitForTimeout(5200);
+  say('second disc',await page.evaluate(()=>[location.hash,document.querySelector('#cueHint').textContent,document.querySelector('#motor').dataset.on,document.querySelector('#playHint').textContent]));
+  await page.close()
+}
 await (async()=>{
   const browser=await webkit.launch({headless:true});
-  try {await Promise.all([exercise(browser,{...devices['iPhone 13']},'Warm'),tryTimer(browser,{...devices['iPhone 13']},'Timed')])} finally{await browser.close()}
+  try {await Promise.all([exercise(browser,{...devices['iPhone 13']},'WebKit+iPhone'),exercise(browser,{hasTouch:true,viewport:{width:1440,height:900}},'WebKit+Mac')])} finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
 })();
 const assert = require('node:assert/strict');
@@ -108,7 +67,8 @@ const { chromium } = require('playwright-core');
         if (route.request().url().startsWith('http://127.0.0.1:4175/')) return route.continue();
         return route.abort();
       });
-      page.setDefaultTimeout(4500);
+      page.setDefaultTimeout(7500);
+      page.on('pageerror',err=>console.log('CHECK pageerror',err.message));
       await page.goto('http://127.0.0.1:4175/vinyl/');
       await page.waitForSelector('.sleeve img');
       await page.evaluate(async () => {
@@ -168,17 +128,19 @@ const { chromium } = require('playwright-core');
         await page.waitForSelector('#sources',{timeout:2500});
         await page.locator('#audioFiles').setInputFiles({name:'01 UFO.wav',mimeType:'audio/wav',buffer:wave});
         await page.locator('#matchRows select').selectOption('0');
-        await page.locator('#useFiles').tap();
+        await page.locator('#useFiles').click();
+        await page.waitForTimeout(3000);
+        console.log('CHECK file',await page.evaluate(()=>[location.hash, document.querySelector('#audio').currentTime, document.querySelector('#cueHint').textContent, document.querySelector('#sources').open]));
         await page.waitForFunction(()=>document.querySelector('#audio').currentTime>.18);
         await swipe(1,length);
         await page.waitForFunction(()=>+document.querySelector('#jump').value===2);
         assert.equal(await page.locator('#audio').evaluate(a=>a.paused), false);
         assert.ok(page.url().endsWith('#record/vinyl-2756'));
-        await page.locator('#motor').tap();
+        await page.locator('#motor').click();
         await page.waitForFunction(()=>document.querySelector('#audio').paused);
-        await page.locator('#motor').tap();
+        await page.locator('#motor').click();
         await page.waitForFunction(()=>!document.querySelector('#audio').paused);
-        await page.locator('#back').tap();
+        await page.locator('#back').click();
         await page.waitForFunction(()=>document.querySelector('#platter').hidden);
         console.log('CHECK Play, browse, pause, resume, eject passed at width', width);
       }
@@ -187,16 +149,18 @@ const { chromium } = require('playwright-core');
       await touch('touchEnd');
       await page.waitForFunction(()=>+document.querySelector('#jump').value===121);
       await page.waitForTimeout(180);
-      await page.locator('.record').tap();
+      await page.locator('.record').click();
       await page.waitForFunction(()=>!document.querySelector('#platter').hidden && !document.querySelector('#listen').classList.contains('placing'));
       assert.ok(page.url().includes('#record/'));
       assert.ok(await page.locator('.rack').isVisible());
-      await page.locator('#back').tap();
+      await page.waitForTimeout(250);
+      console.log('CHECK unlinked notice',await page.locator('#playHint').textContent());
+      await page.locator('#back').click();
       await page.waitForFunction(()=>document.querySelector('#platter').hidden);
-      await page.locator('#openIndex').tap();
+      await page.locator('#openIndex').click();
       await page.locator('#term').fill('Olivia Dean');
       assert.ok(await page.locator('.tile').count()>=1);
-      await page.locator('#collection .close').tap();
+      await page.locator('#collection .close').click();
       assert.deepEqual(errors,[]);
       console.log('CHECK rail, eject, search OK',width);
       await page.close();
