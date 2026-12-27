@@ -323,7 +323,7 @@ const canListen=()=>localMode()||!!catalog[deckID].spotify;
 const guestMode=()=>!localMode()&&!stream.connected;
 const touchApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||
  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-// WebKit needs play() on a ready controller inside the original tap.
+// Warm the WebKit Embed in advance. The needle drop is the only cue to play.
 const prepareOnShelf=/AppleWebKit/.test(navigator.userAgent)&&(touchApple||!/Chrome|Chromium|Android/.test(navigator.userAgent));
 let previewTimer,preview=-1,queued=null;
 function discardPreview(){
@@ -354,6 +354,7 @@ function preparePreview(){
      queued.api=guest.api;player=queued
    }
    preview=active;
+   player.panel.inert=true;
    player.select(r.sides[0][0],touchApple&&!r.byTrack?r:null);
  },250)
 }
@@ -371,17 +372,11 @@ function receiver(panel){
 }
 let guest=receiver($('#receiver'));
 function guestEvent(state,reason,uri){
- // The visible Spotify control can also be the listener's first Play.
- if(mode==='room'&&state==='playing'&&preview!==-1){
-   if(preview!==active||drag||placing){guest.pause();return}
-   openDeck(preview,null,false,true)
- }
  if(mode!=='listen'||!catalog[deckID].spotify||!guestMode())return;
- // The native player can take over while the arm is descending.
- if(cue&&(state==='error'||(shelfStart&&state==='playing'))){
+ // A late event from the previous source must never complete the new cue.
+ if(cue&&state==='error'){
    activeSong=cue.song;cancelCue()
- }else if(cue){
-   // A previous entity can still report playback while the new side loads.
+ }else if(cue||up){
    if(state==='playing')guest.pause();
    return
  }
@@ -465,13 +460,14 @@ function canPause(){
  return playing==='playing'||(!shelfStart&&(playing==='loading'||playing==='cueing'))
 }
 function shouldSpin(){
- return playing==='playing'||playing==='loading'||playing==='cueing'||(playing==='tap'&&!shelfStart)
+ return playing==='playing'||playing==='loading'||playing==='cueing'||playing==='tap'
 }
 function setAudio(state,problem=''){
  if(scrub)dropScrub();
  const rec=catalog[deckID],enabled=canListen();
  if(!enabled)state='idle';
  playing=state;
+ playButton.disabled=state==='cueing'&&shelfStart;
  showChoice();
  if(state!=='cueing'&&state!=='loading'&&state!=='tap')shelfStart=false;
  // Set touch-action before the first finger lands, even at 0:00.
@@ -501,7 +497,7 @@ function setAudio(state,problem=''){
  }
  const running=canPause();
  const label=running?'Pause':state==='paused'?'Resume':state==='ended'?'Replay':'Play';
- playButton.lastElementChild.textContent=label;playButton.dataset.on=String(running);
+ playButton.lastElementChild.textContent=playButton.disabled?'Cueing…':label;playButton.dataset.on=String(running);
  lp.setAttribute('aria-label',label+' record');lp.setAttribute('aria-pressed',String(running));
  const current=(rec.sides.length>1?abc[side]:'')+trackNumber(currentTrack(),pick)+' · '+currentTrack().name;
  hint.classList.toggle('alert',state==='error');
@@ -570,16 +566,14 @@ function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  const useAlbum=resume?guest.album===r:side===0&&pick===0&&playing!=='ended';
  const album=touchApple&&!r.byTrack&&!byTrack&&useAlbum?r:null;
  const request={song,resume,album};
- if(prepareOnShelf&&guestMode()&&(shelfStart||(!up&&navigator.userActivation?.isActive))){
-   // Post Play in the user gesture, before awaiting the record flight.
-   // No queued cue remains to restart the song when the arm arrives.
-   playTrack(request);return
- }
  // During placement or descent, retarget the cue without starting audio.
  if(turning&&!cue&&!up){playTrack(request);return}
  cue=request;
  setAudio('cueing');
- if(guestMode())guest.select(song,album);
+ if(guestMode()){
+   guest.panel.inert=true;
+   guest.select(song,album)
+ }
  if(request!==cue)return;
  if(!up)lowerNeedle()
 }
@@ -590,6 +584,7 @@ function playTrack({song,resume,album}){
    localPlay(song,file,resume);return
  }
  if(!stream.connected){
+   guest.panel.inert=false;
    guest.play(song,resume,album);return
  }
  if(resume)stream.resume(sideSongs().slice(pick));else stream.play(sideSongs().slice(pick))
@@ -598,10 +593,7 @@ function toggleAudio(){
  if(mode!=='listen'||!canListen()||scrub)return;
  clearTimeout(advanceTask);
  if(cue){
-   if(shelfStart){
-     const request=cue;
-     cancelCue();playTrack(request);return
-   }
+   if(shelfStart)return;
    const resume=cue.resume;
    cancelCue();setAudio(resume?'paused':'idle');return
  }
@@ -854,16 +846,15 @@ async function transfer(returning=false){
  const ms=returning?780:1390;
  await Promise.all([anim(cover,sleevePath,ms,'linear'),anim(platter,path,ms,'linear')])
 }
-async function openDeck(i,track=null,skipHistory=false,nativePlay=false){
+async function openDeck(i,track=null,skipHistory=false){
  const fromRoom=mode==='room', token=++session;
  if(!skipHistory)resumeAfterLogin=false;
  endHold();releaseRail();endDrag();cleanFlights();
  clearTimeout(previewTimer);
  up=true;
- // Reuse a prepared player for this sleeve. Leave other browsers' cue
- // timing alone and discard stale controllers on unrelated deep links.
+ // Reuse the prepared source only for the chosen sleeve.
  const prepared=!skipHistory&&preview===i&&!stream.connected&&!bindings.has(catalog[i].key);
- if(!nativePlay)stopTrack(prepared&&fromRoom?catalog[i]:null);
+ stopTrack(prepared&&fromRoom?catalog[i]:null);
  if(prepared&&queued){
    // Moving an iframe to another DOM parent reloads it and loses the tap.
    guest.panel.id='queued';guest=queued;queued=null;
@@ -879,8 +870,7 @@ async function openDeck(i,track=null,skipHistory=false,nativePlay=false){
  }
  side=track?.side??0;pick=track?.pick??0;
  viewInfo();refreshAccount();setAudio('idle');
- if(nativePlay)activeSong=currentTrack();
- else if(!skipHistory)startTrack({byTrack:!!track,fromShelf:true});
+ if(!skipHistory)startTrack({byTrack:!!track,fromShelf:true});
  // Deep links show a seated record without starting playback.
  if(!skipHistory){
   window.scrollTo(0,0)
@@ -932,7 +922,7 @@ $('#nowPlaying').onclick=e=>{
 all('[data-deck]').forEach(button=>button.onclick=()=>openDeck(wrap(deckID+Number(button.dataset.deck))));
 let armDrag=null;
 hand.onpointerdown=e=>{
- if(mode!=='listen'||up||scrub)return;hand.setPointerCapture(e.pointerId);armDrag={id:e.pointerId,x:e.clientX,y:e.clientY,last:pick};bed.classList.add('dragging')
+ if(mode!=='listen'||up||scrub||(cue&&shelfStart))return;hand.setPointerCapture(e.pointerId);armDrag={id:e.pointerId,x:e.clientX,y:e.clientY,last:pick};bed.classList.add('dragging')
 };
 hand.onpointermove=e=>{
  if(!armDrag||armDrag.id!==e.pointerId)return;
@@ -1001,11 +991,6 @@ function route(){
  else leaveDeck(true)
 }
 window.addEventListener('popstate',route);
-if(prepareOnShelf){
- const controls=$('#standby');
- controls.classList.add('wrap');
- listen.append(controls)
-}
 settle(0);point(0);route();
 stream.start().catch(()=>stream.fail('Could not connect to Spotify. Try again.')).finally(()=>{
  if(!stream.connected)guest.prepare()

@@ -314,12 +314,9 @@ body:has(dialog[open]){overflow:hidden}
 #room .buttons{gap:7px;justify-content:center}
 #deckarea{position:relative;min-width:0;width:100%;max-width:490px;justify-self:end}
 /* Keep the waiting Embed at its final size. Resizing on Play can reload it. */
-#queued{position:absolute;inset:0 0 auto;visibility:hidden;pointer-events:none}
+#queued,#receiver[inert]{position:absolute;inset:0 0 auto;visibility:hidden;pointer-events:none}
 #room #receiver,#room #findAlbum{margin:0 0 0 auto}
-#room #receiver:not([hidden])~#standby,#room #findAlbum:not([hidden])~#standby{display:none}
-#listen>#standby{padding-block:14px;justify-content:space-between}
-#listen>#standby #nowPlaying{display:none}
-#listen>#standby #connectShelf{display:flex}
+#room #receiver:not([hidden],[inert])~#standby,#room #findAlbum:not([hidden])~#standby{display:none}
 #standby{display:flex;align-items:center;gap:20px;justify-content:flex-end}
 #nowPlaying{min-width:0;text-decoration:underline;text-underline-offset:3px}
 #nowPlaying:not([hidden])+#connectShelf{display:none}
