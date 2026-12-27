@@ -498,3 +498,30 @@ test('browsing the entire collection leaves a playing record and its needle alon
   assert.deepEqual(commands, []);
   assert.deepEqual(motor, []);
 });
+
+test('one swipe on the sleeve or spines moves one place and never activates the record', async () => {
+  const { query, commands } = await playingRecord();
+  const rack = query('.rack'), sleeve = query('#sleeves').firstChild, jump = query('#jump');
+  const before = commands.slice();
+  function swipe(target, distance, end = 'pointerup') {
+    target.closest = selector => selector === '.record' && target === sleeve ? sleeve : null;
+    const event = { target, pointerId: 7, isPrimary: true, clientX: 120, clientY: 72, button: 0 };
+    rack.onpointerdown(event);
+    assert.equal(target.capture, event.pointerId);
+    rack.onpointermove({ ...event, clientX: 120 - distance / 2 });
+    rack.onpointermove({ ...event, clientX: 120 - distance });
+    rack['on' + end]({ ...event, clientX: 120 - distance, type: end });
+    if (target === sleeve && end === 'pointerup') sleeve.click();
+    return +jump.value;
+  }
+  assert.equal(swipe(sleeve, 270), 2);
+  assert.equal(swipe(sleeve, 30), 3);
+  assert.equal(swipe(rack, -190), 2);
+  assert.equal(swipe(sleeve, -35), 1);
+  assert.equal(swipe(sleeve, -220), 121);
+  assert.equal(swipe(sleeve, 220), 1);
+  assert.equal(swipe(sleeve, 180, 'pointercancel'), 1);
+  assert.equal(swipe(sleeve, 12), 1);
+  assert.deepEqual(commands, before);
+  assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
+});

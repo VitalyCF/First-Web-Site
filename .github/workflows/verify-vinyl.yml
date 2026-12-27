@@ -1,4 +1,4 @@
-name: Verify Safari playback flow in WebKit on Ubuntu 24
+name: Compare WebKit playback gestures and verify single record swipes
 on:
   push:
     branches: [vinyl/verify-alpine-26b1e4d]

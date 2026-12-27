@@ -166,32 +166,39 @@ jump.max=N;$('#shelfCount').textContent=N;
 let suppressClick=false;
 rack.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0||placing||drag||e.target.closest('#position,.browse'))return;
+ // Keep the touch on its original button. Moving implicit capture from the
+ // jacket to the rack would bubble lostpointercapture and cancel the swipe.
+ const owner=e.target.closest('.record')||rack;
+ owner.setPointerCapture(e.pointerId);
  suppressClick=false;
- drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:e.timeStamp,unit:lim(rack.clientWidth*.19,56,100)}
+ drag={owner,id:e.pointerId,x:e.clientX,y:e.clientY,unit:lim(rack.clientWidth*.22,64,116)}
 };
-rack.onpointermove=e=>{
+function dragJacket(e){
  if(!drag||drag.rail||drag.id!==e.pointerId)return;
  const dx=drag.x-e.clientX;
  if(!drag.moved){
-  trackingRail=false;
   if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(drag.y-e.clientY))return;
-  stopFrame();rack.setPointerCapture(e.pointerId);
+  stopFrame();
   suppressClick=drag.moved=true;
-  drag.origin=Math.round(cursor);drag.from=cursor
+  // Consecutive swipes can arrive before the previous sleeve settles.
+  drag.origin=Math.round(trackingRail||Math.abs(destination-cursor)>1?cursor:destination);
+  trackingRail=false;
+  drag.from=cursor
  }
- destination=drag.from+dx/drag.unit;
- paintShelf(destination)
-};
+ const offset=lim(dx/drag.unit,-1,1);
+ destination=drag.origin+offset;
+ paintShelf(drag.from+(drag.origin+Math.sign(offset)-drag.from)*Math.abs(offset))
+}
+rack.onpointermove=dragJacket;
 function endDrag(e){
  if(!drag||drag.rail||(e&&drag.id!==e.pointerId))return;
+ if(e?.type==='lostpointercapture'&&e.target!==drag.owner)return;
+ const released=e?.type==='pointerup';
+ if(released)dragJacket(e);
  const old=drag;drag=null;
  if(!old.moved)return;
- if(e?.type!=='pointerup'){aimAt(old.origin);return}
- const dx=old.x-e.clientX, units=Math.abs(dx)/old.unit;
- const speed=Math.abs(dx)/Math.max(50,e.timeStamp-old.start);
- const coast=units>1.4?lim((speed-.42)*1.6,0,2):0;
- const steps=units<.32?0:Math.max(1,Math.round(units+coast));
- aimAt(old.origin+Math.sign(dx)*steps)
+ const dx=released?old.x-e.clientX:0;
+ aimAt(old.origin+(Math.abs(dx)>=old.unit*.25?Math.sign(dx):0))
 }
 rack.onpointerup=rack.onpointercancel=rack.onlostpointercapture=endDrag;
 rack.oncontextmenu=e=>e.preventDefault();
