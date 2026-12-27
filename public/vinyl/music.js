@@ -61,8 +61,6 @@ function selected(i){
  const r=catalog[i];
  $('#artist').textContent=r.artist;$('#album').textContent=r.title;
  $('#stamp').textContent=[r.year,r.genre].filter(Boolean).join(' · ');
- jump.value=i+1;
- jump.setAttribute('aria-valuetext',(i+1)+' of '+N+', '+r.artist+', '+r.title);
  cover.classList.toggle('gold',r.key==='ella');
  showChoice();
  if(mode==='room')refreshAccount()
@@ -74,8 +72,16 @@ function pose(face,offset){
  face.style.setProperty('--shade',.34*d);
  face.style.opacity=1-smooth((d-.84)/.16)
 }
+let railIndex=-1;
 function showRail(value){
- rail.style.setProperty('--index',clamp(value/(N-1)))
+ rail.style.setProperty('--index',clamp(value/(N-1)));
+ // The ruler follows the finger even while the jackets are catching up.
+ const i=Math.round(value);
+ if(i===railIndex)return;
+ railIndex=i;
+ $('#currentNo').textContent=num(i+1);
+ jump.value=i+1;
+ jump.setAttribute('aria-valuetext',(i+1)+' of '+N+', '+catalog[i].artist+', '+catalog[i].title)
 }
 function paintShelf(value,free=false){
  cursor=value;
@@ -138,7 +144,7 @@ function surprise(){
  focusAt(wrap(active+1+Math.floor(Math.random()*(N-1))))
 }
 function slide(x){
- const box=rail.getBoundingClientRect();
+ const box=$('.rail').getBoundingClientRect();
  const value=clamp((x-box.left)/box.width)*(N-1);
  showRail(value);aimAt(value)
 }
@@ -161,8 +167,13 @@ function releaseRail(e){
  prepare(index);showRail(index);aimAt(index)
 }
 jump.onpointerup=jump.onpointercancel=jump.onlostpointercapture=releaseRail;
-jump.oninput=()=>{if(!drag&&!placing)settle(+jump.value-1)};
-jump.max=N;$('#shelfCount').textContent=N;
+jump.oninput=()=>{
+ // Touch browsers can still emit native input using the entire hit area.
+ // Keep its value aligned with the shorter scale between the two numbers.
+ if(drag?.rail)jump.value=railIndex+1;
+ else if(!drag&&!placing)settle(+jump.value-1)
+};
+jump.max=N;$('#shelfCount').textContent=N;$('#total').textContent=num(N);
 let suppressClick=false;
 rack.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0||placing||drag||e.target.closest('#position,.browse'))return;
@@ -301,15 +312,15 @@ function motor(on){
  if(!motorRAF)motorRAF=requestAnimationFrame(transport)
 }
 function grooves(r){
- const c=$('#grooves').getContext('2d');c.clearRect(0,0,840,840);let n=sideSongs().length||7;
+ const c=disk.querySelector('canvas').getContext('2d');c.clearRect(0,0,840,840);let n=sideSongs().length||7;
  for(let i=0;i<=n;i++){let radius=404-243*i/n;c.beginPath();c.arc(420,420,radius,0,PI*2);c.strokeStyle=r.key==='ella'?'#d1903573':'#09080aaa';c.lineWidth=3.25;c.stroke();c.strokeStyle='#ffddb855';c.lineWidth=.6;c.stroke()}
  disk.classList.toggle('gold',r.key==='ella');disk.style.setProperty('--label',r.label);
- $('#label').style.color=['ella','metallica'].includes(r.key)?'#ffe3b1':'#19130f';
- $('#label strong').textContent=r.key==='ella'?'Ella & Louis':r.artist;
- $('#labelTitle').textContent=r.title;
- $('#labelSide').textContent=r.sides.length>1?abc[side]:'';
- $('#smallrpm').textContent=platterSpeed()===270?'45':'';
- $('#label strong').classList.toggle('compact',r.artist.length>20)
+ disk.querySelector('.disc-label').style.color=['ella','metallica'].includes(r.key)?'#ffe3b1':'#19130f';
+ disk.querySelector('.disc-label strong').textContent=r.key==='ella'?'Ella & Louis':r.artist;
+ disk.querySelector('.disc-title').textContent=r.title;
+ disk.querySelector('.disc-side').textContent=r.sides.length>1?abc[side]:'';
+ disk.querySelector('.disc-rpm').textContent=platterSpeed()===270?'45':'';
+ disk.querySelector('.disc-label strong').classList.toggle('compact',r.artist.length>20)
 }
 function currentTrack(){return sideSongs()[pick]}
 // Two digital tracks can share a single position on the sleeve.
@@ -475,9 +486,13 @@ function setAudio(state,problem=''){
  lp.title=state==='playing'?'Hold and turn the record to seek. Release to play.':'';
  const offline=state==='error'&&guestMode();
  const notice=$('#playHint');
- notice.textContent=!enabled?'No preview · Search Spotify or use your files':offline?'Spotify unavailable · Try Play again':
-  state==='tap'?'Tap Play to start Spotify':'';
- notice.hidden=!notice.textContent;
+ notice.textContent=!enabled?'No preview · Search Spotify or use your files':offline?'Spotify unavailable · Try Play again':'';
+ notice.hidden=!notice.textContent&&state!=='tap';
+ if(state==='tap'){
+   const retry=el('button','play-retry');
+   retry.textContent='Tap to play Spotify';retry.onclick=toggleAudio;
+   notice.replaceChildren(retry)
+ }
  const find=$('#findAlbum');
  find.hidden=enabled&&!offline;
  find.href=offline?currentTrack().stream:searchURL(rec);
@@ -491,10 +506,6 @@ function setAudio(state,problem=''){
    hint.classList.remove('alert');listen.classList.remove('needs-tap');motor(false);return
  }
  listen.classList.toggle('needs-tap',state==='tap');
- if(state==='tap'){
-   const receiver=$('#receiver'),rect=receiver.getBoundingClientRect();
-   if(rect.bottom>innerHeight||rect.top<0)receiver.scrollIntoView({block:'center',behavior:low.matches?'instant':'smooth'})
- }
  const running=canPause();
  const label=running?'Pause':state==='paused'?'Resume':state==='ended'?'Replay':'Play';
  playButton.lastElementChild.textContent=playButton.disabled?'Cueing…':label;playButton.dataset.on=String(running);
@@ -539,12 +550,7 @@ function localPlay(song,file,resume){
  audioEl.play().catch(e=>{if(valid()&&e.name!=='AbortError')setAudio('error',e.name==='NotAllowedError'?'Tap Play to allow sound.':'This audio file could not be played.')})
 }
 function cancelCue(){
- clearTimeout(cue?.timer);
- cue=null;bed.classList.remove('cueing');bed.classList.remove('quick-cue')
-}
-function playAfterDrop(request){
- if(request!==cue||armDrag)return;
- cue=null;playTrack(request)
+ cue=null;bed.classList.remove('cueing')
 }
 async function lowerNeedle(){
  const request=cue;
@@ -560,8 +566,7 @@ async function lowerNeedle(){
    await delay(0);
    if(request!==cue||armDrag)return
  }
- request.landed=true;
- if(!request.timer)playAfterDrop(request)
+ cue=null;playTrack(request)
 }
 function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  dropScrub();
@@ -577,16 +582,7 @@ function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  const request={song,resume,album};
  // During placement or descent, retarget the cue without starting audio.
  if(turning&&!cue&&!up){playTrack(request);return}
- clearTimeout(cue?.timer);
  cue=request;
- if(shelfStart&&prepareOnShelf&&!low.matches){
-   // WebKit can accept a short timer scheduled directly by the tap.
-   // The timer never substitutes for the animation completion signal.
-   request.timer=setTimeout(()=>{
-     request.timer=null;
-     if(request.landed)playAfterDrop(request)
-   },980)
- }
  setAudio('cueing');
  if(guestMode()){
    guest.panel.inert=true;
@@ -596,7 +592,6 @@ function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  if(!up)lowerNeedle()
 }
 function playTrack({song,resume,album}){
- bed.classList.remove('quick-cue');
  activeSong=song;
  if(localMode()){
    const r=catalog[deckID],file=bindings.get(r.key)[r.sides.flat().indexOf(song)];
@@ -828,8 +823,26 @@ function seatRecord(){
  else if(resumeAfterLogin&&stream.device)startTrack()
 }
 $('#flip').onclick=()=>changeSide((side+1)%catalog[deckID].sides.length);
-let placing=false;
+let placing=false,departing=null;
+// Only the picture of the previous pressing remains while the arm parks.
+// The new disc can start sliding out immediately, even during a swap.
+function liftPrevious(){
+ if(low.matches||platter.hidden||!platter.getBoundingClientRect().width)return;
+ const old=departing=el('span','departing');
+ old.setAttribute('aria-hidden','true');
+ const face=disk.cloneNode(true);
+ face.removeAttribute('id');
+ face.querySelector('canvas').getContext('2d').drawImage(disk.querySelector('canvas'),0,0);
+ old.append(face,el('span','glints'));
+ bed.append(old);
+ anim(old,[{opacity:1,translate:'0 0',offset:0},{opacity:1,translate:'0 0',offset:.68},
+   {opacity:0,translate:'0 -14%',scale:1.06}],960,'linear').then(()=>{
+   old.remove();
+   if(departing===old)departing=null
+ })
+}
 function cleanFlights(){
+ departing?.remove();departing=null;
  for(const target of [platter,lp,cover])target.getAnimations().forEach(a=>a.cancel());
  armDrag=null;bed.classList.remove('dragging');
  placing=false;listen.classList.remove('placing')
@@ -842,7 +855,7 @@ function setPlacing(value){
 }
 // Move the actual record out of the selected jacket and onto the spindle.
 // All distances use the live bounding boxes, including the stacked phone layout.
-async function transfer(returning=false,quick=false){
+async function transfer(returning=false){
  const a=slot.getBoundingClientRect(), b=platter.getBoundingClientRect();
  if(low.matches||!a.width||!b.width)return;
  const x=a.x+a.width/2, y=a.y+a.height/2;
@@ -862,7 +875,7 @@ async function transfer(returning=false,quick=false){
   path.push({transform:'translate('+px+'px,'+py+'px) scale('+scale+') rotateX('+(Math.acos(projection)*tilt)+'rad) rotateZ('+(-9*Math.sin(t*PI))+'deg)',zIndex:t<.44?2:t>.96?3:8});
   sleevePath.push({translate:sx+'px 0'})
  }
- const ms=returning?780:quick?420:1390;
+ const ms=returning?780:1600;
  await Promise.all([anim(cover,sleevePath,ms,'linear'),anim(platter,path,ms,'linear')])
 }
 async function openDeck(i,track=null,skipHistory=false){
@@ -887,8 +900,6 @@ async function openDeck(i,track=null,skipHistory=false){
   if(fromRoom)history.pushState({record:r.key},'',url);
   else history.replaceState({record:r.key},'',url)
  }
- const quick=prepareOnShelf&&!skipHistory&&guestMode()&&!!r.spotify&&!low.matches;
- bed.classList.toggle('quick-cue',quick);
  side=track?.side??0;pick=track?.pick??0;
  viewInfo();refreshAccount();setAudio('idle');
  if(!skipHistory)startTrack({byTrack:!!track,fromShelf:true});
@@ -896,14 +907,10 @@ async function openDeck(i,track=null,skipHistory=false){
  if(!skipHistory){
   window.scrollTo(0,0)
  }
- if(!fromRoom&&!skipHistory){
-  await delay(350);if(token!==session)return;
-  await anim(lp,[{opacity:1},{transform:'translateY(-13%) scale(1.05)',opacity:0}],245,'ease-in');
-  if(token!==session)return
- }
+ if(!fromRoom&&!skipHistory)liftPrevious();
  sound('lift');angle=omega=0;disk.style.transform='rotate(0deg)';grooves(r);
  platter.hidden=false;
- if(!skipHistory)await transfer(false,quick);
+ if(!skipHistory)await transfer();
  if(token!==session)return;
  setPlacing(false);seatRecord()
 }

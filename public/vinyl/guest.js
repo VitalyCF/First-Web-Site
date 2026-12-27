@@ -29,7 +29,8 @@ class GuestStream {
     clearTimeout(this.timer);
     clearTimeout(this.retry);
     clearTimeout(this.prompt);
-    this.prompt = this.retry = this.timer = null;
+    clearTimeout(this.pausedAtStart);
+    this.pausedAtStart = this.prompt = this.retry = this.timer = null;
   }
   static uri(url) {
     return 'spotify:' + new URL(url).pathname.slice(1).replace('/', ':');
@@ -39,7 +40,7 @@ class GuestStream {
     this.clearTimers();
     this.scrub = this.timeline = this.seekRequest = null;
     this.wanted = true;
-    this.started = this.progressed = false;
+    this.started = this.progressed = this.acknowledged = false;
     this.panel.hidden = false;
     this.notify('loading');
     this.timer = setTimeout(() => {
@@ -71,6 +72,7 @@ class GuestStream {
     this.wanted = this.started = this.progressed = false;
     this.current = null;
     this.album = album;
+    this.albumTracks = album && new Set(album.sides.flat().map(track => GuestStream.uri(track.stream)));
     this.uri = uri;
     this.panel.hidden = false;
     if (!this.api) { this.prepare(); return; }
@@ -95,7 +97,8 @@ class GuestStream {
     // A new widget can miss its first play() and have nothing to resume.
     // Once Spotify acknowledges the start, never restart a buffering track.
     if (!this.retry) this.retry = setTimeout(() => {
-      if (this.wanted && !this.progressed) this.request(this.ready && this.fresh ? 'play' : 'resume');
+      if (this.wanted && !this.progressed && !this.acknowledged && !this.pausedAtStart)
+        this.request(this.ready && this.fresh ? 'play' : 'resume');
     }, 650);
     if (this.ready && !this.prompt) this.prompt = setTimeout(() => {
       if (this.wanted && !this.progressed) this.promptPlay();
@@ -119,7 +122,7 @@ class GuestStream {
           this.ready = true;
           if (this.scrub) return;
           if (!this.wanted) this.clearTimers();
-          if (this.wanted && !this.progressed) this.request('resume');
+          if (this.wanted && !this.progressed && !this.acknowledged) this.request('resume');
           this.checkStart();
         });
         listen('playback_started', data => this.update(data, true));
@@ -142,7 +145,16 @@ class GuestStream {
     const track = data.playingURI;
     if (!this.album && track && track !== this.uri) return;
     if (this.album && track && track.startsWith('spotify:album:') && track !== this.uri) return;
+    // A standby Embed can still report the last album while its source changes.
+    if (this.albumTracks && track?.startsWith('spotify:track:') && !this.albumTracks.has(track)) return;
+    if (this.panel.inert && !this.wanted) {
+      if (!data.isBuffering && data.isPaused === false && data.position > 0) this.request('pause');
+      return;
+    }
     if (start || data.isBuffering || data.isPaused === false) this.fresh = false;
+    // Once Spotify has accepted Play, do not send a second start while
+    // the playback clock is waiting for the first audio buffer.
+    if (this.wanted && data.isPaused === false) this.acknowledged = true;
     // Ignore pause acknowledgements and late end events. If the album has
     // already advanced, never apply a pending seek to the next song.
     if (this.scrub) {
@@ -155,6 +167,15 @@ class GuestStream {
       this.ready = true;
       if (this.wanted && data.isPaused && !data.position) this.request('resume');
       this.checkStart();
+    }
+    // WebKit can leave a loaded song paused at zero after a delayed Play.
+    // Give Spotify a moment to enter buffering, then offer a direct tap.
+    if (data.isBuffering || data.isPaused === false) {
+      clearTimeout(this.pausedAtStart);
+      this.pausedAtStart = null;
+    } else if (this.ready && this.wanted && !this.progressed && !this.acknowledged &&
+        data.isPaused && data.position === 0 && data.duration > 0 && !this.pausedAtStart) {
+      this.pausedAtStart = setTimeout(() => this.promptPlay(), 700);
     }
     // At the end of a preview Spotify can send position === duration twice
     // with isPaused still false. A real user pause must never change grooves.
@@ -255,7 +276,7 @@ class GuestStream {
     this.scrub = this.timeline = this.seekRequest = null;
     this.clearTimers();
     this.uri = '';
-    this.album = this.current = null;
+    this.album = this.albumTracks = this.current = null;
     this.wanted = this.started = this.progressed = false;
     this.removePlayer();
     this.panel.hidden = true;
