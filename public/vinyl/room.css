@@ -276,6 +276,7 @@ body:has(dialog[open]){overflow:hidden}
 #receiver{position:relative;margin:25px auto 0;padding:7px clamp(8px,2.1vw,36px);background:linear-gradient(180deg,#403832,#282420 4%,#1d1916 89%,#141211);border:1px solid #554b42;border-radius:6px;box-shadow:0 3px #100d0b,0 6px 0 -2px #30241b,0 15px 20px #08050199}
 .receiver-slot{height:80px;min-width:0;border-radius:12px;background:#110e0c;box-shadow:0 0 0 2px #100d0c,0 2px 0 2px #ffffff18}
 .receiver-slot iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}
+#receiver.album-list .receiver-slot,#receiver.album-list iframe{height:352px}
 #receiver:not([hidden]) + .deckbuttons{margin-top:19px}
 #privacy{font-size:.81rem;color:#bcaa9e}
 #privacy:hover{color:var(--amber)}

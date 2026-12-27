@@ -238,8 +238,13 @@ const guest=new GuestStream($('#receiver'),(state,reason,uri)=>{
  if(guest.album&&state==='playing'){
    const at=albumPosition(guest.album,uri);
    if(at&&at.side!==side){
-     // The physical side ended. Hold the next side until the listener flips it.
-     guest.pause();setAudio('ended');return
+     // Hold an automatic side boundary, but follow a listener who chooses
+     // another groove directly in the full Spotify album player.
+     if(playing==='playing'&&pick===sideSongs().length-1&&at.side===side+1&&at.pick===0){
+       guest.pause();setAudio('ended');return
+     }
+     side=at.side;pick=at.pick;activeSong=currentTrack();
+     grooves(guest.album);tracklist()
    }
    if(at&&at.pick!==pick){pick=at.pick;activeSong=currentTrack();showPick();if(!up)point(degree(pick))}
  }
@@ -388,7 +393,7 @@ async function lowerNeedle(){
  }
  cue=null;playTrack(request)
 }
-function startTrack({resume=false,byTrack=false}={}){
+function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  clearTimeout(advanceTask);
  resumeAfterLogin=false;const song=currentTrack(),r=catalog[deckID];
  if(!canListen()||!song){setAudio('idle');return}
@@ -398,7 +403,11 @@ function startTrack({resume=false,byTrack=false}={}){
  const useAlbum=resume?guest.album===r:side===0&&pick===0&&playing!=='ended';
  const album=touchApple&&!r.byTrack&&!byTrack&&useAlbum?r:null;
  const request={song,resume,album};
- // A track change under a running needle must stay inside the click gesture.
+ // Put it on and the track list are direct playback gestures. Waiting for
+ // the sleeve or stylus here can lose the browser's user activation.
+ if(guestMode()&&(fromShelf||byTrack)){
+   cancelCue();playTrack(request);return
+ }
  if(turning&&!cue&&!up){playTrack(request);return}
  cue=request;
  if(guestMode())guest.select(song,album);
@@ -568,6 +577,7 @@ async function changeSide(next){
 function seatRecord(){
  up=false;
  if(cue){motor(true);lowerNeedle()}
+ else if(canPause()||playing==='tap')motor(true);
  else if(resumeAfterLogin&&stream.device)startTrack()
 }
 $('#flip').onclick=()=>changeSide((side+1)%catalog[deckID].sides.length);
@@ -583,9 +593,8 @@ async function openDeck(i,track=null,skipHistory=false){
  }
  side=track?.side??0;pick=track?.pick??0;
  room.hidden=true;listen.hidden=false;
- // Prepare the selected source while the record travels to the platter.
  viewInfo();refreshAccount();setAudio('idle');
- if(!skipHistory)startTrack();
+ if(!skipHistory)startTrack({fromShelf:fromRoom,byTrack:!!track});
  if(!fromRoom){
   await delay(350);if(token!==session)return;
   await anim(lp,[{transform:'scale(1)',opacity:1},{transform:'translate(-45%,-12%) scale(1.07)',opacity:0}],245,'ease-in');
