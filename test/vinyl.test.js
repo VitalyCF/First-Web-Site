@@ -35,6 +35,11 @@ test('112 actual releases with unique jackets and no personal data or audio sour
     assert.ok(Number.isInteger(r.year) || (r.review && r.year===null));
     assert.match(r.image,/^covers\/[a-z0-9-]+\.(?:webp|svg|jpg|png)$/);
     assert.ok(readFileSync(join(base,r.image)).length>500);
+    if (r.source) {
+      const source = new URL(r.source);
+      assert.equal(source.protocol, 'https:');
+      assert.doesNotMatch(source.search, /srsltid=|utm_|request_id=/);
+    }
   }
 });
 
@@ -42,8 +47,13 @@ test('every release has a tracklist, verified sides have a source and only linke
   assert.equal(records.filter(r=>r.spotify).length,86);
   assert.equal(records.filter(r=>r.sides.length>1).length,106);
   const tracks=records.flatMap(r=>r.sides.flat());
-  assert.equal(tracks.length,1425);
-  assert.equal(tracks.filter(t=>t.stream).length,1067);
+  assert.equal(tracks.length,1427);
+  assert.equal(tracks.filter(t=>t.stream).length,1069);
+  const kind=records.find(r=>r.key==='vinyl-2850');
+  assert.equal(kind.title,'Kind');
+  assert.equal(kind.sides[0][0].name,'I Just Wanted the Goods');
+  assert.equal(kind.sides[1][0].name,'Bust This Town');
+  assert.equal(kind.sides[1].at(-1).name,'Restless Mind');
   for (const r of records) {
     assert.ok([1,2,4].includes(r.sides.length));
     if(r.sides.length>1) assert.equal(new URL(r.edition).protocol,'https:');

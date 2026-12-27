@@ -1,6 +1,6 @@
 const catalog = [
  {
-  "detail": "A dedication to Anna on the front of the sleeve.",
+  "detail": "Our copy has a dedication to Anna on the front of the sleeve.",
   "key": "vinyl-2756",
   "artist": "Olivia Dean",
   "title": "Messy",
@@ -65,7 +65,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/3yT3bPR522kvTTIhjebahC"
     }
    ]
-  ]
+  ],
+  "source": "https://www.yes24.com/product/goods/125138971"
  },
  {
   "key": "vinyl-2757",
@@ -132,7 +133,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/6tHVEMyRfxGgQuXRzl2yOF"
     }
    ]
-  ]
+  ],
+  "source": "https://www.wmagazine.com/culture/olivia-dean-album-the-art-of-loving-interview"
  },
  {
   "key": "vinyl-2758",
@@ -207,7 +209,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/6kU3LS4HVFub1KXnxKe7QG"
     }
    ]
-  ]
+  ],
+  "source": "https://thecircle.de/products/various-artists-guardians-of-the-galaxy-vol-2-awesome-mix-vol-2"
  },
  {
   "key": "vinyl-2759",
@@ -274,7 +277,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/5QUw7BFNFv5S81i6jvzsZ5"
     }
    ]
-  ]
+  ],
+  "source": "https://www.shazam.com/artist/hooverphonic/475672"
  },
  {
   "key": "vinyl-2760",
@@ -353,7 +357,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/27tX58NOpv1YKQ0abW7EPy"
     }
    ]
-  ]
+  ],
+  "source": "https://rockmetalshop.pl/product-pol-78124-NINE-INCH-NAILS-THE-DOWNWARD-SPIRAL-CD.html"
  },
  {
   "key": "vinyl-2761",
@@ -412,7 +417,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/3znapZvsInnCVsDERDUaM5"
     }
    ]
-  ]
+  ],
+  "source": "https://www.hmv.ca/en/The-Smiths---Queen-Is-Dead/6404BB11.html"
  },
  {
   "key": "vinyl-2762",
@@ -491,7 +497,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/7BCzMKLKQwVSLtZcDGJTJt"
     }
    ]
-  ]
+  ],
+  "source": "https://www.decks.de/track/mac_miller-circles/clq-g8"
  },
  {
   "key": "vinyl-2763",
@@ -562,7 +569,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/5d48Ugz3zU2qfKdgKk4tL5"
     }
    ]
-  ]
+  ],
+  "source": "https://www.barnesandnoble.com/w/blue-lonesome-the-rolling-stones/30442588?ean=0602557149425"
  },
  {
   "detail": "A live recording from May 23, 1981.",
@@ -609,7 +617,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://punktofunkheaven.co.uk/products/johnny-cash-live-at-belmond-park-in-nyc-may-23rd-1981-vinyl-lp-dbqp11"
+  "edition": "https://punktofunkheaven.co.uk/products/johnny-cash-live-at-belmond-park-in-nyc-may-23rd-1981-vinyl-lp-dbqp11",
+  "source": "https://www.ebay.it/itm/164156392788"
  },
  {
   "detail": "Мелодия · Какой удивительный мир",
@@ -662,7 +671,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://topvinyl.ru/item/kakoi-udivitelnii-mir"
+  "edition": "https://topvinyl.ru/item/kakoi-udivitelnii-mir",
+  "source": "https://topvinyl.ru/item/kakoi-udivitelnii-mir"
  },
  {
   "key": "vinyl-2766",
@@ -723,7 +733,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://www.groovierecords.com/products/arethas-greatest-hits"
+  "edition": "https://www.groovierecords.com/products/arethas-greatest-hits",
+  "source": "https://www.pop-music.ca/aretha-franklin-arethas-greatest-hits-vinyl.html"
  },
  {
   "detail": "Collectors Gold Vinyl Edition · XLSP-2765",
@@ -791,7 +802,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/0B5BU1Sarp3W3kirtON46l"
     }
    ]
-  ]
+  ],
+  "source": "https://eil.com/shop/moreinfo.asp?catalogid=119125"
  },
  {
   "key": "vinyl-2768",
@@ -846,7 +858,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://recordsale.de/de/kuenstler/gene-krupa/albums/originalaufnahmen-1938-1939"
+  "edition": "https://recordsale.de/de/kuenstler/gene-krupa/albums/originalaufnahmen-1938-1939",
+  "source": "https://recordsale.de/de/kuenstler/gene-krupa/albums/originalaufnahmen-1938-1939"
  },
  {
   "key": "vinyl-2769",
@@ -917,7 +930,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/2MaBAGBIttgv86bYytdx1f"
     }
    ]
-  ]
+  ],
+  "source": "https://www.vinylbazar.com/en/auction-n-32-online-general-rare-and-collectable-vinyl-records-04-june-07-june-2021/vinyl-records/roxette-look-sharp-1988-first-press-sweden-parlophone-nmintnmint%2A"
  },
  {
   "key": "vinyl-2770",
@@ -1044,7 +1058,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/1nW0lHGLpE1iQDP5Nvt3x1"
     }
    ]
-  ]
+  ],
+  "source": "https://gethip.com/store/pink-floyd-wall-remastered-2xlp-180-gram-gatefold/"
  },
  {
   "key": "vinyl-2771",
@@ -1111,7 +1126,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/1sX7ywFS1CP2px0DdqOHq3"
     }
    ]
-  ]
+  ],
+  "source": "https://www.hhv.de/en/records/item/chakachas-chakachas-hhv-exclusive-translucent-red-vinyl-edition-905645"
  },
  {
   "key": "vinyl-2772",
@@ -1182,7 +1198,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/0hKRSZhUGEhKU6aNSPBACZ"
     }
    ]
-  ]
+  ],
+  "source": "https://www.etsy.com/listing/558319709/rare-original-1967-the-beatles-sgt"
  },
  {
   "key": "fleetwood",
@@ -1304,7 +1321,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://www.hhv.de/en-CV/records/item/arctic-monkeys-live-at-the-domain-sydney-2023-1232908"
+  "edition": "https://www.hhv.de/en-CV/records/item/arctic-monkeys-live-at-the-domain-sydney-2023-1232908",
+  "source": "https://spindizzyrecords.com/products/arctic-monkeys-the-domain-sydney-2023-lp-vinyl"
  },
  {
   "key": "vinyl-2775",
@@ -1363,7 +1381,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/2kRkLYYspTSmsVjME4Vuke"
     }
    ]
-  ]
+  ],
+  "source": "https://ticro.com/products/j010630"
  },
  {
   "key": "vinyl-2776",
@@ -1497,7 +1516,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/5ueoGQzXQDQazPcPq5UvOQ"
     }
    ]
-  ]
+  ],
+  "source": "https://www.newstatesman.com/culture/music/2021/09/tony-bennett-and-lady-gagas-cole-porter-album-is-a-love-letter-to-their-friendship"
  },
  {
   "key": "acdc",
@@ -1615,7 +1635,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/6xde1uNyEiLOs545PjATUJ"
     }
    ]
-  ]
+  ],
+  "source": "https://www.autumnrecordsvt.com/product/bob-marley-the-wailers-survival-tuff-gong-jamaica-reissue-/10567"
  },
  {
   "key": "vinyl-2780",
@@ -1674,7 +1695,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/76KAhZF6OzEzNXs4gotNO0"
     }
    ]
-  ]
+  ],
+  "source": "https://www.bol.com/nl/nl/p/jon-hopkins-singularity/9200000090882950/"
  },
  {
   "key": "vinyl-2781",
@@ -1737,7 +1759,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/5N1zayOUARv8cL5mLE7rqL"
     }
    ]
-  ]
+  ],
+  "source": "https://www.musicarts.com/universal-music-group-queen--news-of-the-world-lp-main0530015"
  },
  {
   "detail": "Мелодия · Музыка и песни из телефильма",
@@ -1796,7 +1819,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://topvinyl.ru/item/mieri-poppins-do-svidaniya"
+  "edition": "https://topvinyl.ru/item/mieri-poppins-do-svidaniya",
+  "source": "https://maximumvinyl.ru/vinilovye-plastinki/maksim-dunaevskij-mehri-poppins-do-svidaniya-muzyka-i-pesni-iz-telefilma-s60-21199-001"
  },
  {
   "key": "vinyl-2783",
@@ -1883,7 +1907,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/6VLkgf5YmLixsabdqiCVGU"
     }
    ]
-  ]
+  ],
+  "source": "https://www.vogue.in/culture-and-living/content/justin-bieber-valentines-day-release-changes-is-dedicated-to-his-love-for-hailey-bieber"
  },
  {
   "key": "vinyl-2784",
@@ -1958,7 +1983,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/31M7Un60XyhzcxLoB94Uu8"
     }
    ]
-  ]
+  ],
+  "source": "https://davidwaltersplay.bandcamp.com/album/soul-tropical-deluxe-version-bonus-tracks-on-digital-only"
  },
  {
   "key": "vinyl-2785",
@@ -2021,7 +2047,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/1K7Au8g0mdUzD4ve0hXUg2"
     }
    ]
-  ]
+  ],
+  "source": "https://www.thelineofbestfit.com/reviews/albums/michael-kiwanuka-love-and-hate"
  },
  {
   "key": "vinyl-2786",
@@ -2192,7 +2219,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://doctorhead.ru/product/bravo__bravospektiva_2lp/"
+  "edition": "https://doctorhead.ru/product/bravo__bravospektiva_2lp/",
+  "source": "https://collectomania.ru/collection/soyuz-udalenka-c2a326/product/bravo-bravospektiva-coloured-vinyl-2lp"
  },
  {
   "key": "vinyl-2788",
@@ -2271,7 +2299,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/0y9uTzK9cNKSAEHnpeRG8C"
     }
    ]
-  ]
+  ],
+  "source": "https://ambrosiaforheads.com/2023/08/25-most-important-hip-hop-albums/"
  },
  {
   "key": "vinyl-2789",
@@ -2354,7 +2383,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/0y3YNBoBbRhooLP0aAnek0"
     }
    ]
-  ]
+  ],
+  "source": "https://www.hhv.de/shop/en/records/item/frank-sinatra-sings-christmas-1046591"
  },
  {
   "key": "vinyl-2790",
@@ -2476,7 +2506,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://orbersvinyl.com/shop/christmas/christmas-classics-volume-one/"
+  "edition": "https://orbersvinyl.com/shop/christmas/christmas-classics-volume-one/",
+  "source": "https://www.lyra.lt/produktai/vinilin-s-plokstel-s/pop/christmas-classics"
  },
  {
   "key": "vinyl-2792",
@@ -2559,7 +2590,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/3qHo2MASEJ79lbJcaDvhRE"
     }
    ]
-  ]
+  ],
+  "source": "https://shop.app/products/15590858424393/alicia-x-2lp-150g-opaque-white-vinyl-dl-insert-alicia-white-vinyl-2lp"
  },
  {
   "key": "vinyl-2793",
@@ -2646,7 +2678,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/2DMvL9oZfenL4D5UE6sKbv"
     }
    ]
-  ]
+  ],
+  "source": "https://www.merchbar.com/r-b-hiphop-rap/mac-miller/mac-miller-blue-slide-park-clear-splatter-vinyl-2lp-vinyl-record"
  },
  {
   "detail": "The original sleeve spells the title “The Magnetic Atmospher”.",
@@ -2678,7 +2711,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://eatingstanding.bandcamp.com/album/the-magnetic-atmospher"
+  "edition": "https://eatingstanding.bandcamp.com/album/the-magnetic-atmospher",
+  "source": "https://eatingstanding.bandcamp.com/album/the-magnetic-atmospher"
  },
  {
   "key": "vinyl-2795",
@@ -2729,7 +2763,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/0eJmHtxDu7VfTGTGTZV8tT"
     }
    ]
-  ]
+  ],
+  "source": "https://www.iheart.com/artist/david-sanborn-43789/albums/backstreet-5222783/"
  },
  {
   "key": "vinyl-2796",
@@ -2841,7 +2876,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/5vyQSb3W2hDpSFViaObdaw"
     }
    ]
-  ]
+  ],
+  "source": "https://fatlive.bandcamp.com/album/live"
  },
  {
   "key": "vinyl-2798",
@@ -2902,7 +2938,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://www.peraplak.com/urun/frank-sinatra-25-years-of-sinatra-the-best-of-frank-sinatra-lp"
+  "edition": "https://www.peraplak.com/urun/frank-sinatra-25-years-of-sinatra-the-best-of-frank-sinatra-lp",
+  "source": "https://www.ebay.co.uk/itm/800664379977"
  },
  {
   "key": "vinyl-2799",
@@ -2946,7 +2983,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/63Z1YsdckIgreIYPBgGAkt"
     }
    ]
-  ]
+  ],
+  "source": "https://www.ebay.com/itm/326414682236"
  },
  {
   "key": "vinyl-2800",
@@ -2986,7 +3024,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/4TCyickjIPXtdKyWTFBHcc"
     }
    ]
-  ]
+  ],
+  "source": "https://collectomania.ru/collection/skazki-xx-oksana/product/v-livanov-yu-entin-po-sledam-bremenskih-muzykantov-10-vinyl-lp"
  },
  {
   "key": "vinyl-2801",
@@ -3045,7 +3084,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/4PDPn7HosIycoXeoeibFc5"
     }
    ]
-  ]
+  ],
+  "source": "https://thecircle.de/en/products/arctic-monkeys-humbug-113038"
  },
  {
   "key": "vinyl-2802",
@@ -3128,7 +3168,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/7Gpr3kKk4BMgItz6UbI73q"
     }
    ]
-  ]
+  ],
+  "source": "https://universodorocknroll.blogspot.com/2011/09/red-hot-chili-peppers-californication.html"
  },
  {
   "key": "vinyl-2803",
@@ -3187,7 +3228,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/0z5x3VmmQ7cyTeOP7VAf3T"
     }
    ]
-  ]
+  ],
+  "source": "https://awhspitch.com/6663/artsandentertainment/review/arctic-monkeys-album/"
  },
  {
   "key": "vinyl-2804",
@@ -3246,7 +3288,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/0u6SJZRhC1KSguPxLACkt9"
     }
    ]
-  ]
+  ],
+  "source": "https://maschinarecords.com/product/box-set-kino-posledniy-geroy-19892023-obychnyy-variant-deluxe-box-set"
  },
  {
   "key": "vinyl-2805",
@@ -3305,7 +3348,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/2AFttonwFsCFpC6Cos9pcZ"
     }
    ]
-  ]
+  ],
+  "source": "https://shop.listenrecords.net/air-moon-safari-lp.html"
  },
  {
   "detail": "Numbered sleeve 5434. Identification based on the artwork.",
@@ -3395,7 +3439,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://jp.mercari.com/shops/product/2JRp6gxeuXNXHWe8H6rDAH"
+  "edition": "https://jp.mercari.com/shops/product/2JRp6gxeuXNXHWe8H6rDAH",
+  "source": "https://jp.mercari.com/shops/product/2JRp6gxeuXNXHWe8H6rDAH"
  },
  {
   "detail": "White label · No. 1177 of 3820",
@@ -3557,7 +3602,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://alba-books.com/Gramofonni-Plochi/%D0%91%D0%B0%D0%BB%D0%BA%D0%B0%D0%BD%D1%82%D0%BE%D0%BD-Balkanton/the-beatles-1985-love-songs-gramofonna-plocha-2xvinyl-lp-compilation-brown-gatefold-orange-labels-balkanton-vta-1141"
+  "edition": "https://alba-books.com/Gramofonni-Plochi/%D0%91%D0%B0%D0%BB%D0%BA%D0%B0%D0%BD%D1%82%D0%BE%D0%BD-Balkanton/the-beatles-1985-love-songs-gramofonna-plocha-2xvinyl-lp-compilation-brown-gatefold-orange-labels-balkanton-vta-1141",
+  "source": "https://vinyl.com.ua/vinyl/the-beatles-love-songs-lp-balkanton-vta-114142-bulgaria-1988-218480.html"
  },
  {
   "key": "vinyl-2811",
@@ -3569,7 +3615,7 @@ const catalog = [
   "spotifyName": "Electric Ladyland",
   "review": false,
   "label": "#aba8cd",
-  "image": "covers/vinyl-2811.svg",
+  "image": "covers/vinyl-2811.webp",
   "edition": "https://www.echosoundculture.com/products/the-jimi-hendrix-experience-electric-ladyland-2xlp-very-good-plus-vg",
   "sides": [
    [
@@ -3644,7 +3690,9 @@ const catalog = [
      "stream": "https://open.spotify.com/track/2AxCeJ6PSsBYiTckM0HLY7"
     }
    ]
-  ]
+  ],
+  "source": "https://heathenrecords.com.au/products/the-jimi-hendrix-experience-electric-ladyland-2lp-180g-remastered-vinyl-record",
+  "detail": "Shown with the US cover artwork."
  },
  {
   "detail": "The digital edition contains 16 live tracks.",
@@ -3725,7 +3773,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/4tJXijvnfDZ5knslt6WanM"
     }
    ]
-  ]
+  ],
+  "source": "https://hmv.com/store/music/vinyl/live-at-eventim-apollo"
  },
  {
   "key": "vinyl-2813",
@@ -3792,7 +3841,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/37AZWn0PzszDMkFjnP97Vx"
     }
    ]
-  ]
+  ],
+  "source": "https://www.hhv.de/records/artikel/rodriguez-cold-fact-1047004"
  },
  {
   "key": "ella",
@@ -3926,7 +3976,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/244AvzGQ4Ksa5637JQu5Gy"
     }
    ]
-  ]
+  ],
+  "source": "https://www.platenzaak.nl/en/products/florence-the-machine-lungs-lp"
  },
  {
   "key": "vinyl-2816",
@@ -4001,7 +4052,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/52ojopYMUzeNcudsoz7O9D"
     }
    ]
-  ]
+  ],
+  "source": "https://theaudio.co/products/tame-impala-currents"
  },
  {
   "key": "vinyl-2817",
@@ -4064,7 +4116,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/7or26qS3BfpTtWO3BFw5GE"
     }
    ]
-  ]
+  ],
+  "source": "https://thecircle.de/en/products/amy-winehouse-back-to-black-3"
  },
  {
   "key": "vinyl-2818",
@@ -4123,7 +4176,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/4zoWdR02nRwK8NWqpCM151"
     }
    ]
-  ]
+  ],
+  "source": "https://javiny.net/products/abba-voulez-vous"
  },
  {
   "key": "vinyl-2819",
@@ -4186,7 +4240,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/1EsmdZrO8kjQdlLHg8lDSL"
     }
    ]
-  ]
+  ],
+  "source": "https://www.jpc.de/jpcng/poprock/detail/-/art/Pretty-Woman/hnum/5350168"
  },
  {
   "key": "vinyl-2820",
@@ -4253,7 +4308,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/2Hh5bVMx6OXwnDTExj1qdW"
     }
    ]
-  ]
+  ],
+  "source": "https://www.creativereview.co.uk/work/aitor-throup-kasabian-for-crying-out-loud/"
  },
  {
   "key": "vinyl-2821",
@@ -4376,7 +4432,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/0gclZ31Oo7rysAQDg7HguD"
     }
    ]
-  ]
+  ],
+  "source": "https://www.avluxurygroup.com/gorillaz-cracker-island-vinyl.html"
  },
  {
   "key": "vinyl-2823",
@@ -4479,7 +4536,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/30a6L5cAZgVbqA3QfO0RS5"
     }
    ]
-  ]
+  ],
+  "source": "https://www.shazam.com/song/1536004528/knee-socks-live"
  },
  {
   "key": "vinyl-2824",
@@ -4566,7 +4624,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/57R1nBluakXaayH9EzgwZa"
     }
    ]
-  ]
+  ],
+  "source": "https://meditations.jp/products/sade-the-best-of-sade-2lp"
  },
  {
   "key": "vinyl-2825",
@@ -4637,7 +4696,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/7l7BbmQD7cWPSL9fvaUheU"
     }
    ]
-  ]
+  ],
+  "source": "https://officialblink182.bandcamp.com/album/take-off-your-pants-and-jacket"
  },
  {
   "key": "vinyl-2826",
@@ -4702,7 +4762,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://www.cocobeat-records.com/products/detail/116026"
+  "edition": "https://www.cocobeat-records.com/products/detail/116026",
+  "source": "https://www.cocobeat-records.com/products/detail/116026"
  },
  {
   "key": "vinyl-2827",
@@ -4773,7 +4834,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/3McBKxKZLXbE4czUezk5QG"
     }
    ]
-  ]
+  ],
+  "source": "https://www.public.gr/product/music/vinyl-lp/alternative/deadbeat-2lp-public-exclusive/2089515"
  },
  {
   "detail": "Deutsche Grammophon · 2563 095",
@@ -4803,7 +4865,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://sound-barrier.ru/En/Catalog/Item/394600.aspx?Currency=rub"
+  "edition": "https://sound-barrier.ru/En/Catalog/Item/394600.aspx?Currency=rub",
+  "source": "https://www.ebay.co.uk/itm/377550389365"
  },
  {
   "key": "vinyl-2829",
@@ -4962,7 +5025,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://www.marktplaats.nl/v/cd-s-en-dvd-s/vinyl-nederlandstalig/a1525829829-beppie-nooys-amsterdams-volkstoneel-de-jantjes"
+  "edition": "https://www.marktplaats.nl/v/cd-s-en-dvd-s/vinyl-nederlandstalig/a1525829829-beppie-nooys-amsterdams-volkstoneel-de-jantjes",
+  "source": "https://akerrecords.com/listing/beppie-nooys-amsterdams-volkstoneel-de-jantjes-rooie-sien-bleke-bet-oranje-hein-p-143269"
  },
  {
   "key": "vinyl-2831",
@@ -5084,7 +5148,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/6Vrh0bYZVIEMg7E9ldIJBJ"
     }
    ]
-  ]
+  ],
+  "source": "https://www.rockaxis.com/rock/clasico/48133/out-of-time-r-e-m-/"
  },
  {
   "key": "vinyl-2834",
@@ -5152,7 +5217,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/67DnYBIjF8Iz56yugHZa4O"
     }
    ]
-  ]
+  ],
+  "source": "https://www.whatrecords.co.uk/items/unfurl-limited-vinyl-lp/102990.htm"
  },
  {
   "key": "vinyl-2835",
@@ -5251,7 +5317,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/4FbOukn1qqrV16siljK5EO"
     }
    ]
-  ]
+  ],
+  "source": "https://www.jazzmessengers.com/en/102675/ella-fitzgerald-louis-armstrong/ella-louis-again-limited-edition"
  },
  {
   "key": "nirvana",
@@ -5441,7 +5508,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/1d34entSOiu5ICLuMtYUud"
     }
    ]
-  ]
+  ],
+  "source": "https://tidal.com/album/490849479"
  },
  {
   "key": "vinyl-2838",
@@ -5492,7 +5560,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/1PvVXr8OcgE9c4nj21Nlvs"
     }
    ]
-  ]
+  ],
+  "source": "https://www.shazam.com/song/1873450997/i-love-me"
  },
  {
   "key": "vinyl-2839",
@@ -5547,7 +5616,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://www.merchbar.com/jazz-blues/nina-simone/nina-simone-my-baby-just-cares-for-me-vinyl-record-513080"
+  "edition": "https://www.merchbar.com/jazz-blues/nina-simone/nina-simone-my-baby-just-cares-for-me-vinyl-record-513080",
+  "source": "https://www.jazzmessengers.com/es/76759/nina-simone/mybabyjustcaresforme"
  },
  {
   "key": "vinyl-2840",
@@ -5681,7 +5751,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://www.discrepancy-records.com.au/various-two-s-company-16-classic-duets-of-love-romance-vinyl-lp-WZ-4394566062"
+  "edition": "https://www.discrepancy-records.com.au/various-two-s-company-16-classic-duets-of-love-romance-vinyl-lp-WZ-4394566062",
+  "source": "https://akerrecords.com/listing/various-twos-company-16-classic-duets-of-love-romance-vg-plus-245358"
  },
  {
   "key": "vinyl-2842",
@@ -5772,7 +5843,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/4uswZVKEL0sfEf5QqY1k4w"
     }
    ]
-  ]
+  ],
+  "source": "https://ourculturemag.com/2022/04/04/album-review-red-hot-chili-peppers-unlimited-love/"
  },
  {
   "key": "vinyl-2843",
@@ -5831,7 +5903,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/1QP7GmOS7zIkwnPb2F2HjU"
     }
    ]
-  ]
+  ],
+  "source": "https://www.meloman.kz/russkiy-rok-20178/grazhdanskaja-oborona-russkoe-pole-jeksperimentov-lp.html"
  },
  {
   "key": "vinyl-2844",
@@ -5890,7 +5963,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/0llRbZl8fW0iPX9z41I4Zi"
     }
    ]
-  ]
+  ],
+  "source": "https://www.sevenoakssoundandvision.co.uk/p-190342-neil-young-harvest-gatefold.aspx"
  },
  {
   "key": "vinyl-2845",
@@ -5953,7 +6027,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/1NbgM9deOElsjyWeAmP1qg"
     }
    ]
-  ]
+  ],
+  "source": "https://recordart.net/tag/andy-warhol/"
  },
  {
   "key": "vinyl-2846",
@@ -6020,7 +6095,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/3Hxu3Ey1TV9mZ5XqMXckiS"
     }
    ]
-  ]
+  ],
+  "source": "https://eyesoremerch.com/rage-against-the-machine-the-battle-of-los-angeles-lp-black-vinyl/"
  },
  {
   "key": "vinyl-2847",
@@ -6079,7 +6155,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/7w04gIWA7mIbqR03Ghyrkl"
     }
    ]
-  ]
+  ],
+  "source": "https://www.abt.com/AC-DC-Highway-To-Hell-Vinyl-LP-LDA80206/p/208260.html"
  },
  {
   "key": "vinyl-2848",
@@ -6198,7 +6275,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://www.phono.cz/en/rnr-surf-beat-vinyl-records-shop/elvis-presley1-elvis-forever-32-hits-and-the-story-of-a-king"
+  "edition": "https://www.phono.cz/en/rnr-surf-beat-vinyl-records-shop/elvis-presley1-elvis-forever-32-hits-and-the-story-of-a-king",
+  "source": "https://aukro.cz/2lp-elvis-presley-elvis-forever-32-hits-1974-7104282481"
  },
  {
   "key": "vinyl-2849",
@@ -6270,58 +6348,69 @@ const catalog = [
      "stream": "https://open.spotify.com/track/0oemhAQXaaIHCEARF9JFGg"
     }
    ]
-  ]
+  ],
+  "source": "https://www.nme.com/blogs/nme-blogs/oasis-definitely-maybe-sleeve-notes-7352"
  },
  {
   "key": "vinyl-2850",
   "artist": "Stereophonics",
-  "title": "Make ’em Laugh, Make ’em Cry, Make ’em Wait",
-  "year": 2025,
+  "title": "Kind",
+  "year": 2019,
   "genre": "Rock",
-  "spotify": "https://open.spotify.com/album/0uyCKkvMu0F3pDzKUJsPOn",
-  "spotifyName": "Make ‘em Laugh, Make ‘em Cry, Make ‘em Wait",
+  "spotify": "https://open.spotify.com/album/5eKfSbsVTRHvUI7r7DdyYR",
+  "spotifyName": "Kind (Deluxe)",
   "review": false,
   "label": "#dfbbd3",
   "image": "covers/vinyl-2850.webp",
-  "edition": "https://www.hideousrecords.com.au/products/stereophonics-make-em-laugh-make-em-cry-make-em-wait-lp",
+  "edition": "https://deploy.musik-sammler.de/release/stereophonics-kind-lp-1441700/",
   "sides": [
    [
     {
-     "name": "Make It On Your Own",
-     "stream": "https://open.spotify.com/track/72eLbmxJ1hRpmABDqE7V67"
+     "name": "I Just Wanted the Goods",
+     "stream": "https://open.spotify.com/track/2hUnwTCdR0EqRMuFC5c6qm"
     },
     {
-     "name": "There’s Always Gonna Be Something",
-     "stream": "https://open.spotify.com/track/7juFnKvoVHKxCCHaDJlCAM"
+     "name": "Fly Like an Eagle",
+     "stream": "https://open.spotify.com/track/6KZLjHjfCp740dJJOl47Mp"
     },
     {
-     "name": "Seems Like You Don’t Know Me",
-     "stream": "https://open.spotify.com/track/1AkDwf04EcX5T9HHpyzt4H"
+     "name": "Make Friends With the Morning",
+     "stream": "https://open.spotify.com/track/2fKYSEfGgEdajT5ruRkVd0"
     },
     {
-     "name": "Colours Of October",
-     "stream": "https://open.spotify.com/track/7saMor6u61DQ8vWLtbqv66"
+     "name": "Stitches",
+     "stream": "https://open.spotify.com/track/17IIkbZjgWsA2lGqC6mGqX"
+    },
+    {
+     "name": "Hungover for You",
+     "stream": "https://open.spotify.com/track/363YwlAelKuSWbHwN3oBmY"
     }
    ],
    [
     {
-     "name": "Eyes Too Big For My Belly",
-     "stream": "https://open.spotify.com/track/0pmJeOLvPuPQ9C0PS4vTOc"
+     "name": "Bust This Town",
+     "stream": "https://open.spotify.com/track/60H86Qn64UL4iB2eBLWmGr"
     },
     {
-     "name": "Mary Is A Singer",
-     "stream": "https://open.spotify.com/track/4cTQFvRvEm1j8FQAhG9HPQ"
+     "name": "This Life Ain't Easy (But It's the One That We All Got)",
+     "stream": "https://open.spotify.com/track/79R3Ib7G3np00jzzTI8GrB"
     },
     {
-     "name": "Backroom Boys",
-     "stream": "https://open.spotify.com/track/1qYClaEmkPMfTuMSRxJ9zH"
+     "name": "Street of Orange Light",
+     "stream": "https://open.spotify.com/track/6JXPQdtA0Sg4mCqWFm5jaY"
     },
     {
-     "name": "Feeling Of Falling We Crave",
-     "stream": "https://open.spotify.com/track/662RFoWo6ZDqvj5Sfd7ybY"
+     "name": "Don't Let the Devil Take Another Day",
+     "stream": "https://open.spotify.com/track/50mvz2sHxx13JZ2qwy8W71"
+    },
+    {
+     "name": "Restless Mind",
+     "stream": "https://open.spotify.com/track/46XCwODnnUVnc79F9wXCPw"
     }
    ]
-  ]
+  ],
+  "byTrack": true,
+  "source": "https://musicinfoclip.blog.fc2.com/blog-entry-13953.html"
  },
  {
   "detail": "Балкантон · ВТА 11920",
@@ -6371,7 +6460,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://www.phono.cz/en/funk-vinyl-records-lps/stevie-wonder-greatest-hits101"
+  "edition": "https://www.phono.cz/en/funk-vinyl-records-lps/stevie-wonder-greatest-hits101",
+  "source": "https://www.vinylbazar.net/vinylmarket/eshop/7-1-Soul-Funk-Disco-R-B/0/5/7515-LP-Stevie-Wonder-Greatest-Hits//description"
  },
  {
   "key": "vinyl-2852",
@@ -6430,7 +6520,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/3Ady96jE1eszfh4kwYIbFy"
     }
    ]
-  ]
+  ],
+  "source": "https://www.loudandquiet.com/reviews/fontaines-d-c-skinty-fia/"
  },
  {
   "key": "vinyl-2853",
@@ -6489,7 +6580,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/5EKzyg6HhLwC0oJhXv4usu"
     }
    ]
-  ]
+  ],
+  "source": "https://www.okazii.ro/vinil-ricchi-e-poveri-ricchi-e-poveri-a223919839"
  },
  {
   "key": "vinyl-2854",
@@ -6552,7 +6644,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/1iPeDwic3VEt0T75NyVoaG"
     }
    ]
-  ]
+  ],
+  "source": "https://orbersvinyl.com/shop/new-age/everything-youve-come-to-expect/"
  },
  {
   "key": "beatles",
@@ -6694,7 +6787,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/4vCXNcvo0pI3TTQ7wefFUS"
     }
    ]
-  ]
+  ],
+  "source": "https://pitchfork.com/reviews/albums/grian-chatten-chaos-for-the-fly/"
  },
  {
   "key": "vinyl-2857",
@@ -6769,7 +6863,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/09N8D0V8rZm1JEOmNYKrKr"
     }
    ]
-  ]
+  ],
+  "source": "https://www.hhv.de/en/records/item/justin-timberlake-justified-583242"
  },
  {
   "key": "vinyl-2858",
@@ -6848,7 +6943,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/2YzF8dltcjRhlU84PtCeav"
     }
    ]
-  ]
+  ],
+  "source": "https://lowlyband.bandcamp.com/album/hifalutin"
  },
  {
   "key": "vinyl-2859",
@@ -6915,7 +7011,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/2A5Cl0fxSJDGs7SC3fryhR"
     }
    ]
-  ]
+  ],
+  "source": "https://www.shazam.com/album/724466069/mezzanine"
  },
  {
   "key": "vinyl-2860",
@@ -6978,7 +7075,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/2lhfd0CF0dFlwRVH8NG8vv"
     }
    ]
-  ]
+  ],
+  "source": "https://www.spectrum-pulse.ca/blog/album-review-chemtrails-over-the-country-club-by-lana-del-rey"
  },
  {
   "detail": "Awesome Mix Vol. 1 · Soundtrack LP",
@@ -7046,7 +7144,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/1C21Je92R57odp2oI2ANA2"
     }
    ]
-  ]
+  ],
+  "source": "https://www.merchbar.com/tv-shows-movies/guardians-of-the-galaxy-tv-movies/guardians-of-the-galaxy-awesome-mix-1-various-vinyl-record"
  },
  {
   "key": "vinyl-2862",
@@ -7113,7 +7212,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/5XeFesFbtLpXzIVDNQP22n"
     }
    ]
-  ]
+  ],
+  "source": "https://store.arcticmonkeys.com/products/am"
  },
  {
   "key": "vinyl-2863",
@@ -7232,7 +7332,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/79hQsEgowggZ2rLK2w0Edx"
     }
    ]
-  ]
+  ],
+  "source": "https://www.musicdirect.com/music/vinyl/frank-sinatra-ultimate-sinatra-vinyl-2lp/"
  },
  {
   "key": "vinyl-2864",
@@ -7315,7 +7416,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://beatdownrecords.org/collections/rock-indie/products/velvet-underground-1969-2xlp"
+  "edition": "https://beatdownrecords.org/collections/rock-indie/products/velvet-underground-1969-2xlp",
+  "source": "https://www.jpc.de/jpcng/poprock/detail/-/art/the-velvet-underground-1969/hnum/8113311"
  },
  {
   "key": "vinyl-2865",
@@ -7386,7 +7488,8 @@ const catalog = [
      "stream": "https://open.spotify.com/track/643ZDkyffqGWzkDTzSfMCM"
     }
    ]
-  ]
+  ],
+  "source": "https://www.roughtrade.com/product/arcade-fire/everything-now-night-version"
  },
  {
   "detail": "Piano: Victor Eresko · Conductor: Gennady Provatorov",
@@ -7465,7 +7568,8 @@ const catalog = [
     }
    ]
   ],
-  "edition": "https://recordtowntx.com/products/various-the-rca-victor-encyclopedia-of-recorded-jazz-album-1-all-to-bec"
+  "edition": "https://recordtowntx.com/products/various-the-rca-victor-encyclopedia-of-recorded-jazz-album-1-all-to-bec",
+  "source": "https://www.dba.dk/recommerce/forsale/item/1308869"
  },
  {
   "detail": "Dinner Dancing and Discothèque Party No. 2, from a multi-record set.",
@@ -7588,6 +7692,7 @@ const catalog = [
      "stream": "https://open.spotify.com/track/1jwFU6N6giBRr2NON3fGiM"
     }
    ]
-  ]
+  ],
+  "source": "https://flyingout.co.nz/products/various-artists-dirty-dancing-soundtrack"
  }
 ];
