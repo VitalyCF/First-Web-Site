@@ -303,9 +303,10 @@ function grooveAngle(fraction){
  return (Math.atan2(dx,dy)-offset-tipOffset)*180/PI
 }
 function degree(i){return grooveAngle((i+.5)/Math.max(1,sideSongs().length))}
+const armPose=a=>'scaleY('+projection+') rotate('+a+'deg)';
 function point(a){
  const z=a*PI/180+tipOffset;
- arm.style.transform='scaleY('+projection+') rotate('+a+'deg)';
+ arm.style.transform=armPose(a);
  hand.style.left=100*(pivotX-armLength*Math.sin(z))/deckWidth+'%';
  hand.style.top=100*(pivotY+projection*armLength*Math.cos(z))/deckHeight+'%'
 }
@@ -340,6 +341,11 @@ const touchApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||
  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 // Warm the WebKit Embed in advance. The needle drop is the only cue to play.
 const prepareOnShelf=/AppleWebKit/.test(navigator.userAgent)&&(touchApple||!/Chrome|Chromium|Android/.test(navigator.userAgent));
+// WebKit only forwards a tap to a cross-origin player for about a second.
+// Schedule the sleeve and arm together so slow paints don't add a frame
+// between each motion. Within a browser every jacket uses the same timing.
+const flightMs=prepareOnShelf?565:1600;
+const contactMs=flightMs+285;
 let previewTimer,preview=-1,queued=null;
 function discardPreview(){
  clearTimeout(previewTimer);
@@ -548,12 +554,20 @@ function localPlay(song,file,resume){
  audioEl.play().catch(e=>{if(valid()&&e.name!=='AbortError')setAudio('error',e.name==='NotAllowedError'?'Tap Play to allow sound.':'This audio file could not be played.')})
 }
 function cancelCue(){
- cue=null;bed.classList.remove('cueing')
+ clearTimeout(cue?.timer);
+ cue?.motion?.cancel();
+ cue=null;bed.classList.remove('cueing');bed.classList.remove('handling')
+}
+function playOnContact(request){
+ if(request!==cue||armDrag||up||!request.landed||request.timer)return;
+ cue=null;bed.classList.remove('handling');playTrack(request)
 }
 async function lowerNeedle(){
  const request=cue;
  // Follow the actual CSS sweep and drop, including interrupted or reduced motion.
- if(!low.matches){
+ if(request.motion){
+   try{await request.motion.finished}catch{return}
+ }else if(!low.matches){
    bed.classList.add('cueing');
    await Promise.allSettled(arm.getAnimations().map(a=>a.finished));
    if(request!==cue||armDrag)return;
@@ -564,7 +578,7 @@ async function lowerNeedle(){
    await delay(0);
    if(request!==cue||armDrag)return
  }
- cue=null;playTrack(request)
+ request.landed=true;playOnContact(request)
 }
 function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  dropScrub();
@@ -580,12 +594,13 @@ function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  const request={song,resume,album};
  // During placement or descent, retarget the cue without starting audio.
  if(turning&&!cue&&!up){playTrack(request);return}
+ if(cue)cancelCue();
  cue=request;
  setAudio('cueing');
  if(guestMode()){
    guest.panel.inert=true;
    guest.select(song,album)
- }
+ }else if(stream.connected&&!localMode())stream.activate();
  if(request!==cue)return;
  if(!up)lowerNeedle()
 }
@@ -833,7 +848,7 @@ function liftPrevious(){
  old.append(face,el('span','glints'));
  bed.append(old);
  anim(old,[{opacity:1,translate:'0 0',offset:0},{opacity:1,translate:'0 0',offset:.68},
-   {opacity:0,translate:'0 -14%',scale:1.06}],960,'linear').then(()=>{
+   {opacity:0,translate:'0 -14%',scale:1.06}],flightMs*.6,'linear').then(()=>{
    old.remove();
    if(departing===old)departing=null
  })
@@ -852,7 +867,7 @@ function setPlacing(value){
 }
 // Move the actual record out of the selected jacket and onto the spindle.
 // All distances use the live bounding boxes, including the stacked phone layout.
-async function transfer(returning=false){
+async function transfer(returning=false,previousArm=null){
  const a=slot.getBoundingClientRect(), b=platter.getBoundingClientRect();
  if(low.matches||!a.width||!b.width)return;
  const x=a.x+a.width/2, y=a.y+a.height/2;
@@ -872,11 +887,28 @@ async function transfer(returning=false){
   path.push({transform:'translate('+px+'px,'+py+'px) scale('+scale+') rotateX('+(Math.acos(projection)*tilt)+'rad) rotateZ('+(-9*Math.sin(t*PI))+'deg)',zIndex:t<.44?2:t>.96?3:8});
   sleevePath.push({translate:sx+'px 0'})
  }
- const ms=returning?780:1600;
+ const ms=returning?780:flightMs;
+ if(!returning&&prepareOnShelf&&cue){
+  const request=cue,home=armPose(0),groove=armPose(degree(pick));
+  bed.classList.add('handling');
+  request.motion=arm.animate([
+    {transform:previousArm||home,scale:1,offset:0,easing:'ease-in-out'},
+    {transform:home,scale:.98,offset:.24},
+    {transform:home,scale:.98,offset:ms/contactMs,easing:'ease-in-out'},
+    {transform:groove,scale:.98,offset:1-80/contactMs,easing:'ease-out'},
+    {transform:groove,scale:1,offset:1}
+  ],{duration:contactMs});
+  // Keep the command in the original tap's timer. Neither the timer nor
+  // animation completion alone can start playback. Eject cancels both.
+  if(guestMode())request.timer=setTimeout(()=>{
+   request.timer=null;playOnContact(request)
+  },950)
+ }
  await Promise.all([anim(cover,sleevePath,ms,'linear'),anim(platter,path,ms,'linear')])
 }
 async function openDeck(i,track=null,skipHistory=false){
  const fromRoom=mode==='room', token=++session;
+ const previousArm=fromRoom?null:arm.style.transform;
  if(!skipHistory)resumeAfterLogin=false;
  endHold();releaseRail();endDrag();cleanFlights();
  clearTimeout(previewTimer);
@@ -907,7 +939,7 @@ async function openDeck(i,track=null,skipHistory=false){
  if(!fromRoom&&!skipHistory)liftPrevious();
  sound('lift');angle=omega=0;disk.style.transform='rotate(0deg)';grooves(r);
  platter.hidden=false;
- if(!skipHistory)await transfer();
+ if(!skipHistory)await transfer(false,previousArm);
  if(token!==session)return;
  setPlacing(false);seatRecord()
 }

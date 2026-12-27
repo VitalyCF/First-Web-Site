@@ -61,7 +61,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 #needle{position:absolute;width:max(44px,9%);aspect-ratio:1;z-index:7;transform:translate(-50%,-50%);cursor:grab;touch-action:none;border-radius:50%;transition:left var(--sweep),top var(--sweep)}
 .cueing #arm{scale:.988;filter:drop-shadow(6px 10px 4px #0c08066e)}
 #needle:active{cursor:grabbing}
-.dragging #needle,.dragging #arm{transition:none}
+.dragging #needle,.dragging #arm,.handling #needle,.handling #arm{transition:none}
 .dragging #arm{filter:drop-shadow(6px 10px 4px #0c08066e)}
 .cue-hint{margin:13px 0 0;text-align:center;color:var(--muted);font-size:.875rem}
 .deckbuttons{margin-top:42px;justify-content:center}
@@ -346,10 +346,11 @@ body:has(dialog[open]){overflow:hidden}
  .rack:not(.moving) .record:enabled:hover{transform:translateY(-2%) rotateZ(-1.4deg)}
  .browse button:hover{background:#3a261cda;transform:scale(1.09)}
 }
+@media(max-width:1020px){#fx span{display:none}}
 @media(max-width:900px){
  :root{--mast-height:62px}
  #room #current{grid-template-columns:1fr 226px 1fr}
- #fx span,.shelf-actions #random span{display:none}
+ .shelf-actions #random span{display:none}
  #shelfCount{display:none}
  .shelf-actions{gap:4px}
  #random{padding:0;width:44px}

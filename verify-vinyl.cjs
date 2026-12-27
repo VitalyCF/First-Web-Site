@@ -1,42 +1,95 @@
-const {webkit,devices}=require('playwright-core');
+const {webkit,chromium,devices}=require('playwright-core');
+const assert=require('node:assert/strict');
 const url='http://127.0.0.1:4175/vinyl/';
-async function test(browser,mode){
- const page=await browser.newPage(devices['iPhone 13']);
- const log=(...a)=>console.log('RESULT '+mode+' '+a.join(' '));
- page.on('console',m=>{if(m.text().startsWith('MEDIA '))log(m.text())});
+async function exercise(browser, profile, name, cold=false){
+ const page=await browser.newPage(profile);
+ const log=(...a)=>console.log('RESULT '+name+' '+a.join(' '));
+ page.on('console',m=>{if(m.text().startsWith('CUE '))log(m.text())});
  page.on('pageerror',e=>log('error',e.message.slice(0,100)));
- await page.addInitScript(()=>{
-   if(top===window)return;
-   for(const name of ['playing','pause','waiting'])document.addEventListener(name,e=>console.log('MEDIA '+name+' '+e.target.currentTime),true);
- });
- await page.route(url,r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><button style="width:300px;height:80px">Put on record</button><div id="slot"></div>'}));
  try{
- await page.goto(url);
- await page.evaluate(mode=>{
-   const uri=mode.includes('track')?'spotify:track:60Chx5sZxkUrADNOKaRU7h':'spotify:album:5YlBA1tCY0M8DDs75RB2LY';
-   window.played=false;
-   window.onSpotifyIframeApiReady=api=>api.createController(document.querySelector('#slot'),{uri,width:'100%',height:80},c=>{
-     c.addListener('ready',()=>window.ok=true);
-     c.addListener('playback_update',e=>{
-       const {isPaused,position,duration}=e.data;
-       if(!isPaused&&position>0)window.played=true;
-       window.state=[isPaused,position,duration]
-     });
-     document.querySelector('button').addEventListener(mode.split('-')[0],()=>{
-       let begin=performance.now();
-       const go=()=>{console.log('MEDIA play at '+Math.round(performance.now()-begin)+'ms');c.play()};
-       setTimeout(go,Number(mode.split('-')[1]))
-     });
-   });
-   const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';document.head.appendChild(s)
- },mode);
- await page.waitForFunction(()=>window.ok,null,{timeout:16000});
- await page.locator('button').tap();
- await page.waitForTimeout(3500);
- log('playback',JSON.stringify(await page.evaluate(()=>[window.played,window.state])));
- }catch(e){log('failure',e.message.slice(0,130))}finally{await page.close()}
+  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.waitForSelector('.record');
+  await page.evaluate(()=>{
+    let at=performance.now(),flight,armMotion,dropped=false;
+    const mark=(...args)=>console.log('CUE '+Math.round(performance.now()-at)+' '+args.join(' '));
+    window.checks=[];
+    const listen=document.querySelector('#listen'),arm=document.querySelector('#arm'),bed=document.querySelector('.bed');
+    for(const ev of ['pointerup','touchend','click'])document.addEventListener(ev,e=>{
+      if(!e.target.closest('.record'))return;
+      if(ev==='pointerup'){at=performance.now();flight=armMotion=null;dropped=false}
+      mark('tap',ev,e.isTrusted)
+    },true);
+    const animate=Element.prototype.animate;
+    Element.prototype.animate=function(frames, opts){
+      const a=animate.call(this,frames,opts);
+      if(this.id==='platter'){flight=a;mark('flight',opts.duration);a.finished.then(()=>mark('land'))}
+      if(this.id==='arm'){
+        armMotion=a;mark('arm',opts.duration);
+        const sweep=frames.at(-3),end=frames.at(-2);
+        if(sweep.offset*opts.duration<550||sweep.transform===end.transform||end.transform!==frames.at(-1).transform||end.scale===1)window.error='bad path';
+        a.finished.then(()=>{dropped=true;mark('contact')});
+      }
+      return a
+    };
+    arm.addEventListener('transitionend',e=>{if(e.propertyName==='scale'&&!bed.classList.contains('cueing')){dropped=true;mark('css contact')}});
+    for(const method of ['request','update','promptPlay']){
+      const original=GuestStream.prototype[method];
+      GuestStream.prototype[method]=function(...args){
+        if(method==='request'&&['play','resume','restart'].includes(args[0])){
+          const ok=dropped&&flight?.playState==='finished'&&!listen.classList.contains('placing')&&!bed.classList.contains('cueing')&&!arm.getAnimations().length;
+          window.checks.push(!!ok);mark('play',args[0],ok,'ready',this.ready,'flight',flight?.playState,'arm',armMotion?.playState);
+        }
+        if(method==='promptPlay')mark('blocked');
+        if(method==='update'&&args[0].position>0&&!args[0].isPaused)mark('time',args[0].position);
+        return original.apply(this,args)
+      }
+    }
+  });
+  const result=[];
+  const measure=()=>page.evaluate(()=>['.rack','.player','#position','#card','#deckarea','#receiver iframe'].map(selector=>{
+    const rect=document.querySelector(selector)?.getBoundingClientRect(),room=document.querySelector('#room').getBoundingClientRect();
+    return rect?[rect.width,rect.height,rect.x,rect.y-room.y].map(n=>Math.round(n*10)):null;
+  }));
+  for (let n=1;n<=2;n++){
+    if(n===2){await page.locator('[data-skip="1"]').tap();await page.waitForTimeout(cold?700:3500)}
+    else if(name.includes('iPhone')&&!cold){
+      await page.frameLocator('#receiver iframe').locator('button').first().waitFor({state:'attached',timeout:16000});
+      await page.waitForTimeout(3300)
+    }
+    await page.locator('.record').tap();
+    await page.waitForTimeout(4950);
+    const state=await page.evaluate(()=>[location.hash,document.querySelector('#motor').dataset.on,document.querySelector('#cueHint').textContent,document.querySelector('#playHint').hidden,document.querySelector('#receiver').matches(':focus')]);
+    log('DISC',n,JSON.stringify(state));
+    result.push(state[1]==='true'&&state[3]);
+  }
+  const sizes=await measure();
+  await page.locator('#sides').evaluate(el=>el.scrollIntoView({block:'center'}));
+  await page.waitForTimeout(480);
+  assert.ok(await page.evaluate(()=>window.scrollY>0));
+  assert.deepEqual(await measure(),sizes);
+  const [checks,error]=await page.evaluate(()=>[window.checks,window.error]);
+  log('verified order and sizes',JSON.stringify(checks),error||'ok');
+  assert.ok(!error&&checks.length>=2&&checks.every(Boolean));
+  return result.every(Boolean)
+ }finally{await page.close()}
 }
 (async()=>{
- const browser=await webkit.launch();
- try{for(const group of [['pointerup-850','touchend-850','click-850'],['pointerup-970','touchend-970','click-970']])await Promise.all(group.map(mode=>test(browser,mode)))}finally{await browser.close()}
+ const fs=require('node:fs/promises');
+ for(const name of ['music.js','room.css','guest.js']){
+   const file=await fs.readFile('public/vinyl/'+name);
+   let ok=false;
+   for(let i=0;i<24;i++){
+     const r=await fetch(url+name);
+     if(r.ok && Buffer.from(await r.arrayBuffer()).equals(file)){ok=true;break}
+     await new Promise(resolve=>setTimeout(resolve,5000));
+   }
+   assert.ok(ok,name);console.log('RESULT release file OK',name)
+ }
+ const results=[];
+ const safari=await webkit.launch();
+ try{for(const cold of [false,true])results.push(await exercise(safari,devices['iPhone 13'],cold?'WebKit-cold-iPhone':'WebKit-iPhone',cold))}finally{await safari.close()}
+ const chrome=await chromium.launch({channel:'chrome'});
+ try{results.push(await exercise(chrome,{hasTouch:true,viewport:{width:1440,height:900}},'Desktop'))}finally{await chrome.close()}
+ console.log('RESULT autoplay',results);
+ assert.ok(results.every(Boolean))
 })().catch(e=>{console.error(e);process.exitCode=1});
