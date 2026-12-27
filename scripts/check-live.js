@@ -10,7 +10,7 @@ const pages = [
   ["/projects", "AI Wordcards"],
   ["/work-notes", "Work Journal"],
   ["/outside-work", "Outside Work"],
-  ["/vinyl/", "Our Records"]
+  ["/vinyl/", "<title>Vinyl"]
 ];
 
 async function verify(path, checkResponse) {
@@ -31,15 +31,21 @@ for (const [path, heading] of pages) {
   await verify(path, async response => {
     const html = await response.text();
     assert.ok(html.includes(heading), path);
-    if (path === "/" || path === "/outside-work") assert.match(html, /href="\/vinyl\/"/);
-    if (path === "/vinyl/") assert.ok(html.includes('src="collection.js"'));
+    const nav = html.match(/<nav\b[^>]*id="nav"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
+    assert.match(nav, /<a\b[^>]*href="\/vinyl\/"[^>]*>Vinyl<\/a>/, path);
+    if (path === "/") assert.match(html, /<strong>Vinyl<\/strong>/);
+    if (path === "/outside-work") assert.doesNotMatch(html, /class="record-link"/);
+    if (path === "/vinyl/") {
+      assert.match(html, /<a class="brand" href="\/"/);
+      assert.ok(html.includes('src="collection.js"'));
+    }
   });
 }
 
 // Relative asset URLs require a trailing slash even when a visitor omits it.
 await verify("/vinyl", async response => {
   assert.equal(new URL(response.url).pathname, "/vinyl/");
-  assert.ok((await response.text()).includes("Our Records"));
+  assert.ok((await response.text()).includes("<title>Vinyl"));
 });
 
 const vinyl = new URL("../public/vinyl/", import.meta.url);

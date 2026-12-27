@@ -29,7 +29,8 @@ class GuestStream {
   clearTimers() {
     clearTimeout(this.timer);
     clearTimeout(this.retry);
-    this.retry = this.timer = null;
+    clearTimeout(this.prompt);
+    this.prompt = this.retry = this.timer = null;
   }
   static uri(url) {
     return 'spotify:' + new URL(url).pathname.slice(1).replace('/', ':');
@@ -44,22 +45,21 @@ class GuestStream {
     this.notify('loading');
     this.timer = setTimeout(() => {
       if (!this.wanted || this.progressed || this.uri !== uri) return;
-      if (!this.ready) return this.unavailable();
+      if (!this.controller) return this.unavailable();
       this.promptPlay();
     }, 12000);
   }
   promptPlay() {
     this.clearTimers();
     this.wanted = this.started = false;
-    if (this.directTap) this.notify('tap', 'Tap Play in Spotify to start the music.');
-    else this.notify('error', 'No sound yet. Try the Spotify control or choose another track.');
+    this.notify('tap', 'Tap Play in Spotify to start the music.');
   }
   retryStart() {
     // Keep the frame and the selected track. A pending creation already has
     // a callback that sends play as soon as the controller arrives.
     this.waitForPlayback();
     if (!this.controller) return;
-    this.request(this.resuming ? 'resume' : 'play');
+    this.request('resume');
     this.checkStart();
   }
   // The sleeve and the arm can move while Spotify prepares the widget.
@@ -79,29 +79,28 @@ class GuestStream {
     const c = this.controller;
     this.ready = false;
     try {
-      (c.loadUri || c.loadEntity).call(c, uri);
+      (c.loadEntity || c.loadUri).call(c, uri);
     } catch { this.mount(); }
   }
   play(song, resume = false, album = null) {
-    // On a running turntable both commands stay in the same click.
+    // A prepared source is reused at needle contact without reloading it.
     this.select(song, album);
     if (!this.uri) return;
-    this.resuming = resume;
     this.waitForPlayback();
     if (!this.controller) return;
     this.request(resume ? 'resume' : this.ready && this.current ? 'restart' : 'play');
     this.checkStart();
   }
   checkStart() {
-    if (this.retry || !this.ready || !this.wanted || this.progressed) return;
-    const uri = this.uri;
-    // A cold embed may drop a play request during the handoff. Recover once
-    // only if Spotify hasn't advanced and there is still a request to play.
-    this.retry = setTimeout(() => {
-      if (this.uri !== uri || !this.wanted || this.progressed) return;
-      if (this.directTap) this.promptPlay();
-      else this.request('resume');
-    }, 2400);
+    if (!this.wanted || this.progressed) return;
+    // Changing the entity can drop play() without a second ready event.
+    // resume() also starts a fresh track and never toggles a running one off.
+    if (!this.retry) this.retry = setTimeout(() => {
+      if (this.wanted && !this.progressed) this.request('resume');
+    }, 650);
+    if (this.ready && !this.prompt) this.prompt = setTimeout(() => {
+      if (this.wanted && !this.progressed) this.promptPlay();
+    }, 3000);
   }
   mount() {
     this.removePlayer();
@@ -118,8 +117,9 @@ class GuestStream {
         listen('ready', data => {
           if (!this.album && data.playingURI && data.playingURI !== this.uri) return;
           this.ready = true;
+          if (this.scrub) return;
           if (!this.wanted) this.clearTimers();
-          if (this.wanted && !this.started) this.request('play');
+          if (this.wanted && !this.progressed) this.request('resume');
           this.checkStart();
         });
         listen('playback_started', data => this.update(data, true));
@@ -152,6 +152,7 @@ class GuestStream {
     // A reused controller can report the new track without another ready event.
     if (!this.ready && !data.isBuffering && (start || track === this.uri || data.isPaused === false)) {
       this.ready = true;
+      if (this.wanted && data.isPaused && !data.position) this.request('resume');
       this.checkStart();
     }
     // At the end of a preview Spotify can send position === duration twice
@@ -207,7 +208,6 @@ class GuestStream {
       duration,
       release: target => {
         if (this.scrub !== hold) return;
-        this.resuming = true;
         this.waitForPlayback();
         if (target !== null) {
           // Events are in milliseconds, EmbedController.seek takes whole seconds.

@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll
 const N=catalog.length,PI=Math.PI,wrap=x=>((x%N)+N)%N,relative=d=>wrap(d+N/2)-N/2,compact=matchMedia('(max-width:760px)'),low=matchMedia('(prefers-reduced-motion: reduce)'),lim=(n,a,b)=>Math.max(a,Math.min(n,b)),num=n=>String(n).padStart(2,'0');
 const room=$('#room'),rack=$('#sleeves'),screen=$('#library'),listen=$('#listen'),jump=$('#jump'),library=$('#collection'),art=$('#art');
 const texture=(name)=>{let m=new Image();m.onload=()=>paint();m.src='room/'+name+'.webp';return m};
-let w=0,h=0,base=0,size=0,gap=0,sag=0,header=0,aim=0,pos=0,active=-1,drag=null,mode='room',suppressClick=false,raf=0,pr=0,deckID=0,side=0,pick=0,session=0,up=false,turning=false,angle=0,omega=0,motorRAF=0,motorClock=0,fx=false,audio,seq=0;
+let w=0,h=0,base=0,size=0,gap=0,sag=0,aim=0,pos=0,active=-1,drag=null,mode='room',suppressClick=false,raf=0,pr=0,deckID=0,side=0,pick=0,session=0,up=false,turning=false,angle=0,omega=0,motorRAF=0,motorClock=0,fx=false,audio,seq=0;
 const wood=texture('walnut'),spines=texture('spines');
 const sleeves=catalog.map((r,i)=>{
  const b=el('button','record'+(r.key==='ella'?' gold':'')),s=el('span','sleeve'),im=el('img');
@@ -17,9 +17,10 @@ const spanCurve=x=>Math.pow((x-w/2)/(w/2),2);
 const floor=x=>base+sag*spanCurve(x),soffit=x=>base-size*1.214-16-sag*.6*spanCurve(x);
 function measure(){
  if(room.hidden)return;
- w=room.clientWidth;h=room.clientHeight;header=rack.offsetTop;base=Math.round(rack.clientHeight+header-24);
- size=Math.round(Math.min((base-header-34)/1.22,compact.matches?w*.617:Math.max(w*.235,h*.279),h*.371));
+ w=rack.clientWidth;h=rack.clientHeight;
+ size=Math.round(Math.min((h-58)/1.4,compact.matches?w*.65:Math.max(w*.235,h*.48)));
  gap=size*(compact.matches?1.01:1.067);sag=Math.min(w*.042,size*.185);
+ base=Math.round(h-sag-18);
  rack.style.setProperty('--size',size+'px');paint();place()
 }
 function paint(){
@@ -87,7 +88,7 @@ function place(){
   const x0=w/2+x-size*.045*strength,curve=spanCurve(x0);
   const z=1+curve*.08, k=(.867+strength*.133)*z;
   const tilt=-Math.atan(2.0*x/w*(compact.matches?.62:.78))*180/PI;
-  const height=floor(x0)-header-size-2-4*curve;
+  const height=floor(x0)-size-2-4*curve;
   b.style.transform='translate3d('+(x0-size*.5)+'px,'+height+'px,0) perspective('+(size*3.2)+'px) rotateY('+tilt+'deg) scale('+k+')';
   b.style.left='0px';
   b.style.setProperty('--shade',String(.018+.21*(1-strength)+.26*lim(curve,0,1)));
@@ -150,7 +151,7 @@ rack.onpointerup=rack.onpointercancel=endDrag;
 let wheelSum=0,lastWheel=0,previousWheel=0;
 room.addEventListener('wheel',e=>{
  if(e.ctrlKey||mode!=='room')return;
- const y=Math.abs(e.deltaY)>Math.abs(e.deltaX);if(y&&room.clientHeight>innerHeight+6)return;
+ const y=Math.abs(e.deltaY)>Math.abs(e.deltaX);if(y&&document.documentElement.scrollHeight>innerHeight+6)return;
  e.preventDefault();if(e.timeStamp-previousWheel>180)wheelSum=0;previousWheel=e.timeStamp;
  if(e.timeStamp-lastWheel<220)return;wheelSum+=(y?e.deltaY:e.deltaX)*(e.deltaMode===1?20:1);
  if(Math.abs(wheelSum)>32){move(Math.sign(wheelSum));wheelSum=0;lastWheel=e.timeStamp}
@@ -235,12 +236,18 @@ function albumPosition(record,uri){
  return null
 }
 const guest=new GuestStream($('#receiver'),(state,reason,uri)=>{
- if(mode!=='listen'||cue||!catalog[deckID].spotify||!guestMode()||activeSong!==currentTrack())return;
+ if(mode!=='listen'||!catalog[deckID].spotify||!guestMode())return;
+ if(cue){
+   // A previous entity can still report playback while the new side loads.
+   if(state==='playing')guest.pause();
+   return
+ }
+ if(activeSong!==currentTrack())return;
  clearTimeout(advanceTask);
  if(guest.album&&state==='playing'){
    const at=albumPosition(guest.album,uri);
    if(at&&at.side!==side){
-     // The physical side ended. Hold the next side until the listener flips it.
+     // Stop at the physical side boundary until the listener flips the record.
      guest.pause();setAudio('ended');return
    }
    if(at&&at.pick!==pick){pick=at.pick;activeSong=currentTrack();showPick();if(!up)point(degree(pick))}
@@ -405,7 +412,8 @@ function startTrack({resume=false,byTrack=false}={}){
  const useAlbum=resume?guest.album===r:side===0&&pick===0&&playing!=='ended';
  const album=touchApple&&!r.byTrack&&!byTrack&&useAlbum?r:null;
  const request={song,resume,album};
- // A track change under a running needle must stay inside the click gesture.
+ // Only switch immediately when the needle is already on the record.
+ // During placement or descent, retarget the cue without starting audio.
  if(turning&&!cue&&!up){playTrack(request);return}
  cue=request;
  if(guestMode())guest.select(song,album);
@@ -430,7 +438,7 @@ function toggleAudio(){
    const resume=cue.resume;
    cancelCue();setAudio(resume?'paused':'idle');return
  }
- if(guestMode()&&guest.uri&&['tap','error'].includes(playing)){
+ if(guestMode()&&guest.uri&&playing==='tap'){
    guest.retryStart();return
  }
  if(canPause()){
@@ -654,9 +662,8 @@ async function openDeck(i,track=null,skipHistory=false){
  }
  side=track?.side??0;pick=track?.pick??0;
  room.hidden=true;listen.hidden=false;
- // Prepare the selected source while the record travels to the platter.
  viewInfo();refreshAccount();setAudio('idle');
- if(!skipHistory)startTrack();
+ if(!skipHistory)startTrack({byTrack:!!track});
  if(!fromRoom){
   await delay(350);if(token!==session)return;
   await anim(lp,[{transform:'scale(1)',opacity:1},{transform:'translate(-45%,-12%) scale(1.07)',opacity:0}],245,'ease-in');
@@ -692,7 +699,6 @@ function leaveDeck(noHistory=false){
 // Spotify can add same-page history entries while loading tracks. Return
 // directly to the shelf so one click also clears the record link.
 $('#back').onclick=()=>leaveDeck();
-$('#home').onclick=()=>{if(mode==='listen')$('#back').click();else focusAt(0)};
 $('#put').onclick=()=>openDeck(active);
 let armDrag=null;
 hand.onpointerdown=e=>{
@@ -741,7 +747,7 @@ $('#openIndex').onclick=()=>{for(const id of filters)$(id).setAttribute('aria-pr
 $('#zoom').onclick=()=>{$('#big').src=catalog[deckID].image;$('#big').alt=catalog[deckID].title;art.showModal()};
 for(let dialog of [library,art,sources]){dialog.querySelector('.close').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog){const d=dialog.getBoundingClientRect();if(e.clientX<d.left||e.clientX>d.right||e.clientY<d.top||e.clientY>d.bottom)dialog.close()}}}
 document.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.altKey||e.metaKey||library.open||art.open||sources.open||e.target.matches('input,select,iframe'))return;
+ if(e.defaultPrevented||e.target.closest('.mast')||e.ctrlKey||e.altKey||e.metaKey||library.open||art.open||sources.open||e.target.matches('input,select,iframe'))return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}
  if(e.key==='Escape'&&mode==='listen')$('#back').click();
  if(e.key==='Enter'&&mode==='room'&&e.target===document.body)openDeck(active);
@@ -750,6 +756,12 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&mode==='listen'&&turning&&!motorRAF)motorRAF=requestAnimationFrame(transport);
 });
+// The URL fragment identifies a record. Skipping navigation must leave it intact.
+$('.skip').onclick=e=>{
+ e.preventDefault();
+ $('#main').focus({preventScroll:true});
+ $('#main').scrollIntoView()
+};
 function route(){
  let parts=location.hash.slice(1).split('/'),i=catalog.findIndex(r=>r.key===parts[1]);
  if(parts[0]==='record'&&i>=0)openDeck(i,null,true);
@@ -757,7 +769,7 @@ function route(){
  else leaveDeck(true)
 }
 window.addEventListener('popstate',route);
-new ResizeObserver(measure).observe(room);
+new ResizeObserver(measure).observe(rack);
 selected(0);measure();route();
 stream.start().catch(()=>stream.fail('Could not connect to Spotify. Try again.')).finally(()=>{
  if(!stream.connected)guest.prepare()

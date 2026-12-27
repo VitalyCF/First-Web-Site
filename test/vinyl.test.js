@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { globSync, readFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { join } from 'node:path';
 
@@ -8,11 +8,41 @@ const base = 'public/vinyl';
 const read = file => readFileSync(join(base, file), 'utf8');
 const records = runInNewContext(read('collection.js') + ';catalog');
 
-test('vinyl shelf links from both portfolio views and returns to Outside Work', () => {
-  for (const name of ['src/content/index.html','src/content/outside-work.html','src/pages/index.astro','src/pages/[section]/[...slug].astro']) {
-    assert.match(readFileSync(name,'utf8'), /href="\/vinyl\/"/);
+test('Vinyl appears in the main menu of the Astro layout, fallback pages and collection', () => {
+  const shelf = join(base, 'index.html');
+  for (const name of ['src/components/Layout.astro', ...globSync('src/content/*.html'), shelf]) {
+    const html = readFileSync(name, 'utf8');
+    const nav = html.match(/<nav\b[^>]*id="nav"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const link = nav.match(/<a\b[^>]*href="\/vinyl\/"[^>]*>Vinyl<\/a>/)?.[0];
+    assert.ok(link, name);
+    if (name === shelf) assert.match(link, /aria-current="page"/);
   }
-  assert.match(read('index.html'), /href="\/outside-work"/);
+});
+
+test('the Vinyl feature stays on Home and is absent from Outside Work', () => {
+  for (const name of ['src/content/index.html', 'src/pages/index.astro']) {
+    const card = readFileSync(name, 'utf8').match(/<a class="record-link"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+    assert.match(card, /href="\/vinyl\/"/, name);
+    assert.match(card, /<strong>Vinyl<\/strong>/, name);
+  }
+  for (const name of ['src/content/outside-work.html', 'src/pages/[section]/[...slug].astro']) {
+    assert.doesNotMatch(readFileSync(name, 'utf8'), /class="record-link"/, name);
+  }
+});
+
+test('Vinyl links home and uses the portfolio theme and mobile menu', () => {
+  const html = read('index.html');
+  assert.match(html, /<title>Vinyl\b/);
+  assert.match(html, /<a class="brand" href="\/"/);
+  assert.match(html, /<a class="home-link" href="\/"[^>]*>.*Home<\/a>/);
+  assert.match(html, /href="\/outside-work"/);
+  assert.match(html, /href="\/styles\.css"/);
+  assert.match(html, /src="\/script\.js"/);
+  assert.match(html, /<button\b[^>]*id="theme"/);
+  assert.match(html, /<button\b[^>]*id="menu"/);
+});
+
+test('the vinyl room keeps its relative assets', () => {
   for (const m of read('index.html').matchAll(/(?:src|href)="([^/"#][^"]+)"/g)) {
     if (!m[1].startsWith('https:')) assert.ok(readFileSync(join(base,m[1])).length);
   }
