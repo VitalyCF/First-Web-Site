@@ -315,12 +315,12 @@ function grooves(r){
  const c=disk.querySelector('canvas').getContext('2d');c.clearRect(0,0,840,840);let n=sideSongs().length||7;
  for(let i=0;i<=n;i++){let radius=404-243*i/n;c.beginPath();c.arc(420,420,radius,0,PI*2);c.strokeStyle=r.key==='ella'?'#d1903573':'#09080aaa';c.lineWidth=3.25;c.stroke();c.strokeStyle='#ffddb855';c.lineWidth=.6;c.stroke()}
  disk.classList.toggle('gold',r.key==='ella');disk.style.setProperty('--label',r.label);
- disk.querySelector('.label').style.color=['ella','metallica'].includes(r.key)?'#ffe3b1':'#19130f';
- disk.querySelector('.label strong').textContent=r.key==='ella'?'Ella & Louis':r.artist;
- disk.querySelector('.labelTitle').textContent=r.title;
- disk.querySelector('.labelSide').textContent=r.sides.length>1?abc[side]:'';
- disk.querySelector('.smallrpm').textContent=platterSpeed()===270?'45':'';
- disk.querySelector('.label strong').classList.toggle('compact',r.artist.length>20)
+ disk.querySelector('.disc-label').style.color=['ella','metallica'].includes(r.key)?'#ffe3b1':'#19130f';
+ disk.querySelector('.disc-label strong').textContent=r.key==='ella'?'Ella & Louis':r.artist;
+ disk.querySelector('.disc-title').textContent=r.title;
+ disk.querySelector('.disc-side').textContent=r.sides.length>1?abc[side]:'';
+ disk.querySelector('.disc-rpm').textContent=platterSpeed()===270?'45':'';
+ disk.querySelector('.disc-label strong').classList.toggle('compact',r.artist.length>20)
 }
 function currentTrack(){return sideSongs()[pick]}
 // Two digital tracks can share a single position on the sleeve.
@@ -831,7 +831,7 @@ function liftPrevious(){
  face.querySelector('canvas').getContext('2d').drawImage(disk.querySelector('canvas'),0,0);
  old.append(face,el('span','glints'));
  bed.append(old);
- anim(old,[{opacity:1,translate:'0 0',offset:0},{opacity:1,translate:'0 0',offset:.65},
+ anim(old,[{opacity:1,translate:'0 0',offset:0},{opacity:1,translate:'0 0',offset:.68},
    {opacity:0,translate:'0 -14%',scale:1.06}],960,'linear').then(()=>{
    old.remove();
    if(departing===old)departing=null
