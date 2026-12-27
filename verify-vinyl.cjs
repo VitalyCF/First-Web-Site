@@ -1,6 +1,6 @@
 const {webkit,chromium,devices}=require('playwright-core');
 const assert=require('node:assert/strict');
-const url='http://127.0.0.1:4175/vinyl/';
+const url='https://kirshchenya.com/vinyl/';
 async function exercise(browser, profile, name, cold=false){
  const page=await browser.newPage(profile);
  const log=(...a)=>console.log('RESULT '+name+' '+a.join(' '));
