@@ -14,7 +14,7 @@ class GuestStream {
     window.onSpotifyIframeApiReady = api => {
       if (this.script !== script) return;
       this.api = api;
-      if (this.wanted) this.mount();
+      if (this.uri) this.mount();
     };
     script.src = 'https://open.spotify.com/embed/iframe-api/v1';
     script.async = true;
@@ -22,7 +22,7 @@ class GuestStream {
       if (this.script !== script) return;
       this.script = null;
       script.remove();
-      if (this.wanted) this.unavailable();
+      if (this.uri) this.unavailable();
     };
     document.head.appendChild(script);
   }
@@ -61,39 +61,43 @@ class GuestStream {
     this.request(this.resuming ? 'resume' : 'play');
     this.checkStart();
   }
-  play(song, resume = false, album = null) {
+  // The sleeve and the arm can move while Spotify prepares the widget.
+  // Selecting a recording alone must never send a playback command.
+  select(song, album = null) {
     const uri = GuestStream.uri(album ? album.spotify : song.stream);
-    const same = uri === this.uri;
+    if (uri === this.uri) return;
+    this.clearTimers();
+    this.wanted = this.started = this.progressed = false;
+    this.current = null;
     this.album = album;
-    if (!same) this.current = null;
     this.uri = uri;
-    this.resuming = same && resume;
-    this.waitForPlayback();
+    this.panel.hidden = false;
     if (!this.api) { this.prepare(); return; }
     if (!this.controller) { this.mount(); return; }
-    if (same) {
-      this.request(resume ? 'resume' : this.ready ? 'restart' : 'play');
-      this.checkStart();
-      return;
-    }
-    // Keep the active Spotify controller. Send the change and play request
-    // inside the original click, without an intervening pause or a new widget.
     const c = this.controller;
     this.ready = false;
     try {
-      (c.loadEntity || c.loadUri).call(c, uri);
-    } catch { this.mount(); return; }
-    this.request('play');
+      (c.loadUri || c.loadEntity).call(c, uri);
+    } catch { this.mount(); }
+  }
+  play(song, resume = false, album = null) {
+    // On a running turntable both commands stay in the same click.
+    this.select(song, album);
+    if (!this.uri) return;
+    this.resuming = resume;
+    this.waitForPlayback();
+    if (!this.controller) return;
+    this.request(resume ? 'resume' : this.ready && this.current ? 'restart' : 'play');
     this.checkStart();
   }
   checkStart() {
-    if (this.retry || !this.wanted || this.progressed) return;
+    if (this.retry || !this.ready || !this.wanted || this.progressed) return;
     const uri = this.uri;
     // A cold embed may drop a play request during the handoff. Recover once
     // only if Spotify hasn't advanced and there is still a request to play.
     this.retry = setTimeout(() => {
       if (this.uri !== uri || !this.wanted || this.progressed) return;
-      if (this.directTap && this.ready) this.promptPlay();
+      if (this.directTap) this.promptPlay();
       else this.request('resume');
     }, 2400);
   }
@@ -136,6 +140,11 @@ class GuestStream {
     const track = data.playingURI;
     if (!this.album && track && track !== this.uri) return;
     if (this.album && track && track.startsWith('spotify:album:') && track !== this.uri) return;
+    // A reused controller can report the new track without another ready event.
+    if (!this.ready && !data.isBuffering && (start || track === this.uri || data.isPaused === false)) {
+      this.ready = true;
+      this.checkStart();
+    }
     // At the end of a preview Spotify can send position === duration twice
     // with isPaused still false. A real user pause must never change grooves.
     if (!start && data.duration > 0 && data.position >= data.duration - 1) {
@@ -147,7 +156,6 @@ class GuestStream {
     }
     if (!start && data.isBuffering) return;
     if (start || data.isPaused === false) {
-      this.ready = true;
       if (data.position > 0) {
         this.progressed = true;
         this.clearTimers();
@@ -161,7 +169,7 @@ class GuestStream {
     } else if (data.isPaused && this.started) {
       if (track && this.current && track !== this.current) return;
       // Spotify can emit paused at position zero while loading a different URI.
-      if (this.wanted && !this.progressed && data.position === 0) return;
+      if (this.wanted && !this.progressed && !data.position) return;
       this.clearTimers();
       this.wanted = this.started = false;
       this.notify('paused');
@@ -169,13 +177,8 @@ class GuestStream {
   }
   pause() {
     this.clearTimers();
-    this.wanted = false;
-    if (!this.started) this.removePlayer();
-    else {
-      this.started = false;
-      this.request('pause');
-    }
-    if (!this.controller) this.panel.hidden = true;
+    this.wanted = this.started = false;
+    if (this.controller) this.request('pause');
     this.notify('paused');
   }
   unavailable() {

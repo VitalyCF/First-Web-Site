@@ -11,7 +11,13 @@ button,a,input,select{font:inherit;color:inherit;-webkit-tap-highlight-color:tra
 input,button,select{background:none;border:none;margin:0;padding:0}
 button,select{cursor:pointer}
 a{text-decoration:none}
-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;user-select:none;transition:background .25s,color .25s,transform .25s,border-color .25s}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:background .25s,color .25s,transform .25s,border-color .25s}
+/* Keep swipes on the hardware and artwork separate from text selection. */
+button,img,svg,canvas,#sleeves,#position,.player,#receiver,#receiver iframe,.deckbuttons,#tracklist{
+ -webkit-user-select:none;user-select:none;
+ -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent
+}
+img{-webkit-user-drag:none}
 button:active{transform:scale(.97)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffc784;outline-offset:3px}
 [hidden]{display:none!important}
@@ -32,13 +38,13 @@ nav,.controls,.deckbuttons,.buttons{display:flex;align-items:center;gap:12px}
 #room{height:var(--height);position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 62%,#332111 0%,#1d130d 38%,#0e0b0b 82%)}
 .rack{position:absolute;inset:0;pointer-events:none;transform-origin:50% 38%;transition:transform .65s cubic-bezier(.15,.55,.13,1),filter .65s,opacity .55s}
 #library,.ambient{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#sleeves{position:absolute;top:var(--head);height:calc(var(--floor) - var(--head) + 24px);width:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;pointer-events:auto}
+#sleeves{position:absolute;top:var(--head);height:calc(var(--floor) - var(--head) + 24px);width:100%;touch-action:pan-y;cursor:grab;pointer-events:auto}
 #sleeves:active{cursor:grabbing}
 .record{position:absolute;left:50%;top:0;display:block;width:var(--size);height:var(--size);text-align:left;transform-origin:50% 100%;will-change:transform;transition:none;touch-action:pan-y;border-radius:2px}
 .record:after{content:"";position:absolute;inset:auto -12% -3% -12%;height:7%;background:radial-gradient(ellipse,#050302e6 0%,#060403a1 40%,transparent 71%);filter:blur(3px);z-index:-1}
 .sleeve,.sleeve:before,.sleeve:after,.sleeve img{position:absolute;inset:0;width:100%;height:100%;border-radius:1.6px}
 .sleeve{z-index:2;display:block;transform:translateZ(1px);background:#201b18;box-shadow:0 1px 3px #040201e3,0 6px 12px -4px #040201bf,0 12px 26px -9px #0e0702af;transition:transform .42s cubic-bezier(.21,.7,.23,1)}
-.sleeve img{object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.sleeve img{object-fit:cover;pointer-events:none}
 .sleeve:before{content:"";z-index:3;box-shadow:inset 0 1px #fff4,inset 2px 0 #ffffe92b,inset 0 -2px #0b040650;background:linear-gradient(to right,#28150954,transparent .6%,#fcf5e766 1%,#02010038 1.5%,transparent 2.7%,transparent 99%,#0905024a),linear-gradient(120deg,#ffedc213,#fff9e70a 25%,transparent 45%,#22100513)}
 .sleeve:after{content:"";z-index:4;background:linear-gradient(168deg,#180906,#0b0602 95%);opacity:var(--shade);transition:opacity .24s}
 .peek{position:absolute;inset:2%;border-radius:50%;background:#151412 url(room/black.webp) center/cover;transform:translateX(var(--draw));opacity:var(--peek);box-shadow:1px 1px 4px #0b0704bb;transition:opacity .22s}
@@ -93,8 +99,11 @@ nav,.controls,.deckbuttons,.buttons{display:flex;align-items:center;gap:12px}
 .pin{position:absolute;left:37.142857%;top:50%;width:1.75%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(at 33% 24%,white,#deded8 23%,#68676a 43%,#201f1e 67%,#9f9e99);box-shadow:1px 2px 2px #090706aa;z-index:4;pointer-events:none}
 .red{position:absolute;left:6.2%;top:84%;width:1.7%;aspect-ratio:1;border-radius:50%;background:#742c1a;box-shadow:inset 0 1px 2px #220c05;transition:.3s}
 .on .red{background:#ff632d;box-shadow:0 0 6px #ff6024,0 0 15px #ff5118,inset 0 1px 1px #fff9}
-#arm{position:absolute;inset:0;width:100%;height:100%;z-index:6;transform-origin:85.714286% 23%;filter:drop-shadow(3px 4px 2px #0c080680);pointer-events:none;transition:transform .69s cubic-bezier(.32,.08,.23,1),filter .25s}
-#needle{position:absolute;width:max(44px,9%);aspect-ratio:1;z-index:7;transform:translate(-50%,-50%);cursor:grab;touch-action:none;border-radius:50%;transition:left .69s cubic-bezier(.32,.08,.23,1),top .69s cubic-bezier(.32,.08,.23,1)}
+.bed{--sweep:.64s cubic-bezier(.32,.08,.23,1)}
+.bed.shifting{--sweep:.22s ease-out}
+#arm{position:absolute;inset:0;width:100%;height:100%;z-index:6;transform-origin:85.714286% 23%;filter:drop-shadow(3px 4px 2px #0c080680);pointer-events:none;transition:transform var(--sweep),filter .14s,scale .14s}
+#needle{position:absolute;width:max(44px,9%);aspect-ratio:1;z-index:7;transform:translate(-50%,-50%);cursor:grab;touch-action:none;border-radius:50%;transition:left var(--sweep),top var(--sweep)}
+.cueing #arm{scale:.988;filter:drop-shadow(6px 10px 4px #0c08066e)}
 #needle:active{cursor:grabbing}
 .dragging #needle,.dragging #arm{transition:none}
 .dragging #arm{filter:drop-shadow(6px 10px 4px #0c08066e)}

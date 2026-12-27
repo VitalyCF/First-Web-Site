@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll
 const N=catalog.length,PI=Math.PI,wrap=x=>((x%N)+N)%N,relative=d=>wrap(d+N/2)-N/2,compact=matchMedia('(max-width:760px)'),low=matchMedia('(prefers-reduced-motion: reduce)'),lim=(n,a,b)=>Math.max(a,Math.min(n,b)),num=n=>String(n).padStart(2,'0');
 const room=$('#room'),rack=$('#sleeves'),screen=$('#library'),listen=$('#listen'),jump=$('#jump'),library=$('#collection'),art=$('#art');
 const texture=(name)=>{let m=new Image();m.onload=()=>paint();m.src='room/'+name+'.webp';return m};
-let w=0,h=0,base=0,size=0,gap=0,sag=0,header=0,aim=0,pos=0,active=-1,drag=null,mode='room',suppressClick=false,raf=0,pr=0,deckID=0,side=0,pick=0,session=0,cue=0,up=false,turning=false,angle=0,omega=0,motorRAF=0,motorClock=0,fx=false,audio,seq=0;
+let w=0,h=0,base=0,size=0,gap=0,sag=0,header=0,aim=0,pos=0,active=-1,drag=null,mode='room',suppressClick=false,raf=0,pr=0,deckID=0,side=0,pick=0,session=0,up=false,turning=false,angle=0,omega=0,motorRAF=0,motorClock=0,fx=false,audio,seq=0;
 const wood=texture('walnut'),spines=texture('spines');
 const sleeves=catalog.map((r,i)=>{
  const b=el('button','record'+(r.key==='ella'?' gold':'')),s=el('span','sleeve'),im=el('img');
@@ -198,6 +198,7 @@ function point(a){
  hand.style.top=100*(230-65*Math.sin(z)+609*Math.cos(z))/1000+'%'
 }
 function motor(on){
+ bed.classList.toggle('shifting',on&&turning&&!cue);
  turning=on;$('.player').classList.toggle('on',on);
  if(!armDrag)point(on?degree(pick):0);
  if(!motorRAF)motorRAF=requestAnimationFrame(transport)
@@ -223,7 +224,7 @@ const canListen=()=>localMode()||!!catalog[deckID].spotify;
 const guestMode=()=>!localMode()&&!stream.connected;
 const touchApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||
  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let advanceTask;
+let advanceTask,cue=null;
 function albumPosition(record,uri){
  for(let side=0;side<record.sides.length;side++){
    const pick=record.sides[side].findIndex(song=>GuestStream.uri(song.stream)===uri);
@@ -232,7 +233,7 @@ function albumPosition(record,uri){
  return null
 }
 const guest=new GuestStream($('#receiver'),(state,reason,uri)=>{
- if(mode!=='listen'||!catalog[deckID].spotify||!guestMode()||activeSong!==currentTrack())return;
+ if(mode!=='listen'||cue||!catalog[deckID].spotify||!guestMode()||activeSong!==currentTrack())return;
  clearTimeout(advanceTask);
  if(guest.album&&state==='playing'){
    const at=albumPosition(guest.album,uri);
@@ -308,11 +309,8 @@ function refreshAccount(){
  $('#accountStatus').textContent=stream.device?'Connected to this browser. Put on a record to listen.':stream.connecting?'Connecting this turntable to Spotify…':stream.connected?'Reconnect this browser to play full tracks.':'Choose a record to hear an available preview. Connect your own Spotify Premium account for full tracks.';
  if(!allowLogin)$('#accountStatus').textContent='Use the Spotify player under the turntable to hear available previews. Open Spotify to listen with your own account.';
 }
-function shouldSpin(){
- return playing==='playing'||(playing==='loading'&&!(touchApple&&guestMode()))
-}
 function canPause(){
- return playing==='playing'||(playing==='loading'&&!guestMode())
+ return playing==='playing'||playing==='loading'||playing==='cueing'
 }
 function setAudio(state,problem=''){
  const rec=catalog[deckID],enabled=canListen();
@@ -338,10 +336,11 @@ function setAudio(state,problem=''){
  lp.setAttribute('aria-label',label+' record');lp.setAttribute('aria-pressed',String(running));
  const current=(rec.sides.length>1?abc[side]:'')+(pick+1)+' · '+currentTrack().name;
  hint.classList.toggle('alert',state==='error');
- hint.textContent=problem||(state==='loading'?'Starting '+current+'…':state==='playing'?current:
+ hint.textContent=problem||(state==='cueing'?'Cueing '+current+'…':state==='loading'?'Starting '+current+'…':state==='playing'?current:
  state==='ended'?(rec.sides.length>1?'End of side '+abc[side]+' · Flip the record to keep listening':'End of album · Tap the record to replay'):
  state==='paused'?'Paused · '+current:'Tap the vinyl or drag the needle to a track');
- if(!up&&mode==='listen')motor(shouldSpin());
+ // The stylus stays in its groove during buffering, even on touch devices.
+ if(!up&&mode==='listen')motor(running||state==='tap');
 }
 function releaseFile(){
  activeLocal=null;
@@ -350,12 +349,11 @@ function releaseFile(){
 }
 function stopTrack(nextRecord=null){
  clearTimeout(advanceTask);
- // During an in-place switch startTrack replaces the active stream immediately.
- // Tear down the source only on exit or a change of playback mode.
- if(!nextRecord?.spotify||localMode()||bindings.has(nextRecord.key)){
-   guest.stop();stream.stop()
- }
- releaseFile();activeSong=null;playing='idle';
+ cancelCue();activeSong=null;
+ // Silence the old side during a flip, keeping the official player mounted.
+ if(!nextRecord?.spotify||localMode()||bindings.has(nextRecord.key))guest.stop();
+ else if(guest.wanted||guest.started)guest.pause();
+ stream.stop();releaseFile();playing='idle';
  if(mode==='listen')motor(false)
 }
 function localPlay(song,file,resume){
@@ -374,17 +372,46 @@ function localPlay(song,file,resume){
  setAudio('loading');
  audioEl.play().catch(e=>{if(valid()&&e.name!=='AbortError')setAudio('error',e.name==='NotAllowedError'?'Tap Play to allow sound.':'This audio file could not be played.')})
 }
-function startTrack(resume=false){
+function cancelCue(){
+ cue=null;bed.classList.remove('cueing')
+}
+async function lowerNeedle(){
+ const request=cue;
+ // Follow the actual CSS sweep and drop, including interrupted or reduced motion.
+ if(!low.matches){
+   bed.classList.add('cueing');
+   await Promise.allSettled(arm.getAnimations().map(a=>a.finished));
+   if(request!==cue||armDrag)return;
+   bed.classList.remove('cueing');
+   await Promise.allSettled(arm.getAnimations().map(a=>a.finished));
+   if(request!==cue||armDrag)return
+ }
+ cue=null;playTrack(request)
+}
+function startTrack({resume=false,byTrack=false}={}){
+ clearTimeout(advanceTask);
  resumeAfterLogin=false;const song=currentTrack(),r=catalog[deckID];
  if(!canListen()||!song){setAudio('idle');return}
- resume=resume&&activeSong===song&&playing==='paused';activeSong=song;
+ resume=resume&&activeSong===song&&playing==='paused';
+ // Keep native album advances on Apple devices. An explicit groove, even A1,
+ // always targets the exact track so old album events cannot move the arm.
+ const useAlbum=resume?guest.album===r:side===0&&pick===0&&playing!=='ended';
+ const album=touchApple&&!r.byTrack&&!byTrack&&useAlbum?r:null;
+ const request={song,resume,album};
+ // A track change under a running needle must stay inside the click gesture.
+ if(turning&&!cue&&!up){playTrack(request);return}
+ cue=request;
+ if(guestMode())guest.select(song,album);
+ setAudio('cueing');
+ if(!up)lowerNeedle()
+}
+function playTrack({song,resume,album}){
+ activeSong=song;
  if(localMode()){
-   const file=bindings.get(r.key)[r.sides.flat().indexOf(song)];
+   const r=catalog[deckID],file=bindings.get(r.key)[r.sides.flat().indexOf(song)];
    localPlay(song,file,resume);return
  }
  if(!stream.connected){
-   clearTimeout(advanceTask);
-   const album=touchApple&&!r.byTrack&&((side===0&&pick===0&&playing!=='ended')||(resume&&guest.album===r))?r:null;
    guest.play(song,resume,album);return
  }
  if(resume)stream.resume(sideSongs().slice(pick));else stream.play(sideSongs().slice(pick))
@@ -392,14 +419,18 @@ function startTrack(resume=false){
 function toggleAudio(){
  if(mode!=='listen'||!canListen())return;
  clearTimeout(advanceTask);
- if(guestMode()&&guest.uri&&['loading','tap','error'].includes(playing)){
+ if(cue){
+   const resume=cue.resume;
+   cancelCue();setAudio(resume?'paused':'idle');return
+ }
+ if(guestMode()&&guest.uri&&['tap','error'].includes(playing)){
    guest.retryStart();return
  }
  if(canPause()){
    if(localMode()){audioEl.pause();setAudio('paused')}else if(guestMode())guest.pause();else stream.pause()
  }else{
    if(playing==='ended'){pick=0;showPick()}
-   startTrack(true)
+   startTrack({resume:true})
  }
 }
 playButton.onclick=lp.onclick=toggleAudio;
@@ -413,7 +444,7 @@ function showPick(){
 function chooseTrack(i){
  if(mode!=='listen')return;
  pick=lim(i,0,sideSongs().length-1);showPick();
- if(turning)point(degree(pick));startTrack()
+ startTrack({byTrack:true})
 }
 function settings(){
  libraryAlbum=mode==='listen'?deckID:active;const r=catalog[libraryAlbum];
@@ -532,7 +563,12 @@ async function changeSide(next){
  if(token!==session)return;
  angle=0;disk.style.transform='rotate(0)';grooves(catalog[deckID]);
  await anim(lp,[{transform:'perspective(900px) translateY(-7%) rotateY(-90deg) scale(1.09)'},{transform:'perspective(900px) rotateY(0)'}],460);
- if(token!==session)return;up=false;motor(shouldSpin())
+ if(token!==session)return;seatRecord()
+}
+function seatRecord(){
+ up=false;
+ if(cue){motor(true);lowerNeedle()}
+ else if(resumeAfterLogin&&stream.device)startTrack()
 }
 $('#flip').onclick=()=>changeSide((side+1)%catalog[deckID].sides.length);
 function cleanFlights(){all('.lifted').forEach(n=>n.remove());lp.getAnimations().forEach(a=>a.cancel());lp.style.opacity='';$('#thumb').style.opacity='';armDrag=null;bed.classList.remove('dragging')}
@@ -547,7 +583,7 @@ async function openDeck(i,track=null,skipHistory=false){
  }
  side=track?.side??0;pick=track?.pick??0;
  room.hidden=true;listen.hidden=false;
- // A sleeve, a track or a side is the playback gesture. Do not await the animation.
+ // Prepare the selected source while the record travels to the platter.
  viewInfo();refreshAccount();setAudio('idle');
  if(!skipHistory)startTrack();
  if(!fromRoom){
@@ -572,9 +608,7 @@ async function openDeck(i,track=null,skipHistory=false){
  lp.style.opacity=1;
  await anim(lp,[{transform:'translate('+x+'px,'+y+'px) scale('+(origin.width/target.width)+') rotate(-30deg)',opacity:.1},{transform:'translate('+(x*.6)+'px,'+(y*.33-25)+'px) scale(.9) rotate(-17deg)',offset:.45,opacity:1},{transform:'translateY(-3%) scale(1.05) rotate(-6deg)',offset:.8},{transform:'none'}],630);
  if(token!==session)return;
- up=false;
- if(skipHistory&&resumeAfterLogin&&stream.device){resumeAfterLogin=false;startTrack()}
- else motor(shouldSpin());
+ seatRecord();
  if(fromRoom&&!skipHistory)$('#back').focus({preventScroll:true})
 }
 function leaveDeck(noHistory=false){
@@ -603,7 +637,7 @@ hand.onpointerup=e=>{
  if(!armDrag)return;bed.classList.remove('dragging');let d=armDrag;armDrag=null;
  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5){toggleAudio();showPick()}else chooseTrack(d.last)
 };
-hand.onpointercancel=()=>{armDrag=null;bed.classList.remove('dragging');showPick();point(turning?degree(pick):0)};
+hand.onpointercancel=()=>{armDrag=null;bed.classList.remove('dragging');showPick();point(turning?degree(pick):0);if(cue&&!up)lowerNeedle()};
 hand.onkeydown=e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.stopPropagation();e.preventDefault();chooseTrack(pick+(e.key==='ArrowRight'?1:-1))}
 };
