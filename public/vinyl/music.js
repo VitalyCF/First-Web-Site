@@ -435,7 +435,7 @@ function canPause(){
  return playing==='playing'||(!shelfStart&&(playing==='loading'||playing==='cueing'))
 }
 function shouldSpin(){
- return playing==='playing'||playing==='loading'||playing==='cueing'||playing==='tap'
+ return playing==='playing'||playing==='loading'||playing==='cueing'||(playing==='tap'&&!shelfStart)
 }
 function setAudio(state,problem=''){
  if(scrub)dropScrub();
@@ -450,7 +450,7 @@ function setAudio(state,problem=''){
  const offline=state==='error'&&guestMode();
  const notice=$('#playHint');
  notice.textContent=!enabled?'No preview · Search Spotify or use your files':offline?'Spotify unavailable · Try Play again':
-  state==='tap'?'Tap ▶ in the Spotify player below':'';
+  state==='tap'?'Tap Play to start Spotify':'';
  notice.hidden=!notice.textContent;
  const find=$('#findAlbum');
  find.hidden=enabled&&!offline;
@@ -540,13 +540,12 @@ function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  const useAlbum=resume?guest.album===r:side===0&&pick===0&&playing!=='ended';
  const album=touchApple&&!r.byTrack&&!byTrack&&useAlbum?r:null;
  const request={song,resume,album};
- // Only switch immediately when the needle is already on the record.
- // During placement or descent, retarget the cue without starting audio.
- if(shelfStart&&prepareOnShelf){
+ if(prepareOnShelf&&guestMode()&&(shelfStart||(!up&&navigator.userActivation?.isActive))){
    // Post Play in the user gesture, before awaiting the record flight.
    // No queued cue remains to restart the song when the arm arrives.
    playTrack(request);return
  }
+ // During placement or descent, retarget the cue without starting audio.
  if(turning&&!cue&&!up){playTrack(request);return}
  cue=request;
  setAudio('cueing');
@@ -763,7 +762,6 @@ function viewInfo(){
  $('#albumLink').setAttribute('aria-label','Open '+r.spotifyName+' in Spotify');
  if(r.source)$('#artsrc').href=r.source;
  if(r.edition)$('#sidesrc').href=r.edition;
-
  tracklist()
 }
 function anim(target,frames,duration,easing='cubic-bezier(.22,.62,.22,1)'){

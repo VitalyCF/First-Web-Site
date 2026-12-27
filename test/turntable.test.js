@@ -6,7 +6,7 @@ import { setImmediate as tick } from 'node:timers/promises';
 
 // Run the actual input handlers with a silent controller and manually completed
 // CSS transitions. No browser, Spotify connection or audio files are required.
-async function turntable({ reduced = false, link = false, cover = false, ready = true, phone = true, seekable = true } = {}) {
+async function turntable({ webkit = false, reduced = false, link = false, cover = false, ready = true, phone = true, seekable = true } = {}) {
   const noop = () => {};
   let time = 0;
   const nodes = new Map(), timers = new Map(), commands = [], motor = [];
@@ -37,14 +37,14 @@ async function turntable({ reduced = false, link = false, cover = false, ready =
     };
   }
   const env = createContext({
-    URL, performance: { now: () => time }, navigator: { userAgent: phone ? 'iPhone' : 'Desktop' }, matchMedia: () => ({ matches: reduced }),
+    URL, performance: { now: () => time }, navigator: { userAgent: webkit ? (phone ? 'iPhone AppleWebKit' : 'Macintosh AppleWebKit') : phone ? 'iPhone' : 'Desktop' }, matchMedia: () => ({ matches: reduced }),
     document: { querySelector: query, querySelectorAll: () => [], createElement: element,
       head: { appendChild: noop }, addEventListener: noop },
     window: { addEventListener: noop, scrollTo: noop }, location: { hash: link ? '#record/vinyl-2756' : '' }, innerHeight: 844,
     history: { pushState: noop, replaceState: noop }, Image: class {}, Option: class {},
     RecordStream: class { async start() {} stop() {} }, ResizeObserver: class { observe() {} },
     requestAnimationFrame: () => 1, clearTimeout: fn => timers.delete(fn),
-    setTimeout(fn, ms) { if (ms < 600) fn(); else timers.set(fn, ms); return fn; }
+    setTimeout(fn, ms) { if (ms < 600 && ms !== 250) fn(); else timers.set(fn, ms); return fn; }
   });
   for (const name of ['collection', 'guest', 'music']) {
     const filename = 'public/vinyl/' + name + '.js';
@@ -67,6 +67,12 @@ async function turntable({ reduced = false, link = false, cover = false, ready =
     done(controller);
     if (ready) emit('ready', { playingURI: options.uri });
   } });
+  if (webkit && !link) {
+    const [prepare] = [...timers].find(([,delay]) => delay === 250);
+    timers.delete(prepare);
+    prepare();
+    assert.deepEqual(commands, ['mount'], 'browsing can prepare the player but must not play it');
+  }
   const transitions = [];
   query('#arm').getAnimations = () => {
     const { promise, resolve } = Promise.withResolvers();
@@ -523,5 +529,34 @@ test('one swipe on the sleeve or spines moves one place and never activates the 
   assert.equal(swipe(sleeve, 180, 'pointercancel'), 1);
   assert.equal(swipe(sleeve, 12), 1);
   assert.deepEqual(commands, before);
+  assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
+});
+
+test('WebKit starts the prepared Spotify widget in the sleeve tap and never restarts it on landing', async () => {
+  for (const phone of [true, false]) {
+    const { query, commands, motor, emit, mounts, duringClick, timers } = await turntable({ webkit: true, phone, cover: true });
+    assert.equal(mounts.length, 1);
+    assert.deepEqual(duringClick, ['mount', 'play']);
+    assert.equal(query('#motor').lastElementChild.textContent, 'Play');
+    emit('playback_update', { isPaused: false, position: 560, duration: 30000 });
+    assert.deepEqual(commands, duringClick);
+    assert.equal(motor.at(-1), true);
+    assert.equal(timers.size, 0);
+    assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
+    assert.equal(query('#playHint').hidden, true);
+    await query('#back').click();
+    assert.equal(commands.at(-1), 'destroy');
+  }
+});
+
+test('WebKit keeps the same controller for a second tap when the embed missed the first', async () => {
+  const { query, commands, emit, fire } = await turntable({ webkit: true, cover: true });
+  emit('playback_update', { isPaused: true, position: 0 });
+  fire(3000);
+  assert.match(query('#playHint').textContent, /Spotify/);
+  query('#sleeves').firstChild.click();
+  assert.deepEqual(commands, ['mount', 'play', 'play']);
+  emit('playback_update', { isPaused: false, position: 1000 });
+  assert.equal(query('#playHint').hidden, true);
   assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
 });
