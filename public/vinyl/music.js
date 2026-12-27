@@ -539,7 +539,12 @@ function localPlay(song,file,resume){
  audioEl.play().catch(e=>{if(valid()&&e.name!=='AbortError')setAudio('error',e.name==='NotAllowedError'?'Tap Play to allow sound.':'This audio file could not be played.')})
 }
 function cancelCue(){
- cue=null;bed.classList.remove('cueing')
+ clearTimeout(cue?.timer);
+ cue=null;bed.classList.remove('cueing');bed.classList.remove('quick-cue')
+}
+function playAfterDrop(request){
+ if(request!==cue||armDrag)return;
+ cue=null;playTrack(request)
 }
 async function lowerNeedle(){
  const request=cue;
@@ -555,7 +560,8 @@ async function lowerNeedle(){
    await delay(0);
    if(request!==cue||armDrag)return
  }
- cue=null;playTrack(request)
+ request.landed=true;
+ if(!request.timer)playAfterDrop(request)
 }
 function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  dropScrub();
@@ -571,7 +577,16 @@ function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  const request={song,resume,album};
  // During placement or descent, retarget the cue without starting audio.
  if(turning&&!cue&&!up){playTrack(request);return}
+ clearTimeout(cue?.timer);
  cue=request;
+ if(shelfStart&&prepareOnShelf&&!low.matches){
+   // WebKit can accept a short timer scheduled directly by the tap.
+   // The timer never substitutes for the animation completion signal.
+   request.timer=setTimeout(()=>{
+     request.timer=null;
+     if(request.landed)playAfterDrop(request)
+   },980)
+ }
  setAudio('cueing');
  if(guestMode()){
    guest.panel.inert=true;
@@ -581,6 +596,7 @@ function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  if(!up)lowerNeedle()
 }
 function playTrack({song,resume,album}){
+ bed.classList.remove('quick-cue');
  activeSong=song;
  if(localMode()){
    const r=catalog[deckID],file=bindings.get(r.key)[r.sides.flat().indexOf(song)];
@@ -826,7 +842,7 @@ function setPlacing(value){
 }
 // Move the actual record out of the selected jacket and onto the spindle.
 // All distances use the live bounding boxes, including the stacked phone layout.
-async function transfer(returning=false){
+async function transfer(returning=false,quick=false){
  const a=slot.getBoundingClientRect(), b=platter.getBoundingClientRect();
  if(low.matches||!a.width||!b.width)return;
  const x=a.x+a.width/2, y=a.y+a.height/2;
@@ -846,7 +862,7 @@ async function transfer(returning=false){
   path.push({transform:'translate('+px+'px,'+py+'px) scale('+scale+') rotateX('+(Math.acos(projection)*tilt)+'rad) rotateZ('+(-9*Math.sin(t*PI))+'deg)',zIndex:t<.44?2:t>.96?3:8});
   sleevePath.push({translate:sx+'px 0'})
  }
- const ms=returning?780:1390;
+ const ms=returning?780:quick?420:1390;
  await Promise.all([anim(cover,sleevePath,ms,'linear'),anim(platter,path,ms,'linear')])
 }
 async function openDeck(i,track=null,skipHistory=false){
@@ -871,6 +887,8 @@ async function openDeck(i,track=null,skipHistory=false){
   if(fromRoom)history.pushState({record:r.key},'',url);
   else history.replaceState({record:r.key},'',url)
  }
+ const quick=prepareOnShelf&&!skipHistory&&guestMode()&&!!r.spotify&&!low.matches;
+ bed.classList.toggle('quick-cue',quick);
  side=track?.side??0;pick=track?.pick??0;
  viewInfo();refreshAccount();setAudio('idle');
  if(!skipHistory)startTrack({byTrack:!!track,fromShelf:true});
@@ -885,7 +903,7 @@ async function openDeck(i,track=null,skipHistory=false){
  }
  sound('lift');angle=omega=0;disk.style.transform='rotate(0deg)';grooves(r);
  platter.hidden=false;
- if(!skipHistory)await transfer();
+ if(!skipHistory)await transfer(false,quick);
  if(token!==session)return;
  setPlacing(false);seatRecord()
 }

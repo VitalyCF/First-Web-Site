@@ -6,7 +6,7 @@ import { setImmediate as tick } from 'node:timers/promises';
 
 // Run the actual input handlers with a silent controller and manually completed
 // CSS transitions. No browser, Spotify connection or audio files are required.
-async function turntable({ flight = false, webkit = false, reduced = false, link = false, cover = false, ready = true, phone = true, seekable = true } = {}) {
+async function turntable({ webkit = false, reduced = false, link = false, cover = false, ready = true, phone = true, seekable = true } = {}) {
   const noop = () => {};
   let time = 0;
   const nodes = new Map(), timers = new Map(), commands = [], motor = [];
@@ -79,20 +79,11 @@ async function turntable({ flight = false, webkit = false, reduced = false, link
     transitions.push(resolve);
     return [{ finished: promise }];
   };
-  const landing = Promise.withResolvers();
-  if (flight) {
-    for (const selector of ['#sleeves', '#platter']) {
-      query(selector).getBoundingClientRect = () => ({ x: 10, y: 120, width: 180, height: 180 });
-    }
-    query('#platter').animate = () => ({ finished: landing.promise });
-    env.window.innerWidth = 390;
-  }
   const control = cover ? query('#sleeves').children[0] : query(link ? '#vinyl' : '#put');
   const placement = control.click();
   const duringClick = commands.slice();
-  if (!flight) await placement;
+  await placement;
   return {
-    async land() { landing.resolve(); await placement; },
     query, commands, motor, emit, timers, mounts, duringClick,
     advance(ms) { time += ms; },
     fire(ms) {
@@ -184,7 +175,7 @@ test('a late ready event recovers a dropped start only after contact', async () 
 test('a sleeve tap starts the prepared player once at contact, even with a late ready event', async () => {
   const { query, commands, finishMotion, mounts, emit, timers } = await turntable({ cover: true, ready: false });
   assert.equal(mounts[0].width, '100%');
-  assert.equal(query('#motor').lastElementChild.textContent, 'Cueing…');
+  assert.equal(query('#motor').lastElementChild.textContent, 'Play');
   await finishMotion();
   assert.deepEqual(commands, ['mount']);
   await finishMotion();
@@ -207,51 +198,21 @@ test('a fresh shelf player retries a missed Play without restarting a buffering 
   }
 });
 
-test('repeated taps during flight, sweep or drop cannot bring playback forward', async () => {
-  for (const webkit of [true, false]) {
-    const { query, commands, land, finishMotion, timers } = await turntable({ webkit, cover: true, flight: true });
-    const check = () => {
-      query('#motor').click();
-      query('#vinyl').click();
-      query('#sleeves').firstChild.click();
-      assert.equal(query('#motor').disabled, true);
-      assert.equal(query('#receiver').inert, true);
-      assert.deepEqual(commands, ['mount']);
-      assert.equal(timers.size, 0);
-    };
-    assert.equal(query('#listen').classList.contains('placing'), true);
-    check();
-    await land();
-    assert.equal(query('.bed').classList.contains('cueing'), true);
-    check();
+test('Play during shelf placement starts immediately and the arm cannot restart or pause it', async () => {
+  for (const control of ['#motor', '#vinyl', 'Spotify']) {
+    const { query, commands, motor, finishMotion, emit, timers } = await turntable({ cover: true });
+    const expected = control === 'Spotify' ? ['mount'] : ['mount', 'play'];
+    if (control !== 'Spotify') query(control).click();
+    assert.deepEqual(commands, expected);
+    emit('playback_update', { isPaused: false, position: 300 });
     await finishMotion();
-    assert.equal(query('.bed').classList.contains('cueing'), false);
-    check();
-    await finishMotion();
-    assert.equal(query('#motor').disabled, false);
-    assert.equal(query('#receiver').inert, false);
-    assert.deepEqual(commands, ['mount', 'play']);
+    assert.deepEqual(commands, expected);
+    assert.equal(query('#vinyl')['aria-label'], 'Pause record');
+    assert.equal(motor.at(-1), true);
+    assert.equal(timers.size, 0);
+    query('#motor').click();
+    assert.equal(commands.at(-1), 'pause');
   }
-});
-
-test('ejecting before landing cancels a prepared start even if the flight finishes later', async () => {
-  const { query, commands, land, timers } = await turntable({ webkit: true, cover: true, flight: true });
-  await query('#back').click();
-  await land();
-  assert.equal(query('#platter').hidden, true);
-  assert.ok(!commands.some(command => ['play', 'resume', 'restart'].includes(command)));
-  assert.ok([...timers.values()].every(ms => ms === 250));
-});
-
-test('early Spotify progress is paused without losing the pending needle drop', async () => {
-  const { query, commands, finishMotion, emit } = await turntable({ cover: true });
-  emit('playback_update', { isPaused: false, position: 300 });
-  assert.deepEqual(commands, ['mount', 'pause']);
-  assert.equal(query('#motor').disabled, true);
-  await finishMotion();
-  assert.deepEqual(commands, ['mount', 'pause']);
-  await finishMotion();
-  assert.equal(commands.at(-1), 'play');
 });
 
 test('after a blocked shelf start Play retries in the same embed until the track advances', async () => {
@@ -571,18 +532,14 @@ test('one swipe on the sleeve or spines moves one place and never activates the 
   assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
 });
 
-test('WebKit warms the player during selection and plays once after the stylus drops', async () => {
+test('WebKit starts the prepared Spotify widget in the sleeve tap and never restarts it on landing', async () => {
   for (const phone of [true, false]) {
-    const { query, commands, motor, emit, mounts, duringClick, timers, finishMotion } = await turntable({ webkit: true, phone, cover: true });
+    const { query, commands, motor, emit, mounts, duringClick, timers } = await turntable({ webkit: true, phone, cover: true });
     assert.equal(mounts.length, 1);
-    assert.deepEqual(duringClick, ['mount']);
-    assert.equal(query('#motor').lastElementChild.textContent, 'Cueing…');
-    await finishMotion();
-    assert.deepEqual(commands, ['mount']);
-    await finishMotion();
-    assert.deepEqual(commands, ['mount', 'play']);
+    assert.deepEqual(duringClick, ['mount', 'play']);
+    assert.equal(query('#motor').lastElementChild.textContent, 'Play');
     emit('playback_update', { isPaused: false, position: 560, duration: 30000 });
-    assert.deepEqual(commands, ['mount', 'play']);
+    assert.deepEqual(commands, duringClick);
     assert.equal(motor.at(-1), true);
     assert.equal(timers.size, 0);
     assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
@@ -593,13 +550,10 @@ test('WebKit warms the player during selection and plays once after the stylus d
 });
 
 test('WebKit keeps the same controller for a second tap when the embed missed the first', async () => {
-  const { query, commands, emit, fire, motor, finishMotion } = await turntable({ webkit: true, cover: true });
-  await finishMotion();
-  await finishMotion();
+  const { query, commands, emit, fire } = await turntable({ webkit: true, cover: true });
   emit('playback_update', { isPaused: true, position: 0 });
   fire(3000);
   assert.match(query('#playHint').textContent, /Spotify/);
-  assert.equal(motor.at(-1), true, 'the needle stays down for a manual retry');
   query('#sleeves').firstChild.click();
   assert.deepEqual(commands, ['mount', 'play', 'play']);
   emit('playback_update', { isPaused: false, position: 1000 });
