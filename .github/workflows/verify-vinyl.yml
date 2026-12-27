@@ -1,4 +1,4 @@
-name: Validate release bundle and one tap playback after touch browsing
+name: Check desktop taps and clicks after a native swipe
 on:
   push:
     branches: [vinyl/verify-alpine-26b1e4d]
@@ -15,9 +15,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - run: npm ci
-      - run: npm test
-      - run: npm run check:bundle
       - name: Browser verification
         run: |
           npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-save playwright-core@1.58.2

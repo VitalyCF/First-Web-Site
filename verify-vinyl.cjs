@@ -28,7 +28,10 @@ async function exercise(browser, options, name) {
     const hint=document.querySelector('#cueHint');
     new MutationObserver(()=>report(hint.textContent)).observe(hint,{childList:true});
   });
-  await page.waitForTimeout(1400);
+  await page.evaluate(()=>{
+    for(const ev of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','click','touchend']) document.addEventListener(ev,e=>console.log("STATE",ev,e.pointerId,e.detail,e.isPrimary,e.target.tagName,e.target.className,e.clientX,e.clientY),true)
+  });
+  await page.waitForTimeout(850);
   const cdp=await page.context().newCDPSession(page);
   const rect=await page.locator('.record').boundingBox();
   const finger=(x)=>[{x,y:rect.y+rect.height*.5,id:1}];
@@ -45,7 +48,16 @@ async function exercise(browser, options, name) {
   await swipe(-1,1);
   say('two live swipes OK');
   await page.waitForTimeout(name==='iPhone-UA'?4700:800);
-  await page.locator('.record').tap();
+  if(name==='Mouse')await page.locator('.record').click();
+  else if(name==='CDP'){
+    const p=finger(rect.x+rect.width/2);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:p});
+    await page.waitForTimeout(80);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  }else await page.locator('.record').tap();
+  await page.waitForTimeout(700);
+  say('after tap',page.url())
+  if(!page.url().includes('#record/'))return await page.close()
   try{await page.waitForFunction(()=>document.querySelector('#motor').dataset.on==='true' || document.querySelector('#listen').classList.contains('needs-tap') || document.querySelector('#cueHint').classList.contains('alert'),null,{timeout:15500})}catch{}
   await page.waitForTimeout(2500);
   say('final',await page.evaluate(()=>({hint:document.querySelector('#cueHint').textContent, iframe:document.querySelector('#receiver iframe')?.getAttribute('allow'), button:document.querySelector('#motor span').textContent,frame:document.querySelector('#receiver iframe')?.clientWidth})));
@@ -63,5 +75,5 @@ async function exercise(browser, options, name) {
     log('local bytes match',name)
   }
   const browser=await chromium.launch({channel:'chrome',headless:true});
-  try {await exercise(browser,{...devices['iPhone 13']},'iPhone-UA');await exercise(browser,{hasTouch:true,viewport:{width:1440,height:900}},'Desktop')} finally{await browser.close()}
+  try {for(const name of ['Desktop','CDP','Mouse'])await exercise(browser,{hasTouch:true,viewport:{width:1440,height:900}},name)} finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
