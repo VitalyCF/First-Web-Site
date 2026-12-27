@@ -339,9 +339,16 @@ body:has(dialog[open]){overflow:hidden}
 #fx{min-width:42px}
 #fx span{white-space:nowrap}
 .record-info{max-width:860px;padding:28px 0}
-/* Keep the static scenery out of the paint work during the needle drop. */
+/* Use simple shading on touch screens. Repeated full-resolution blur and
+   drop-shadow filters can stall WebKit while a record crosses the room. */
 @media(hover:none){
- #room:before,#room:after,.cabinet,.bed:before,.record,#arm,#platter{will-change:transform}
+ .cabinet,.sleeve img,.bed:before,.bed:after,#arm{filter:none}
+ .cabinet{box-shadow:0 3px 6px #0e0504da}
+ .cabinet:after{background-color:#180d0840}
+ .sleeve img{box-shadow:1px 2px 2px #1e0e05,2px 4px 6px #0c040288}
+ .bed:before{opacity:.94}
+ .bed:after{background:radial-gradient(ellipse,#0c0402 48%,transparent 71%);inset:30% -12% -12%}
+ .cueing #arm{filter:none}
  .browse button{backdrop-filter:none}
  .record-info{content-visibility:auto;contain-intrinsic-size:auto 860px}
 }
