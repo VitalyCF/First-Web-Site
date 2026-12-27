@@ -645,6 +645,37 @@ test('an accepted Spotify start waits for progress without issuing a second star
   assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
 });
 
+test('a loaded preview stuck at zero offers a direct tap without replaying the animation', async () => {
+  const { query, commands, emit, fire, timers, finishMotion } = await turntable({ webkit: true, cover: true });
+  await finishMotion();
+  await finishMotion();
+  emit('playback_update', { isPaused: true, isBuffering: false, position: 0, duration: 29713 });
+  fire(650);
+  assert.deepEqual(commands, ['mount', 'play']);
+  fire(700);
+  assert.equal(timers.size, 0);
+  const notice = query('#playHint');
+  assert.equal(notice.hidden, false);
+  notice.firstChild.click();
+  assert.deepEqual(commands, ['mount', 'play', 'play']);
+  emit('playback_update', { isPaused: false, position: 2, duration: 29713 });
+  assert.equal(notice.hidden, true);
+  assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
+  assert.equal(timers.size, 0);
+});
+
+test('buffering or leaving the deck cancels the paused-at-zero prompt', async () => {
+  for (const action of ['buffer', 'eject']) {
+    const { query, emit, timers } = await turntable({ webkit: true, cover: true, reduced: true });
+    emit('playback_update', { isPaused: true, position: 0, duration: 29713 });
+    assert.ok([...timers.values()].includes(700));
+    if (action === 'buffer') emit('playback_update', { isPaused: false, isBuffering: true, position: 0 });
+    else query('#back').click();
+    assert.ok(![...timers.values()].includes(700));
+    assert.equal(query('#playHint').hidden, true);
+  }
+});
+
 test('WebKit keeps the same controller for a second tap when the embed missed the first', async () => {
   const { query, commands, emit, fire, motor, finishMotion } = await turntable({ webkit: true, cover: true });
   await finishMotion();
@@ -652,7 +683,7 @@ test('WebKit keeps the same controller for a second tap when the embed missed th
   await finishMotion();
   emit('playback_update', { isPaused: true, position: 0 });
   fire(3000);
-  assert.match(query('#playHint').textContent, /Spotify/);
+  assert.match(query('#playHint').firstChild.textContent, /Spotify/);
   assert.equal(motor.at(-1), true, 'the needle stays down for a manual retry');
   query('#sleeves').firstChild.click();
   assert.deepEqual(commands, ['mount', 'play', 'play']);

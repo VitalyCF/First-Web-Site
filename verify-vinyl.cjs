@@ -20,7 +20,7 @@ async function exercise(browser, options, name) {
     for(const key of ['select','mount','request','update','promptPlay','unavailable']){
       const original=GuestStream.prototype[key];
       GuestStream.prototype[key]=function(...args){
-        let e=args[0]; if(key==='mount')window.embedded=this;
+        let e=args[0];
         report(key,key==='request'?e:key==='update'?[e.isPaused,e.isBuffering,e.position,e.duration]:key==='select'?(args[1]?'album':'track'):'', 'ready='+this.ready,'gesture='+navigator.userActivation?.isActive);
         return original.apply(this,args)
       }
@@ -78,29 +78,30 @@ async function exercise(browser, options, name) {
   say('first play',await page.evaluate(()=>[location.hash,document.querySelector('.player').classList.contains('on'),document.querySelector('#playHint').textContent]));
   if(!(await page.locator('#motor').evaluate(b=>b.dataset.on==='true'))){
     say('testing fallback');
-    await page.locator('#motor').tap();
+    await page.locator('.play-retry').tap({timeout:8000});
     await page.waitForTimeout(2800);
     if(!(await page.locator('#motor').evaluate(b=>b.dataset.on==='true')))throw Error('First song stalled');
   }
 
-  await page.evaluate(()=>{
-    let player=window.embedded;
-    const iframe=document.querySelector('#receiver iframe');
-    player.pause();
-    const next='spotify:album:0l8zYqoUeBYg47Gmevq9HZ';
-    player.uri=next;
-    player.albumTracks=null;
-    player.ready=false;player.current=null;
-    (player.controller.loadEntity||player.controller.loadUri).call(player.controller,next);
-    setTimeout(()=>{
-      console.log('STATE same-frame '+(iframe===document.querySelector('#receiver iframe')));
-      player.waitForPlayback();
-      player.request('play');
-      player.checkStart();
-    },2500)
-  });
-  await page.waitForTimeout(7500);
-  say('second disc',await page.evaluate(()=>[window.embedded.progressed,window.embedded.current,document.querySelector('#playHint').textContent]));
+  await page.locator('[data-skip="1"]').tap();
+  await page.waitForTimeout(4900);
+  say('queued',await page.evaluate(()=>[document.querySelector('#receiver iframe')?.clientWidth,document.querySelector('#queued iframe')?.clientWidth]));
+  await page.locator('.record').tap();
+  await page.waitForTimeout(8100);
+  say('second disc',await page.evaluate(()=>[location.hash,document.querySelector('#cueHint').textContent,document.querySelector('#motor').dataset.on,document.querySelector('#playHint').textContent]));
+
+  if(!(await page.locator('#motor').evaluate(b=>b.dataset.on==='true'))&&name.startsWith('WebKit')){
+    say('testing second fallback');
+    await page.locator('.play-retry').tap({timeout:8000});
+    await page.waitForTimeout(3300);
+  }
+  if(!(await page.locator('#motor').evaluate(b=>b.dataset.on==='true')))throw Error('Second song stalled');
+  const flights=await page.evaluate(()=>window.discs);
+  if(JSON.stringify(flights)!=='[1600,1600]')throw Error('Nonuniform flights '+flights);
+  const order=await page.evaluate(()=>window.order);
+  say('verified order',order);
+  const pairs=order.join(',').split('flight,').slice(1);
+  if(pairs.length!==2||!pairs.every(p=>p.startsWith('land,sweep,drop,play')&&!p.includes('early')))throw Error('Unexpected playback order '+JSON.stringify(order));
   await page.close()
 }
 (async()=>{
@@ -117,6 +118,8 @@ async function exercise(browser, options, name) {
     assert.ok(ok,name);
     log('release file OK',name)
   }
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try {await Promise.all([exercise(browser,{...devices['iPhone 13']},'Chrome+iPhone'),exercise(browser,{hasTouch:true,viewport:{width:1440,height:900}},'Desktop')])} finally{await browser.close()}
   const safari=await webkit.launch({headless:true});
   try {await exercise(safari,{...devices['iPhone 13']},'WebKit+iPhone')}finally{await safari.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

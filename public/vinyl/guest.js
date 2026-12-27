@@ -29,7 +29,8 @@ class GuestStream {
     clearTimeout(this.timer);
     clearTimeout(this.retry);
     clearTimeout(this.prompt);
-    this.prompt = this.retry = this.timer = null;
+    clearTimeout(this.pausedAtStart);
+    this.pausedAtStart = this.prompt = this.retry = this.timer = null;
   }
   static uri(url) {
     return 'spotify:' + new URL(url).pathname.slice(1).replace('/', ':');
@@ -96,7 +97,8 @@ class GuestStream {
     // A new widget can miss its first play() and have nothing to resume.
     // Once Spotify acknowledges the start, never restart a buffering track.
     if (!this.retry) this.retry = setTimeout(() => {
-      if (this.wanted && !this.progressed && !this.acknowledged) this.request(this.ready && this.fresh ? 'play' : 'resume');
+      if (this.wanted && !this.progressed && !this.acknowledged && !this.pausedAtStart)
+        this.request(this.ready && this.fresh ? 'play' : 'resume');
     }, 650);
     if (this.ready && !this.prompt) this.prompt = setTimeout(() => {
       if (this.wanted && !this.progressed) this.promptPlay();
@@ -165,6 +167,15 @@ class GuestStream {
       this.ready = true;
       if (this.wanted && data.isPaused && !data.position) this.request('resume');
       this.checkStart();
+    }
+    // WebKit can leave a loaded song paused at zero after a delayed Play.
+    // Give Spotify a moment to enter buffering, then offer a direct tap.
+    if (data.isBuffering || data.isPaused === false) {
+      clearTimeout(this.pausedAtStart);
+      this.pausedAtStart = null;
+    } else if (this.ready && this.wanted && !this.progressed && !this.acknowledged &&
+        data.isPaused && data.position === 0 && data.duration > 0 && !this.pausedAtStart) {
+      this.pausedAtStart = setTimeout(() => this.promptPlay(), 700);
     }
     // At the end of a preview Spotify can send position === duration twice
     // with isPaused still false. A real user pause must never change grooves.

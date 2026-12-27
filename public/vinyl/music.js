@@ -486,9 +486,13 @@ function setAudio(state,problem=''){
  lp.title=state==='playing'?'Hold and turn the record to seek. Release to play.':'';
  const offline=state==='error'&&guestMode();
  const notice=$('#playHint');
- notice.textContent=!enabled?'No preview · Search Spotify or use your files':offline?'Spotify unavailable · Try Play again':
-  state==='tap'?'Tap Play to start Spotify':'';
- notice.hidden=!notice.textContent;
+ notice.textContent=!enabled?'No preview · Search Spotify or use your files':offline?'Spotify unavailable · Try Play again':'';
+ notice.hidden=!notice.textContent&&state!=='tap';
+ if(state==='tap'){
+   const retry=el('button','play-retry');
+   retry.textContent='Tap to play Spotify';retry.onclick=toggleAudio;
+   notice.replaceChildren(retry)
+ }
  const find=$('#findAlbum');
  find.hidden=enabled&&!offline;
  find.href=offline?currentTrack().stream:searchURL(rec);

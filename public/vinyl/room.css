@@ -182,6 +182,9 @@ body:has(dialog[open]){overflow:hidden}
  #receiver{margin-top:16px}
 }
 
+#listen.needs-tap #playHint{padding:0;border:0;border-radius:24px;pointer-events:auto}
+.play-retry{min-height:44px;padding:0 16px;font-size:14px;border-radius:24px;background:var(--ink);color:var(--paper)}
+.play-retry:before{content:'';border-block:6px solid transparent;border-left:10px solid currentColor}
 #listen.needs-tap #receiver{outline:2px solid var(--accent);outline-offset:2px}
 #listen.needs-tap #cueHint{color:var(--accent)}
 
@@ -411,12 +414,12 @@ body:has(dialog[open]){overflow:hidden}
  .mast .bar{min-height:var(--landscape-bar)}
  #room{--bar:var(--landscape-bar);--height:max(272px,calc(var(--room-viewport) - var(--bar)))}
  @container room (max-height:598px){
- .scene{top:48%;--u:min(1vw,calc(var(--height)*.0145))}
- #position{top:105.5%;height:44px;width:94%}
- #stamp{display:none}
- #room #current{bottom:2%}
- #artist{font-size:21px}
- .browse button{min-height:34px;width:34px}
+  .scene{top:48%;--u:min(1vw,calc(var(--height)*.0145))}
+  #position{top:105.5%;height:44px;width:94%}
+  #stamp{display:none}
+  #room #current{bottom:2%}
+  #artist{font-size:21px}
+  .browse button{min-height:34px;width:34px}
  }
 }
 @media(max-width:760px) and (aspect-ratio > 11/10){
@@ -431,11 +434,11 @@ body:has(dialog[open]){overflow:hidden}
 /* Leave the full 80px guest player and the rail accessible in landscape. */
 @media(aspect-ratio > 11/10){
  @container room (max-height:392px){
- .vinyl-intro{top:2px}
- .scene{top:45%}
- #room #current{pointer-events:none;align-items:end}
- #current .buttons,#deckarea{pointer-events:auto}
- #room #motor,#room #put{height:44px}
- #artist{margin:0}
-}
+  .vinyl-intro{top:2px}
+  .scene{top:45%}
+  #room #current{pointer-events:none;align-items:end}
+  #current .buttons,#deckarea{pointer-events:auto}
+  #room #motor,#room #put{height:44px}
+  #artist{margin:0}
+ }
 }
