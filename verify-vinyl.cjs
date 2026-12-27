@@ -26,11 +26,26 @@ async function exercise(browser, options, name) {
       }
     }
     const arm=document.querySelector('#arm'),bed=document.querySelector('.bed'),room=document.querySelector('#listen');
-    for(const ev of ['transitionstart','transitionend','transitioncancel'])arm.addEventListener(ev,e=>report(ev,e.propertyName));
+    const order=window.order=[];
+    for(const ev of ['transitionstart','transitionend','transitioncancel'])arm.addEventListener(ev,e=>{
+      report(ev,e.propertyName);
+      if(ev==='transitionend'&&!room.classList.contains('placing')){
+        if(e.propertyName==='transform')order.push('sweep');
+        if(e.propertyName==='scale'&&!bed.classList.contains('cueing'))order.push('drop');
+      }
+    });
+    let wasFlying=false;
+    new MutationObserver(()=>{
+      const now=room.classList.contains('placing');
+      if(!wasFlying&&now)order.push('flight');
+      if(wasFlying&&!now)order.push('land');
+      wasFlying=now;
+    }).observe(room,{attributes:true,attributeFilter:['class']});
     new MutationObserver(()=>report('flight',room.classList.contains('placing'))).observe(room,{attributes:true,attributeFilter:['class']});
     const request=GuestStream.prototype.request;
     GuestStream.prototype.request=function(method) {
       if(['play','restart','resume'].includes(method)){
+        order.push(room.classList.contains('placing')||bed.classList.contains('cueing')||arm.getAnimations().length?'early':'play');
         report('PLAY_CHECK',room.classList.contains('placing'),bed.classList.contains('cueing'),arm.getAnimations().length,arm.style.transform);
       }
       return request.call(this,method)
@@ -38,34 +53,41 @@ async function exercise(browser, options, name) {
     const hint=document.querySelector('#cueHint');
     new MutationObserver(()=>report(hint.textContent)).observe(hint,{childList:true});
   });
+  if(name.endsWith('iPhone')){
   await page.waitForSelector('#receiver iframe',{state:'attached',timeout:10000});
   await page.frameLocator('#receiver iframe').locator('button').first().waitFor({state:'attached',timeout:12000});
-  await page.waitForTimeout(5000);
-  await page.evaluate(({name})=>{
-    if(name!=='Regular'){
-      const st=document.createElement('style');st.textContent='#arm{transition-duration:.17s,.07s,.07s!important}';document.head.append(st);
-      const animate=Element.prototype.animate;
-      Element.prototype.animate=function(frames, opts){return animate.call(this,frames,{...opts,duration:390})};
-    }
-    const play=GuestStream.prototype.play;
-    let fire,elapsed=false;
-    const time=name==='Regular'?2700:name==='Compact'?920:0;
-    window.addEventListener('pointerup',()=>{ 
-      console.log('STATE tap at '+performance.now());
-      if(time)setTimeout(()=>{elapsed=true;console.log('STATE tap callback at '+performance.now()+' finished='+!!fire);if(fire)fire()},time);
-    },{once:true,capture:true});
-    GuestStream.prototype.play=function(...args){
-      console.log('STATE contact at '+performance.now());
-      if(!time||elapsed)play.apply(this,args);
-      else fire=()=>play.apply(this,args)
-    };
-  },{name});
+  await page.waitForTimeout(3300);
+  }
+  say('before',await page.evaluate(()=>[location.hash,document.querySelector('#jump').value,document.querySelector('#platter').hidden]));
   await page.locator('.record').tap();
-  await page.waitForTimeout(6500);
-  say('outcome',await page.evaluate(()=>[document.querySelector('#cueHint').textContent,document.querySelector('#motor').dataset.on]));
+  await page.waitForTimeout(450);
+  await page.evaluate(()=>{ document.querySelector('#vinyl').click(); document.querySelector('#motor').click(); });
+  try{await page.waitForFunction(()=>document.querySelector('#motor').dataset.on==='true' || document.querySelector('#listen').classList.contains('needs-tap') || document.querySelector('#cueHint').classList.contains('alert'),null,{timeout:15500})}catch{}
+  await page.waitForTimeout(750);
+  say('final',await page.evaluate(()=>({hint:document.querySelector('#cueHint').textContent, iframe:document.querySelector('#receiver iframe')?.getAttribute('allow'), button:document.querySelector('#motor span').textContent,frame:document.querySelector('#receiver iframe')?.clientWidth})));
+  await page.waitForTimeout(2500);
+  say('first play',await page.evaluate(()=>[location.hash,document.querySelector('.player').classList.contains('on'),document.querySelector('#playHint').textContent]));
+  if(!(await page.locator('#motor').evaluate(b=>b.dataset.on==='true'))){
+    say('testing fallback');
+    await page.locator('#motor').tap();
+    await page.waitForTimeout(2400);
+  }
+
+  await page.locator('[data-skip="1"]').tap();
+  await page.waitForTimeout(4900);
+  say('queued',await page.evaluate(()=>[document.querySelector('#receiver iframe')?.clientWidth,document.querySelector('#queued iframe')?.clientWidth]));
+  await page.locator('.record').tap();
+  await page.waitForTimeout(6800);
+  say('second disc',await page.evaluate(()=>[location.hash,document.querySelector('#cueHint').textContent,document.querySelector('#motor').dataset.on,document.querySelector('#playHint').textContent]));
+
+  if(!(await page.locator('#motor').evaluate(b=>b.dataset.on==='true')))throw Error('Second song stalled');
+  const order=await page.evaluate(()=>window.order);
+  say('verified order',order);
+  const pairs=order.join(',').split('flight,').slice(1);
+  if(pairs.length!==2||!pairs.every(p=>p.startsWith('land,sweep,drop,play')&&!p.includes('early')))throw Error('Unexpected playback order '+JSON.stringify(order));
   await page.close()
 }
 (async()=>{
-  const browser=await webkit.launch({headless:true});
-  try {for(const name of ['Compact','Natural'])await exercise(browser,{...devices['iPhone 13'],reducedMotion:'reduce'},name)} finally{await browser.close()}
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try {await Promise.all([exercise(browser,{...devices['iPhone 13']},'Chrome+iPhone'),exercise(browser,{hasTouch:true,viewport:{width:1440,height:900}},'Desktop')])} finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

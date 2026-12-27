@@ -1,4 +1,4 @@
-name: Check the same cue with WebKit reduced motion and gesture timing
+name: Verify the final rendered needle position before playback
 on:
   push:
     branches: [vinyl/verify-alpine-26b1e4d]
@@ -15,9 +15,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
+      - run: npm ci
+      - run: npm test
+      - run: npm run check:bundle
       - name: Browser verification
         run: |
           npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-save playwright-core@1.58.2
-          "$RUNNER_TEMP/qa/node_modules/.bin/playwright-core" install --with-deps webkit
           python3 -m http.server 4175 --bind 127.0.0.1 --directory public >/dev/null 2>&1 &
           NODE_PATH="$RUNNER_TEMP/qa/node_modules" node verify-vinyl.cjs
