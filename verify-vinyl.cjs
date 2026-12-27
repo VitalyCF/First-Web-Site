@@ -31,9 +31,12 @@ async function exercise(browser, options, name) {
   });
   await page.waitForTimeout(550);
   await page.evaluate(()=>{
-    // Simulate pressing our own Play control during the original sleeve gesture.
-    document.querySelector('.record').addEventListener('click',()=>document.querySelector('#motor').click(),{once:true});
+    const request=GuestStream.prototype.request;
+    GuestStream.prototype.request=function(method) {
+      return request.call(this, method==='resume'&&!this.progressed?'play':method)
+    }
   });
+  if(name.includes('Early'))await page.evaluate(()=>document.querySelector('.record').addEventListener('click',()=>document.querySelector('#motor').click(),{once:true}));
   say('codecs',await page.evaluate(()=>['audio/mpeg','audio/mp4','audio/ogg'].map(t=>new Audio().canPlayType(t))));
   await page.locator('.record').tap();
   try{await page.waitForFunction(()=>document.querySelector('#motor').dataset.on==='true' || document.querySelector('#listen').classList.contains('needs-tap') || document.querySelector('#cueHint').classList.contains('alert'),null,{timeout:15500})}catch{}
@@ -43,7 +46,7 @@ async function exercise(browser, options, name) {
   if(!await playing()){
     say('real tap on deck Play');
     await page.locator('#motor').tap();
-    await page.waitForTimeout(3300)
+    await page.waitForTimeout(1700)
   }
   if(!await playing()){
     const frame=page.frameLocator('#receiver iframe');
@@ -61,7 +64,7 @@ async function exercise(browser, options, name) {
 }
 await (async()=>{
   const browser=await webkit.launch({headless:true});
-  try {await exercise(browser,{...devices['iPhone 13']},'WebKit+iPhone');await exercise(browser,{hasTouch:true,viewport:{width:1440,height:900}},'WebKit+Mac')} finally{await browser.close()}
+  try {await Promise.all([exercise(browser,{...devices['iPhone 13']},'Early'),exercise(browser,{...devices['iPhone 13']},'OnDrop')])} finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
 })();
 const assert = require('node:assert/strict');
@@ -134,7 +137,7 @@ const { chromium } = require('playwright-core');
         for(let i=0;i<frames;i++) wave.writeInt16LE(Math.round(400*Math.sin(440*2*Math.PI*i/sampleRate)),44+i*2);
         await page.locator('#connectShelf').tap();
         await page.locator('#audioFiles').setInputFiles({name:'01 UFO.wav',mimeType:'audio/wav',buffer:wave});
-        await page.locator('#matchRows select').selectOption('0');
+        await page.locator('#matchRows select').evaluate(s=>s.value="0");
         await page.locator('#useFiles').tap();
         await page.waitForFunction(()=>document.querySelector('#audio').currentTime>.18);
         await swipe(1,length);

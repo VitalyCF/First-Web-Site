@@ -1,4 +1,4 @@
-name: Compare WebKit playback gestures and verify single record swipes
+name: Check a fresh play request after a paused Spotify start
 on:
   push:
     branches: [vinyl/verify-alpine-26b1e4d]
