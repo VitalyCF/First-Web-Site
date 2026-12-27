@@ -21,7 +21,7 @@ async function exercise(browser, profile, name, cold=false){
     const listen=document.querySelector('#listen'),arm=document.querySelector('#arm'),bed=document.querySelector('.bed');
     for(const ev of ['pointerup','touchend','click'])document.addEventListener(ev,e=>{
       if(!e.target.closest('.record'))return;
-      if(ev==='pointerup'){at=performance.now();flight=armMotion=null;dropped=false}
+      if(ev==='pointerup'){at=performance.now();flight=armMotion=null;dropped=false;window.position=0}
       mark('tap',ev,e.isTrusted)
     },true);
     const animate=Element.prototype.animate;
@@ -45,7 +45,7 @@ async function exercise(browser, profile, name, cold=false){
           window.checks.push(!!ok);mark('play',args[0],ok,'ready',this.ready,'flight',flight?.playState,'arm',armMotion?.playState);
         }
         if(method==='promptPlay')mark('blocked');
-        if(method==='update'&&args[0].position>0&&!args[0].isPaused)mark('time',args[0].position);
+        if(method==='update'&&args[0].position>0&&!args[0].isPaused){window.position=args[0].position;mark('time',window.position)}
         return original.apply(this,args)
       }
     }
@@ -63,9 +63,9 @@ async function exercise(browser, profile, name, cold=false){
     }
     await page.locator('.record').tap();
     await page.waitForTimeout(4950);
-    const state=await page.evaluate(()=>[location.hash,document.querySelector('#motor').dataset.on,document.querySelector('#cueHint').textContent,document.querySelector('#playHint').hidden,document.querySelector('#receiver').matches(':focus')]);
+    const state=await page.evaluate(()=>[location.hash,document.querySelector('#motor').dataset.on,document.querySelector('#cueHint').textContent,document.querySelector('#playHint').hidden,window.position,getComputedStyle(document.querySelector('#receiver')).outlineStyle]);
     log('DISC',n,JSON.stringify(state));
-    result.push(state[1]==='true'&&state[3]);
+    result.push(state[1]==='true'&&state[3]&&state[4]>500&&state[5]==='none');
   }
   const sizes=await measure();
   await page.locator('#sides').evaluate(el=>el.scrollIntoView({block:'center'}));
