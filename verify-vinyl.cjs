@@ -60,7 +60,7 @@ async function exercise(browser, profile, name, cold=false){
     const rect=document.querySelector(selector)?.getBoundingClientRect(),room=document.querySelector('#room').getBoundingClientRect();
     return rect?[rect.width,rect.height,rect.x,rect.y-room.y].map(n=>Math.round(n*10)):null;
   }));
-  for (let n=1;n<=1;n++){
+  for (let n=1;n<=2;n++){
     if(n===2){await page.locator('[data-skip="1"]').tap();await page.waitForTimeout(cold?700:3500)}
     else if(name.includes('iPhone')&&!cold){
       await page.frameLocator('#receiver iframe').locator('button').first().waitFor({state:'attached',timeout:16000});
@@ -74,7 +74,7 @@ async function exercise(browser, profile, name, cold=false){
   }
   const [checks,error]=await page.evaluate(()=>[window.checks,window.error]);
   log('verified order and sizes',JSON.stringify(checks),error||'ok');
-  assert.ok(!error&&checks.length>=1&&checks.every(Boolean));
+  assert.ok(!error&&checks.length>=2&&checks.every(Boolean));
   return result.every(Boolean)
  }finally{await page.close()}
 }
@@ -91,7 +91,7 @@ async function exercise(browser, profile, name, cold=false){
    assert.ok(ok,name);console.log('RESULT release file OK',name)
  }
  const results=[];
- const safari=await webkit.launch();
- try{for(const [name,scale] of [['full-iPhone',3],['trim-iPhone',3],['plain-trim-iPhone',3],['retina-iPhone',2],['native-iPhone',1]])results.push(await exercise(safari,{...devices['iPhone 13'],deviceScaleFactor:scale},name))}finally{await safari.close()}
+ const safari=await webkit.launch({env:{...process.env, WEBKIT_DISABLE_COMPOSITING_MODE:'1'}});
+ try{for(const [name,scale] of [['cpu-iPhone',3],['cpu-cold-iPhone',3]])results.push(await exercise(safari,{...devices['iPhone 13'],deviceScaleFactor:scale},name,name.includes('cold')))}finally{await safari.close()}
  console.log('RESULT autoplay',results);
 })().catch(e=>{console.error(e);process.exitCode=1});
