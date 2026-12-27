@@ -1,4 +1,4 @@
-name: Measure WebKit foreground rendering and Spotify start timing
+name: Measure the high density touch layout with precomposited room layers
 on:
   push:
     branches: [vinyl/verify-alpine-26b1e4d]

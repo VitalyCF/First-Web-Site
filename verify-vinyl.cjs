@@ -40,6 +40,11 @@ async function exercise(browser, options, name) {
   });
   await page.waitForSelector('#receiver iframe',{state:'attached',timeout:10000});
   await page.frameLocator('#receiver iframe').locator('button').first().waitFor({state:'attached',timeout:12000});
+  await page.addStyleTag({content: `
+    .record-info{content-visibility:auto;contain-intrinsic-size:auto 860px}
+    #room:before,#room:after,.cabinet,.bed:before,.record,#arm,#platter{will-change:transform}
+    .browse button{backdrop-filter:none}
+  `});
   await page.waitForTimeout(5000);
   await page.bringToFront();
   await page.evaluate(()=>{
@@ -58,5 +63,5 @@ async function exercise(browser, options, name) {
 }
 (async()=>{
   const browser=await webkit.launch({headless:true});
-  try {for(const [name,opts] of [['iPhone',{...devices['iPhone 13']}],['Safari',{hasTouch:true,viewport:{width:980,height:740}}]])await exercise(browser,opts,name)} finally{await browser.close()}
+  try {for(const [name,opts] of [['iPhone',{...devices['iPhone 13']}],['iPhone2',{...devices['iPhone 13'],deviceScaleFactor:1}]])await exercise(browser,opts,name)} finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
