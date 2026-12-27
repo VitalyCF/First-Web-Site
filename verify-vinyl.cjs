@@ -1,5 +1,5 @@
 const {chromium,webkit,devices}=require('playwright-core');
-const url='http://127.0.0.1:4175/vinyl/';
+const url='https://kirshchenya.com/vinyl/';
 const log=(...args)=>console.log('CHECK '+args.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' '));
 async function exercise(browser, options, name) {
   const page=await browser.newPage(options);
@@ -102,6 +102,15 @@ async function exercise(browser, options, name) {
   say('verified order',order);
   const pairs=order.join(',').split('flight,').slice(1);
   if(pairs.length!==2||!pairs.every(p=>p.startsWith('land,sweep,drop,play')&&!p.includes('early')))throw Error('Unexpected playback order '+JSON.stringify(order));
+  const measure=()=>page.evaluate(()=>['.rack','.player','#position'].map(sel=>{
+    const r=document.querySelector(sel).getBoundingClientRect();return [r.width,r.height];
+  }));
+  const before=await measure();
+  await page.locator('#sides').evaluate(el=>el.scrollIntoView({block:'center'}));
+  await page.waitForTimeout(500);
+  if(!await page.evaluate(()=>window.scrollY>0))throw Error('Could not scroll to the track list');
+  if(JSON.stringify(before)!==JSON.stringify(await measure()))throw Error('Furniture resized during scroll');
+  say('verified order and sizes',before);
   await page.close()
 }
 (async()=>{
