@@ -402,7 +402,10 @@ function revealSleeve(){
  if(!opening)return;
  clearTimeout(opening);opening=null;guest.onReady=null;
  cover.hidden=$('#put').disabled=$('#emptyDeck').disabled=false;
- $('#put span').textContent='Put it on'
+ $('#put span').textContent='Put it on';
+ if(!low.matches&&mode==='room'&&active===0){
+   cover.animate([{transform:'translateY(-4%) scale(.88) rotateY(-35deg)',opacity:.3},{transform:'none',opacity:1}],{duration:320,easing:'ease-out'})
+ }
 }
 function guestEvent(state,reason,uri){
  if(state==='error')revealSleeve();

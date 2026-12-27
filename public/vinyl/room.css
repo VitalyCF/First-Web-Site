@@ -342,6 +342,8 @@ body:has(dialog[open]){overflow:hidden}
 /* Use simple shading on touch screens. Repeated full-resolution blur and
    drop-shadow filters can stall WebKit while a record crosses the room. */
 @media(hover:none){
+ #room:before,#room:after,.scene-edge,.cabinet,.bed:before{transform:translateZ(0)}
+ .record,#arm,#platter{will-change:transform}
  .cabinet,.sleeve img,.bed:before,.bed:after,#arm{filter:none}
  .cabinet{box-shadow:0 3px 6px #0e0504da}
  .cabinet:after{background-color:#180d0840}
