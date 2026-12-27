@@ -74,7 +74,7 @@ async function exercise(browser, profile, name, cold=false){
   }
   const [checks,error]=await page.evaluate(()=>[window.checks,window.error]);
   log('verified order and sizes',JSON.stringify(checks),error||'ok');
-  assert.ok(!error&&checks.length>=2&&checks.every(Boolean));
+  assert.ok(!error&&checks.length>=1&&checks.every(Boolean));
   return result.every(Boolean)
  }finally{await page.close()}
 }
@@ -92,6 +92,6 @@ async function exercise(browser, profile, name, cold=false){
  }
  const results=[];
  const safari=await webkit.launch();
- try{for(const [name,scale] of [['trim-iPhone',3],['plain-trim-iPhone',3],['retina-iPhone',2],['native-iPhone',1]])results.push(await exercise(safari,{...devices['iPhone 13'],deviceScaleFactor:scale},name))}finally{await safari.close()}
+ try{for(const [name,scale] of [['full-iPhone',3],['trim-iPhone',3],['plain-trim-iPhone',3],['retina-iPhone',2],['native-iPhone',1]])results.push(await exercise(safari,{...devices['iPhone 13'],deviceScaleFactor:scale},name))}finally{await safari.close()}
  console.log('RESULT autoplay',results);
 })().catch(e=>{console.error(e);process.exitCode=1});

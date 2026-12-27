@@ -56,7 +56,7 @@ function showChoice(){
 }
 function selected(i){
  if(active===i)return;
- if(active>=0)sound('click');
+ if(active>=0){revealSleeve();sound('click')}
  active=i;
  const r=catalog[i];
  $('#artist').textContent=r.artist;$('#album').textContent=r.title;
@@ -394,7 +394,18 @@ function receiver(panel){
  return player
 }
 let guest=receiver($('#receiver'));
+// On the first visit WebKit needs an actual player to receive the tap.
+// The shelf is still browsable while it loads. Never hold a jacket back
+// indefinitely if Spotify is offline.
+let opening;
+function revealSleeve(){
+ if(!opening)return;
+ clearTimeout(opening);opening=null;guest.onReady=null;
+ cover.hidden=$('#put').disabled=$('#emptyDeck').disabled=false;
+ $('#put span').textContent='Put it on'
+}
 function guestEvent(state,reason,uri){
+ if(state==='error')revealSleeve();
  if(mode!=='listen'||!catalog[deckID].spotify||!guestMode())return;
  // A late event from the previous source must never complete the new cue.
  if(cue&&state==='error'){
@@ -914,6 +925,7 @@ async function transfer(returning=false,previousArm=null){
 }
 async function openDeck(i,track=null,skipHistory=false){
  const fromRoom=mode==='room', token=++session;
+ revealSleeve();
  const previousArm=fromRoom?null:arm.style.transform;
  if(!skipHistory)resumeAfterLogin=false;
  endHold();releaseRail();endDrag();cleanFlights();
@@ -968,7 +980,7 @@ async function leaveDeck(noHistory=false){
  if(!noHistory)cover.focus({preventScroll:true})
 }
 function putRecord(){
- if(placing||drag)return;
+ if(opening||placing||drag)return;
  settle();
  if(mode==='listen'&&active===deckID){
   if(canListen())return toggleAudio();
@@ -1054,6 +1066,12 @@ function route(){
  else leaveDeck(true)
 }
 window.addEventListener('popstate',route);
+if(prepareOnShelf&&!location.hash&&catalog[0].spotify&&!stream.connected){
+ cover.hidden=$('#put').disabled=$('#emptyDeck').disabled=true;
+ $('#put span').textContent='Loading…';
+ guest.onReady=revealSleeve;
+ opening=setTimeout(revealSleeve,3000)
+}
 settle(0);point(0);route();
 stream.start().catch(()=>stream.fail('Could not connect to Spotify. Try again.')).finally(()=>{
  if(!stream.connected)guest.prepare()
