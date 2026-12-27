@@ -339,6 +339,12 @@ body:has(dialog[open]){overflow:hidden}
 #fx{min-width:42px}
 #fx span{white-space:nowrap}
 .record-info{max-width:860px;padding:28px 0}
+/* Keep the static scenery out of the paint work during the needle drop. */
+@media(hover:none){
+ #room:before,#room:after,.cabinet,.bed:before,.record,#arm,#platter{will-change:transform}
+ .browse button{backdrop-filter:none}
+ .record-info{content-visibility:auto;contain-intrinsic-size:auto 860px}
+}
 .record-info .deckbuttons{margin-top:0}
 .room-credit{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:14px;color:var(--muted);padding-block:20px}
 .room-credit p{text-align:right}

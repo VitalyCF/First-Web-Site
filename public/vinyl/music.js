@@ -358,7 +358,7 @@ function preparePreview(){
  if(mode==='listen'&&active===deckID){discardPreview();return}
  // Wait for browsing to stop. Scrubbing through a stack never mounts a
  // player for each passing jacket, or changes the music on the turntable.
- previewTimer=setTimeout(()=>{
+ function preparePlayer(){
    if(drag||frame||placing||stream.connected)return;
    const r=catalog[active];
    if(!r.spotify||bindings.has(r.key)){
@@ -377,7 +377,9 @@ function preparePreview(){
    preview=active;
    player.panel.inert=true;
    player.select(r.sides[0][0],touchApple&&!r.byTrack?r:null);
- },250)
+ }
+ if(mode==='room'&&preview===-1&&!guest.uri)preparePlayer();
+ else previewTimer=setTimeout(preparePlayer,250)
 }
 let advanceTask,cue=null,shelfStart=false,scrub=null,ignoreVinylClick=false;
 function albumPosition(record,uri){
@@ -812,9 +814,11 @@ function viewInfo(){
  if(r.edition)$('#sidesrc').href=r.edition;
  tracklist()
 }
-function anim(target,frames,duration,easing='cubic-bezier(.22,.62,.22,1)'){
+function anim(target,frames,duration,easing='cubic-bezier(.22,.62,.22,1)',startTime){
  if(low.matches||!target.animate)return Promise.resolve();
- return target.animate(frames,{duration,easing}).finished.catch(()=>{})
+ const motion=target.animate(frames,{duration,easing});
+ if(startTime!=null)motion.startTime=startTime;
+ return motion.finished.catch(()=>{})
 }
 async function changeSide(next){
  if(up||next===side||!catalog[deckID].sides[next])return;
@@ -888,6 +892,7 @@ async function transfer(returning=false,previousArm=null){
   sleevePath.push({translate:sx+'px 0'})
  }
  const ms=returning?780:flightMs;
+ const startTime=document.timeline?.currentTime;
  if(!returning&&prepareOnShelf&&cue){
   const request=cue,home=armPose(0),groove=armPose(degree(pick));
   bed.classList.add('handling');
@@ -898,13 +903,14 @@ async function transfer(returning=false,previousArm=null){
     {transform:groove,scale:.98,offset:1-80/contactMs,easing:'ease-out'},
     {transform:groove,scale:1,offset:1}
   ],{duration:contactMs});
+  if(startTime!=null)request.motion.startTime=startTime;
   // Keep the command in the original tap's timer. Neither the timer nor
   // animation completion alone can start playback. Eject cancels both.
   if(guestMode())request.timer=setTimeout(()=>{
    request.timer=null;playOnContact(request)
-  },950)
+  },925)
  }
- await Promise.all([anim(cover,sleevePath,ms,'linear'),anim(platter,path,ms,'linear')])
+ await Promise.all([anim(cover,sleevePath,ms,'linear',startTime),anim(platter,path,ms,'linear',startTime)])
 }
 async function openDeck(i,track=null,skipHistory=false){
  const fromRoom=mode==='room', token=++session;

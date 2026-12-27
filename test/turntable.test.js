@@ -69,9 +69,7 @@ async function turntable({ flight = false, webkit = false, reduced = false, link
     if (ready) emit('ready', { playingURI: options.uri });
   } });
   if (webkit && !link) {
-    const [prepare] = [...timers].find(([,delay]) => delay === 250);
-    timers.delete(prepare);
-    prepare();
+
     assert.deepEqual(commands, ['mount'], 'browsing can prepare the player but must not play it');
   }
   const transitions = [];
@@ -80,7 +78,7 @@ async function turntable({ flight = false, webkit = false, reduced = false, link
     transitions.push(resolve);
     return [{ finished: promise }];
   };
-  const landing = Promise.withResolvers(), flights = [];
+  const landing = Promise.withResolvers(), flights = [], armPaths = [];
   if (flight) {
     for (const selector of ['#sleeves', '#platter']) {
       query(selector).getBoundingClientRect = () => ({ x: 10, y: 120, width: 180, height: 180 });
@@ -88,6 +86,12 @@ async function turntable({ flight = false, webkit = false, reduced = false, link
     query('#platter').animate = (path, { duration }) => {
       flights.push({ duration, path });
       return { finished: landing.promise };
+    };
+    query('#arm').animate = (path, { duration }) => {
+      const { promise, resolve } = Promise.withResolvers();
+      transitions.push(resolve);
+      armPaths.push({ duration, path });
+      return { finished: promise, cancel: resolve };
     };
     query('#spinning').cloneNode = () => ({ removeAttribute: noop, querySelector: () => ({ getContext: () => ({ drawImage: noop }) }) });
     env.window.innerWidth = 390;
@@ -97,7 +101,7 @@ async function turntable({ flight = false, webkit = false, reduced = false, link
   const duringClick = commands.slice();
   if (!flight) await placement;
   return {
-    flights, async land() { landing.resolve(); await placement; },
+    flights, armPaths, async land() { landing.resolve(); await placement; },
     query, commands, motor, emit, timers, mounts, duringClick,
     advance(ms) { time += ms; },
     fire(ms) {
@@ -214,7 +218,7 @@ test('a fresh shelf player retries a missed Play without restarting a buffering 
 
 test('repeated taps during flight, sweep or drop cannot bring playback forward', async () => {
   for (const webkit of [true, false]) {
-    const { query, commands, land, finishMotion, timers } = await turntable({ webkit, cover: true, flight: true });
+    const { query, commands, land, finishMotion, timers, fire } = await turntable({ webkit, cover: true, flight: true });
     const check = () => {
       query('#motor').click();
       query('#vinyl').click();
@@ -225,11 +229,12 @@ test('repeated taps during flight, sweep or drop cannot bring playback forward',
       assert.equal(timers.size, 0);
     };
     assert.equal(query('#listen').classList.contains('placing'), true);
+    if (webkit) fire(925); // the phone can be slow enough to miss its deadline
     check();
     await land();
-    assert.equal(query('.bed').classList.contains('cueing'), true);
+    assert.equal(query('.bed').classList.contains(webkit ? 'handling' : 'cueing'), true);
     check();
-    await finishMotion();
+    if (!webkit) await finishMotion();
     assert.equal(query('.bed').classList.contains('cueing'), false);
     check();
     await finishMotion();
@@ -601,11 +606,20 @@ test('WebKit warms the player during selection and plays once after the stylus d
 
 test('the first disc and its replacement take the same path and time, including on iPhone', async () => {
   for (const webkit of [true, false]) {
-    const { query, commands, emit, flights, land, finishMotion } = await turntable({ webkit, cover: true, flight: true });
-    assert.equal(flights[0].duration, 1600);
+    const { query, commands, emit, flights, armPaths, land, finishMotion, fire } = await turntable({ webkit, cover: true, flight: true });
+    assert.equal(flights[0].duration, webkit ? 565 : 1600);
+    if (webkit) {
+      const { path, duration } = armPaths[0];
+      assert.equal(path[2].offset * duration, flights[0].duration, 'arm waits until the disc lands');
+      assert.notEqual(path[2].transform, path[3].transform);
+      assert.equal(path[3].transform, path[4].transform);
+      assert.ok(path[3].scale < path[4].scale, 'the last part is the stylus drop');
+    }
     await land();
     await finishMotion();
-    await finishMotion();
+    assert.deepEqual(commands, ['mount']);
+    if (webkit) fire(925);
+    else await finishMotion();
     emit('playback_update', { isPaused: false, position: 800, duration: 30000 });
     const jump = query('#jump');
     for (const value of [2, 9]) { // a second Olivia Dean album, then a search-only release
@@ -620,7 +634,8 @@ test('the first disc and its replacement take the same path and time, including 
       if (value === 2) {
         await finishMotion();
         assert.equal(commands.filter(cmd => cmd === 'play').length, before);
-        await finishMotion();
+        if (webkit) fire(925);
+        else await finishMotion();
         assert.equal(commands.filter(cmd => cmd === 'play').length, before + 1);
       }
     }
@@ -645,7 +660,7 @@ test('an accepted Spotify start waits for progress without issuing a second star
   assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
 });
 
-test('a loaded preview stuck at zero offers a direct tap without replaying the animation', async () => {
+test('a blocked preview keeps the standard Play control without a popup on the turntable', async () => {
   const { query, commands, emit, fire, timers, finishMotion } = await turntable({ webkit: true, cover: true });
   await finishMotion();
   await finishMotion();
@@ -655,8 +670,9 @@ test('a loaded preview stuck at zero offers a direct tap without replaying the a
   fire(700);
   assert.equal(timers.size, 0);
   const notice = query('#playHint');
-  assert.equal(notice.hidden, false);
-  notice.firstChild.click();
+  assert.equal(notice.hidden, true);
+  assert.equal(query('#motor').lastElementChild.textContent, 'Play');
+  query('#motor').click();
   assert.deepEqual(commands, ['mount', 'play', 'play']);
   emit('playback_update', { isPaused: false, position: 2, duration: 29713 });
   assert.equal(notice.hidden, true);
@@ -683,7 +699,7 @@ test('WebKit keeps the same controller for a second tap when the embed missed th
   await finishMotion();
   emit('playback_update', { isPaused: true, position: 0 });
   fire(3000);
-  assert.match(query('#playHint').firstChild.textContent, /Spotify/);
+  assert.equal(query('#playHint').hidden, true);
   assert.equal(motor.at(-1), true, 'the needle stays down for a manual retry');
   query('#sleeves').firstChild.click();
   assert.deepEqual(commands, ['mount', 'play', 'play']);
