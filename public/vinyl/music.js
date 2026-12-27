@@ -346,7 +346,6 @@ function preparePreview(){
    }
    preview=active;
    player.select(r.sides[0][0],touchApple&&!r.byTrack?r:null);
-   if(player===queued)player.panel.hidden=true
  },250)
 }
 let advanceTask,cue=null,shelfStart=false,scrub=null,ignoreVinylClick=false;

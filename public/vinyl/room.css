@@ -312,7 +312,9 @@ body:has(dialog[open]){overflow:hidden}
 #room #motor svg{display:none}
 #back{padding:0;width:44px}
 #room .buttons{gap:7px;justify-content:center}
-#deckarea{min-width:0;width:100%;max-width:490px;justify-self:end}
+#deckarea{position:relative;min-width:0;width:100%;max-width:490px;justify-self:end}
+/* Keep the waiting Embed at its final size. Resizing on Play can reload it. */
+#queued{position:absolute;inset:0 0 auto;visibility:hidden;pointer-events:none}
 #room #receiver,#room #findAlbum{margin:0 0 0 auto}
 #room #receiver:not([hidden])~#standby,#room #findAlbum:not([hidden])~#standby{display:none}
 #listen>#standby{padding-block:14px;justify-content:space-between}
