@@ -52,6 +52,11 @@ async function turntable({ flight = false, webkit = false, reduced = false, link
     runInContext(readFileSync(filename, 'utf8'), env, { filename });
   }
   await tick();
+  if (webkit && !link) {
+    assert.equal(query('#put').disabled, true, 'the first tap should only be offered when Spotify can receive it');
+    assert.equal(query('#sleeves').firstChild.hidden, true);
+    assert.ok([...timers.values()].includes(3000), 'offline playback must not block browsing');
+  }
   const handlers = {}, mounts = [];
   const emit = (event, data) => handlers[event]({ data });
   env.window.onSpotifyIframeApiReady({ createController(_, options, done) {
@@ -69,6 +74,11 @@ async function turntable({ flight = false, webkit = false, reduced = false, link
     if (ready) emit('ready', { playingURI: options.uri });
   } });
   if (webkit && !link) {
+    if (ready) {
+      assert.equal(query('#put').disabled, false);
+      assert.equal(query('#sleeves').firstChild.hidden, false);
+      assert.equal(timers.size, 0);
+    }
     assert.deepEqual(commands, ['mount'], 'browsing can prepare the player but must not play it');
   }
   const transitions = [];
@@ -646,6 +656,16 @@ test('eject during the WebKit drop leaves no pending Play', async () => {
   await finishMotion();
   await query('#back').click();
   await finishMotion();
+  assert.ok(!commands.includes('play'));
+});
+
+test('eject after arm contact cancels WebKit’s pending gesture callback', async () => {
+  const { query, commands, finishMotion, land, timers } = await turntable({ webkit: true, cover: true, flight: true });
+  await land();
+  await finishMotion();
+  assert.ok([...timers.values()].includes(925));
+  await query('#back').click();
+  assert.ok(![...timers.values()].includes(925));
   assert.ok(!commands.includes('play'));
 });
 

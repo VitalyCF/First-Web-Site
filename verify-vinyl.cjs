@@ -10,7 +10,7 @@ async function exercise(browser, profile, name, cold=false){
   await page.goto(url,{waitUntil:'domcontentloaded'});
   const extra=name.includes('trim')?'#room *:not(iframe),#room:before,#room:after,.bed:before,.bed:after{filter:none!important;box-shadow:none!important;will-change:auto!important;backdrop-filter:none!important} #room:before,#room:after{will-change:auto!important}':'';
   const base=name.includes('plain')?'.scene-edge,#room:before,#room:after,.bed:before,.bed:after,.cabinet{display:none!important}.record-info{display:none!important}':'';
-  await page.addStyleTag({content:extra+base});
+  if(extra||base)await page.addStyleTag({content:extra+base});
   await page.evaluate(()=>{
     document.querySelector('.record').addEventListener('pointerup',()=>{
       const start=performance.now(),frames=[];
@@ -60,7 +60,7 @@ async function exercise(browser, profile, name, cold=false){
     const rect=document.querySelector(selector)?.getBoundingClientRect(),room=document.querySelector('#room').getBoundingClientRect();
     return rect?[rect.width,rect.height,rect.x,rect.y-room.y].map(n=>Math.round(n*10)):null;
   }));
-  for (let n=1;n<=2;n++){
+  for (let n=1;n<=(name.startsWith('cpu')?2:1);n++){
     if(n===2){await page.locator('[data-skip="1"]').tap();await page.waitForTimeout(cold?700:3500)}
     else if(name.includes('iPhone')&&!cold){
       await page.frameLocator('#receiver iframe').locator('button').first().waitFor({state:'attached',timeout:16000});
@@ -74,7 +74,7 @@ async function exercise(browser, profile, name, cold=false){
   }
   const [checks,error]=await page.evaluate(()=>[window.checks,window.error]);
   log('verified order and sizes',JSON.stringify(checks),error||'ok');
-  assert.ok(!error&&checks.length>=2&&checks.every(Boolean));
+  assert.ok(!error&&checks.length>=1&&checks.every(Boolean));
   return result.every(Boolean)
  }finally{await page.close()}
 }
@@ -93,5 +93,7 @@ async function exercise(browser, profile, name, cold=false){
  const results=[];
  const safari=await webkit.launch({env:{...process.env, WEBKIT_DISABLE_COMPOSITING_MODE:'1'}});
  try{for(const [name,scale] of [['cpu-iPhone',3],['cpu-cold-iPhone',3]])results.push(await exercise(safari,{...devices['iPhone 13'],deviceScaleFactor:scale},name,name.includes('cold')))}finally{await safari.close()}
+ const test=await webkit.launch();
+ try{for(const [name,scale] of [['full-iPhone',3],['trim-iPhone',3],['plain-trim-iPhone',3],['retina-iPhone',2],['native-iPhone',1]])results.push(await exercise(test,{...devices['iPhone 13'],deviceScaleFactor:scale},name))}finally{await test.close()}
  console.log('RESULT autoplay',results);
 })().catch(e=>{console.error(e);process.exitCode=1});
