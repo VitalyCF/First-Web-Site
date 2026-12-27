@@ -401,3 +401,15 @@ body:has(dialog[open]){overflow:hidden}
  #back{width:36px}
  #room #findAlbum{padding:0 6px;font-size:12px}
 }
+
+/* Leave the full 80px guest player and the rail accessible in landscape. */
+@media(max-height:440px) and (aspect-ratio > 11/10){
+ .mast .bar{min-height:48px}
+ #room{--bar:48px;--height:max(272px,calc(100dvh - var(--bar)))}
+ .vinyl-intro{top:2px}
+ .scene{top:45%}
+ #room #current{pointer-events:none;align-items:end}
+ #current .buttons,#deckarea{pointer-events:auto}
+ #room #motor,#room #put{height:44px}
+ #artist{margin:0}
+}
