@@ -281,17 +281,16 @@ body:has(dialog[open]){overflow:hidden}
 
 /* The guest receiver holds an intact, interactive Spotify Embed. */
 #deckarea{min-width:0}
-#receiver{position:relative;margin:25px auto 0;padding:7px clamp(8px,2.1vw,36px);background:linear-gradient(180deg,#403832,#282420 4%,#1d1916 89%,#141211);border:1px solid #554b42;border-radius:6px;box-shadow:0 3px #100d0b,0 6px 0 -2px #30241b,0 15px 20px #08050199}
-.receiver-slot{height:80px;min-width:0;border-radius:12px;background:#110e0c;box-shadow:0 0 0 2px #100d0c,0 2px 0 2px #ffffff18}
+#receiver{position:relative;left:50%;transform:translateX(-50%);width:min(280px,100vw);margin-top:20px;border-radius:12px}
+.receiver-slot{height:80px}
 .receiver-slot iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}
-#receiver:not([hidden]) + .deckbuttons{margin-top:19px}
+#receiver:not([hidden]) + .deckbuttons{margin-top:10px}
 #privacy{font-size:.81rem;color:var(--muted)}
 #privacy:hover{color:var(--accent)}
 
 @media(max-width:760px){
- #receiver{margin-top:18px;padding:7px}
+ #receiver{margin-top:16px}
 }
-@media(max-width:335px){#receiver{margin-inline:-10px;padding-inline:4px}}
 
 #listen.needs-tap #receiver{outline:2px solid var(--accent);outline-offset:2px}
 #listen.needs-tap #cueHint{color:var(--accent)}

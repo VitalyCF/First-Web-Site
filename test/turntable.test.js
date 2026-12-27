@@ -6,7 +6,7 @@ import { setImmediate as tick } from 'node:timers/promises';
 
 // Run the actual click handlers with a silent controller and manually completed
 // CSS transitions. No browser, Spotify connection or audio files are required.
-async function turntable({ reduced = false } = {}) {
+async function turntable({ reduced = false, link = false, ready = true, phone = true } = {}) {
   const noop = () => {};
   const nodes = new Map(), timers = new Map(), commands = [], motor = [];
   function query(selector) {
@@ -32,33 +32,34 @@ async function turntable({ reduced = false } = {}) {
     };
   }
   const env = createContext({
-    URL, navigator: { userAgent: 'iPhone' }, matchMedia: () => ({ matches: reduced }),
+    URL, navigator: { userAgent: phone ? 'iPhone' : 'Desktop' }, matchMedia: () => ({ matches: reduced }),
     document: { querySelector: query, querySelectorAll: () => [], createElement: element,
       head: { appendChild: noop }, addEventListener: noop },
-    window: { addEventListener: noop, scrollTo: noop }, location: { hash: '' }, innerHeight: 844,
+    window: { addEventListener: noop, scrollTo: noop }, location: { hash: link ? '#record/vinyl-2756' : '' }, innerHeight: 844,
     history: { pushState: noop, replaceState: noop }, Image: class {}, Option: class {},
     RecordStream: class { async start() {} stop() {} }, ResizeObserver: class { observe() {} },
     requestAnimationFrame: () => 1, clearTimeout: fn => timers.delete(fn),
-    setTimeout(fn, ms) { if (ms < 1000) fn(); else timers.set(fn, ms); return fn; }
+    setTimeout(fn, ms) { if (ms < 600) fn(); else timers.set(fn, ms); return fn; }
   });
   for (const name of ['collection', 'guest', 'music']) {
     const filename = 'public/vinyl/' + name + '.js';
     runInContext(readFileSync(filename, 'utf8'), env, { filename });
   }
   await tick();
-  const handlers = {};
+  const handlers = {}, mounts = [];
   const emit = (event, data) => handlers[event]({ data });
   env.window.onSpotifyIframeApiReady({ createController(_, options, done) {
     commands.push('mount');
+    mounts.push(options);
     const controller = {
       addListener(name, callback) { handlers[name] = callback; },
-      loadUri(uri) { commands.push(uri); }
+      loadEntity(uri) { commands.push(uri); }
     };
     for (const method of ['play', 'resume', 'pause', 'restart', 'destroy']) {
       controller[method] = () => commands.push(method);
     }
     done(controller);
-    emit('ready', { playingURI: options.uri });
+    if (ready) emit('ready', { playingURI: options.uri });
   } });
   const transitions = [];
   query('#arm').getAnimations = () => {
@@ -66,16 +67,24 @@ async function turntable({ reduced = false } = {}) {
     transitions.push(resolve);
     return [{ finished: promise }];
   };
-  await query('#put').click();
+  const placement = link ? query('#vinyl').click() : query('#put').click();
+  const duringClick = commands.slice();
+  await placement;
   return {
-    query, commands, motor, emit, timers,
+    query, commands, motor, emit, timers, mounts, duringClick,
+    fire(ms) {
+      const job = [...timers].find(([, delay]) => delay === ms);
+      assert.ok(job, 'missing timer ' + ms);
+      timers.delete(job[0]);
+      job[0]();
+    },
     track: i => query('#tracklist').children[i].firstChild,
     async finishMotion() { transitions.shift()(); await tick(); }
   };
 }
 
 test('the record spins during arm travel and playback waits for contact', async () => {
-  const { commands, motor, finishMotion } = await turntable();
+  const { commands, motor, finishMotion } = await turntable({ link: true });
   assert.equal(motor.at(-1), true);
   assert.deepEqual(commands, ['mount']);
   await finishMotion(); // sweep
@@ -86,7 +95,7 @@ test('the record spins during arm travel and playback waits for contact', async 
 
 test('cancelling the cue or leaving the deck prevents a delayed start', async () => {
   for (const control of ['#vinyl', '#back']) {
-    const { query, commands, motor, finishMotion } = await turntable();
+    const { query, commands, motor, finishMotion } = await turntable({ link: true });
     await finishMotion();
     query(control).click();
     await finishMotion();
@@ -118,29 +127,136 @@ test('rapid groove changes keep the motor on and ignore stale Spotify events on 
   assert.equal(motor.at(-1), false);
 });
 
-test('changing the target during the sweep starts only the last selected track', async () => {
-  const { query, commands, finishMotion, track } = await turntable();
-  track(1).click();
+test('Put it on prepares the compact Embed but never starts or retries before the drop', async () => {
+  for (const phone of [true, false]) {
+    const { duringClick, motor, mounts, commands, emit, timers, finishMotion } = await turntable({ phone });
+    assert.deepEqual(duringClick, ['mount']);
+    assert.equal(mounts[0].height, 80);
+    assert.equal(motor.at(-1), true);
+    const playingURI = mounts[0].uri;
+    emit('playback_update', { playingURI, isPaused: true, position: 0 });
+    await finishMotion();
+    emit('ready', { playingURI });
+    assert.deepEqual(commands, ['mount']);
+    assert.equal(timers.size, 0);
+    await finishMotion();
+    assert.deepEqual(commands, ['mount', 'play']);
+    emit('playback_update', { playingURI, isPaused: false, position: 1000 });
+    assert.equal(timers.size, 0);
+  }
+});
+
+test('a late ready event recovers a dropped start only after contact', async () => {
+  const { mounts, commands, emit, timers, finishMotion } = await turntable({ ready: false });
+  await finishMotion();
+  await finishMotion();
+  assert.deepEqual(commands, ['mount', 'play']);
+  emit('ready', { playingURI: mounts[0].uri });
+  assert.equal(commands.at(-1), 'resume');
+  emit('playback_update', { isPaused: false, position: 1000 });
+  assert.equal(timers.size, 0);
+});
+
+test('a list tap during the sweep moves the target but still waits for the drop', async () => {
+  const { query, commands, emit, timers, finishMotion, track } = await turntable();
   track(3).click();
+  const uri = 'spotify:track:' + new URL(query('#trackLink').href).pathname.split('/').pop();
+  await finishMotion(); // superseded first sweep
+  await finishMotion(); // sweep to the selected track
+  emit('playback_update', { playingURI: uri, isPaused: true, position: 0 });
+  assert.deepEqual(commands, ['mount', uri]);
+  assert.equal(timers.size, 0);
+  await finishMotion();
+  assert.deepEqual(commands, ['mount', uri, 'play']);
+});
+
+test('a dropped start gets one recovery without ready, cancelled on pause or exit', async () => {
+  for (const action of ['retry', 'pause', 'exit']) {
+    const { query, commands, track, fire, timers } = await turntable({ reduced: true });
+    track(1).click();
+    assert.equal(commands.at(-1), 'play');
+    if (action === 'retry') {
+      fire(650);
+      assert.equal(commands.at(-1), 'resume');
+    } else {
+      query(action === 'pause' ? '#vinyl' : '#back').click();
+      assert.equal(timers.size, 0);
+      assert.ok(!commands.includes('resume'));
+    }
+  }
+});
+
+test('changing songs from pause waits for the needle to return to the selected groove', async () => {
+  const { query, commands, emit, track, timers, finishMotion } = await turntable();
   await finishMotion();
   await finishMotion();
+  emit('playback_update', { isPaused: false, position: 1000 });
+  query('#vinyl').click();
+  track(2).click();
+  const playingURI = commands.at(-1);
+  assert.match(playingURI, /^spotify:track:/);
   await finishMotion();
-  assert.ok(!commands.includes('play'));
+  assert.equal(commands.at(-1), playingURI);
   await finishMotion();
-  assert.equal(commands.filter(c => c === 'play').length, 1);
-  assert.equal(commands.at(-2), 'spotify:track:' + new URL(query('#trackLink').href).pathname.split('/').pop());
+  assert.equal(commands.at(-1), 'play');
+  emit('playback_update', { playingURI, isPaused: true, position: 0 });
+  assert.equal(commands.at(-1), 'resume');
+  emit('playback_update', { playingURI, isPaused: false, position: 500 });
+  assert.equal(timers.size, 0);
+  assert.equal(track(2)['aria-current'], 'true');
+});
+
+test('compact album playback follows the current side and waits for a flip at its end', async () => {
+  const { query, commands, emit, track, motor } = await turntable({ reduced: true });
+  const arm = query('#arm'), first = arm.style.transform;
+  emit('playback_update', { playingURI: 'spotify:track:0phoKTAvwe0pL1yBdKIucn', isPaused: false, position: 1000 });
   assert.equal(track(3)['aria-current'], 'true');
+  assert.equal(motor.at(-1), true);
+  assert.notEqual(arm.style.transform, first);
+  assert.deepEqual(commands, ['mount', 'play']);
+  emit('playback_update', { playingURI: 'spotify:track:4CevWKebcrg0qzZCI6vu9c', isPaused: false, position: 1000 });
+  assert.equal(track(0).children[0].textContent, 'A1');
+  assert.equal(commands.at(-1), 'pause');
+  assert.equal(motor.at(-1), false);
+});
+
+test('a flip cannot play side B during the turn or the needle sweep', async () => {
+  const { query, commands, emit, timers, finishMotion, track } = await turntable();
+  await finishMotion();
+  await finishMotion();
+  emit('playback_update', { isPaused: false, position: 1000 });
+  commands.length = 0;
+  const flip = query('#flip').click();
+  assert.equal(commands[0], 'pause');
+  const playingURI = 'spotify:track:' + new URL(query('#trackLink').href).pathname.split('/').pop();
+  emit('ready', { playingURI });
+  await flip;
+  assert.equal(track(0).children[0].textContent, 'B1');
+  await finishMotion();
+  assert.deepEqual(commands, ['pause', playingURI]);
+  assert.equal(timers.size, 0);
+  await finishMotion();
+  assert.equal(commands.at(-1), 'play');
+});
+
+test('reduced motion starts once on placement without waiting on absent transitions', async () => {
+  const { mounts, commands, emit, timers } = await turntable({ phone: false, reduced: true });
+  assert.deepEqual(commands, ['mount', 'play']);
+  assert.equal(mounts[0].height, 80);
+  assert.match(mounts[0].uri, /^spotify:track:/);
+  emit('playback_update', { playingURI: mounts[0].uri, isPaused: false, position: 1000 });
+  assert.equal(timers.size, 0);
 });
 
 test('blocked playback keeps the Spotify control and the selected groove available', async () => {
-  const { query, commands, motor, emit, timers, track } = await turntable({ reduced: true });
+  const { query, commands, motor, emit, fire, track } = await turntable({ reduced: true });
   const first = 'spotify:track:' + new URL(query('#trackLink').href).pathname.split('/').pop();
   emit('playback_update', { playingURI: first, isPaused: false, position: 1000 });
   track(1).click();
   const playingURI = commands.at(-2);
   emit('playback_update', { playingURI, isPaused: true, position: 0 });
-  const [check] = [...timers].find(([, ms]) => ms === 2400);
-  check();
+  fire(650);
+  fire(3000);
   assert.match(query('#cueHint').textContent, /Tap Play in Spotify/);
   assert.equal(query('#receiver').hidden, false);
   assert.equal(motor.at(-1), true);
