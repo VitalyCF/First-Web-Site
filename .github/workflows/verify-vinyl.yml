@@ -1,4 +1,4 @@
-name: Verify settled album starts with one tap on WebKit
+name: Verify direct changes between two playing albums in WebKit
 on:
   push:
     branches: [vinyl/verify-alpine-26b1e4d]

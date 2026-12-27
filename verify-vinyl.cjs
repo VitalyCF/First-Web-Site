@@ -38,15 +38,15 @@ async function exercise(browser, options, name) {
   say('final',await page.evaluate(()=>({hint:document.querySelector('#cueHint').textContent, iframe:document.querySelector('#receiver iframe')?.getAttribute('allow'), button:document.querySelector('#motor span').textContent,frame:document.querySelector('#receiver iframe')?.clientWidth})));
   await page.waitForTimeout(2500);
   say('first play',await page.evaluate(()=>[location.hash,document.querySelector('.player').classList.contains('on'),document.querySelector('#playHint').textContent]));
+  if(!(await page.locator('#motor').evaluate(b=>b.dataset.on==='true')))throw Error('First disc did not start');
   const shot=await page.screenshot({type:'jpeg',quality:68});
   console.log('VIEW'+options.viewport.width+' '+shot.toString('base64')+' ENDVIEW');
-  await page.locator('#back').tap();
-  await page.waitForFunction(()=>document.querySelector('#platter').hidden);
   await page.locator('[data-skip="1"]').tap();
-  await page.waitForTimeout(4700);
+  await page.waitForTimeout(4900);
   await page.locator('.record').tap();
   await page.waitForTimeout(5200);
   say('second disc',await page.evaluate(()=>[location.hash,document.querySelector('#cueHint').textContent,document.querySelector('#motor').dataset.on,document.querySelector('#playHint').textContent]));
+  if(!(await page.locator('#motor').evaluate(b=>b.dataset.on==='true')))throw Error('Second disc did not start');
   await page.close()
 }
 (async()=>{
@@ -93,13 +93,10 @@ await (async () => {
       }
       const cdp=await page.context().newCDPSession(page);
       const touch=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:rail[0]+rail[2]*p,y:rail[1]+rail[3]/2,id:1}]});
-      console.log('VIEW'+width+' '+(await page.screenshot({type:'jpeg',quality:68})).toString('base64')+' ENDVIEW');
-      page.on('console',m=>{if(m.text().startsWith('CHECK'))console.log(m.text())});
-      await page.evaluate(()=>{for(let ev of ['pointerdown','pointerup','pointercancel'])document.addEventListener(ev,e=>console.log('CHECK',ev,Math.round(e.clientX),Math.round(e.clientY),e.target.outerHTML.slice(0,40),document.querySelector('#jump').value))});
       const swipe = async (direction,length,spines=false) => {
         const {x,y,width:w,height:h}=await page.locator(spines?'.rack':'.record').boundingBox();
         const start=x+w*(spines?(direction===1?.84:.16):(direction===1?.69:.31));
-        const top=y+h*(spines?.2:.48);
+        const top=y+h*(spines?.09:.48);
         const point = p=>[{x:start-direction*length*p,y:top,id:1}];
         const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
         await send('touchStart',point(0));

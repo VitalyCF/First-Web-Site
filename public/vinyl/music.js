@@ -316,20 +316,36 @@ const touchApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||
  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 // WebKit needs play() on a ready controller inside the original tap.
 const prepareOnShelf=/AppleWebKit/.test(navigator.userAgent)&&(touchApple||!/Chrome|Chromium|Android/.test(navigator.userAgent));
-let previewTimer,preview=-1;
+let previewTimer,preview=-1,queued=null;
+function discardPreview(){
+ clearTimeout(previewTimer);
+ if(queued)queued.stop();
+ queued=null;preview=-1
+}
 function preparePreview(){
  clearTimeout(previewTimer);
- if(!prepareOnShelf||mode!=='room'||placing)return;
+ if(!prepareOnShelf||placing)return;
  // Wait for browsing to stop. Scrubbing through a stack never mounts a
  // player for each passing jacket, or changes the music on the turntable.
  previewTimer=setTimeout(()=>{
-   if(mode!=='room'||drag||frame||placing||stream.connected)return;
+   if(drag||frame||placing||stream.connected)return;
    const r=catalog[active];
-   if(!r.spotify||bindings.has(r.key)){
-     preview=-1;guest.stop();return
+   if(!r.spotify||bindings.has(r.key)||(mode==='listen'&&active===deckID)){
+     discardPreview();
+     if(mode==='room')guest.stop();
+     return
+   }
+   let player=guest;
+   if(mode==='listen'){
+     // Keep the sounding record intact. Only the settled jacket gets a
+     // silent second controller, which is revealed in place on selection.
+     if(!guest.api)return;
+     if(!queued)queued=receiver($('#queued'));
+     queued.api=guest.api;player=queued
    }
    preview=active;
-   guest.select(r.sides[0][0],touchApple&&!r.byTrack?r:null)
+   player.select(r.sides[0][0],touchApple&&!r.byTrack?r:null);
+   if(player===queued)player.panel.hidden=true
  },250)
 }
 let advanceTask,cue=null,shelfStart=false,scrub=null,ignoreVinylClick=false;
@@ -340,7 +356,12 @@ function albumPosition(record,uri){
  }
  return null
 }
-const guest=new GuestStream($('#receiver'),(state,reason,uri)=>{
+function receiver(panel){
+ const player=new GuestStream(panel,(...event)=>{if(player===guest)guestEvent(...event)});
+ return player
+}
+let guest=receiver($('#receiver'));
+function guestEvent(state,reason,uri){
  // The visible Spotify control can also be the listener's first Play.
  if(mode==='room'&&state==='playing'&&preview!==-1){
    if(preview!==active||drag||placing){guest.pause();return}
@@ -377,7 +398,7 @@ const guest=new GuestStream($('#receiver'),(state,reason,uri)=>{
    return
  }
  setAudio(state,reason)
-});
+}
 const stream=new RecordStream({
   account(){
     refreshAccount();
@@ -832,9 +853,14 @@ async function openDeck(i,track=null,skipHistory=false,nativePlay=false){
  up=true;
  // Reuse a prepared player for this sleeve. Leave other browsers' cue
  // timing alone and discard stale controllers on unrelated deep links.
- const keepPlayer=prepareOnShelf&&!skipHistory&&!stream.connected;
- preview=-1;
- if(!nativePlay)stopTrack(keepPlayer?catalog[i]:null);
+ const prepared=!skipHistory&&preview===i&&!stream.connected&&!bindings.has(catalog[i].key);
+ if(!nativePlay)stopTrack(prepared&&fromRoom?catalog[i]:null);
+ if(prepared&&queued){
+   // Moving an iframe to another DOM parent reloads it and loses the tap.
+   guest.panel.id='queued';guest=queued;queued=null;
+   guest.panel.id='receiver'
+ }
+ discardPreview();
  mode='listen';deckID=i;settle(i);setPlacing(true);
  const r=catalog[i];
  if(!skipHistory){
@@ -865,7 +891,7 @@ async function leaveDeck(noHistory=false){
  if(mode!=='listen')return;
  const token=++session,returning=!placing&&!noHistory;
  endHold();releaseRail();endDrag();cleanFlights();
- up=false;resumeAfterLogin=false;stopTrack();
+ up=false;resumeAfterLogin=false;discardPreview();stopTrack();
  if(!noHistory)history.replaceState(null,'',location.pathname+location.search);
  mode='room';setPlacing(true);refreshAccount();
  $('#motor').hidden=true;$('#findAlbum').hidden=true;$('#playHint').hidden=true;
@@ -975,6 +1001,6 @@ settle(0);point(0);route();
 stream.start().catch(()=>stream.fail('Could not connect to Spotify. Try again.')).finally(()=>{
  if(!stream.connected)guest.prepare()
 });
-window.addEventListener('pagehide',()=>{if(mode==='listen'){stopTrack();setAudio('idle')}});
+window.addEventListener('pagehide',()=>{discardPreview();if(mode==='listen'){stopTrack();setAudio('idle')}});
 })();
 
