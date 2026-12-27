@@ -127,30 +127,52 @@ test('rapid groove changes keep the motor on and ignore stale Spotify events on 
   assert.equal(motor.at(-1), false);
 });
 
-test('Put it on requests playback inside the tap, then resumes when Spotify is ready', async () => {
-  const { duringClick, motor, mounts, commands, emit, timers } = await turntable({ ready: false });
-  assert.deepEqual(duringClick, ['mount', 'play']);
-  assert.equal(mounts[0].height, 352);
-  assert.match(mounts[0].uri, /^spotify:album:/);
-  assert.equal(motor.at(-1), true);
+test('Put it on prepares the compact Embed but never starts or retries before the drop', async () => {
+  for (const phone of [true, false]) {
+    const { duringClick, motor, mounts, commands, emit, timers, finishMotion } = await turntable({ phone });
+    assert.deepEqual(duringClick, ['mount']);
+    assert.equal(mounts[0].height, 80);
+    assert.equal(motor.at(-1), true);
+    const playingURI = mounts[0].uri;
+    emit('playback_update', { playingURI, isPaused: true, position: 0 });
+    await finishMotion();
+    emit('ready', { playingURI });
+    assert.deepEqual(commands, ['mount']);
+    assert.equal(timers.size, 0);
+    await finishMotion();
+    assert.deepEqual(commands, ['mount', 'play']);
+    emit('playback_update', { playingURI, isPaused: false, position: 1000 });
+    assert.equal(timers.size, 0);
+  }
+});
+
+test('a late ready event recovers a dropped start only after contact', async () => {
+  const { mounts, commands, emit, timers, finishMotion } = await turntable({ ready: false });
+  await finishMotion();
+  await finishMotion();
+  assert.deepEqual(commands, ['mount', 'play']);
   emit('ready', { playingURI: mounts[0].uri });
   assert.equal(commands.at(-1), 'resume');
   emit('playback_update', { isPaused: false, position: 1000 });
   assert.equal(timers.size, 0);
 });
 
-test('a list tap during the sweep supersedes the pending cue immediately', async () => {
-  const { query, commands, finishMotion, track } = await turntable({ link: true });
+test('a list tap during the sweep moves the target but still waits for the drop', async () => {
+  const { query, commands, emit, timers, finishMotion, track } = await turntable();
   track(3).click();
   const uri = 'spotify:track:' + new URL(query('#trackLink').href).pathname.split('/').pop();
-  assert.deepEqual(commands, ['mount', uri, 'play']);
+  await finishMotion(); // superseded first sweep
+  await finishMotion(); // sweep to the selected track
+  emit('playback_update', { playingURI: uri, isPaused: true, position: 0 });
+  assert.deepEqual(commands, ['mount', uri]);
+  assert.equal(timers.size, 0);
   await finishMotion();
   assert.deepEqual(commands, ['mount', uri, 'play']);
 });
 
 test('a dropped start gets one recovery without ready, cancelled on pause or exit', async () => {
   for (const action of ['retry', 'pause', 'exit']) {
-    const { query, commands, track, fire, timers } = await turntable();
+    const { query, commands, track, fire, timers } = await turntable({ reduced: true });
     track(1).click();
     assert.equal(commands.at(-1), 'play');
     if (action === 'retry') {
@@ -164,12 +186,18 @@ test('a dropped start gets one recovery without ready, cancelled on pause or exi
   }
 });
 
-test('changing songs from pause starts immediately and follows the selected URI', async () => {
-  const { query, commands, emit, track, timers } = await turntable();
+test('changing songs from pause waits for the needle to return to the selected groove', async () => {
+  const { query, commands, emit, track, timers, finishMotion } = await turntable();
+  await finishMotion();
+  await finishMotion();
   emit('playback_update', { isPaused: false, position: 1000 });
   query('#vinyl').click();
   track(2).click();
-  const playingURI = commands.at(-2);
+  const playingURI = commands.at(-1);
+  assert.match(playingURI, /^spotify:track:/);
+  await finishMotion();
+  assert.equal(commands.at(-1), playingURI);
+  await finishMotion();
   assert.equal(commands.at(-1), 'play');
   emit('playback_update', { playingURI, isPaused: true, position: 0 });
   assert.equal(commands.at(-1), 'resume');
@@ -178,21 +206,42 @@ test('changing songs from pause starts immediately and follows the selected URI'
   assert.equal(track(2)['aria-current'], 'true');
 });
 
-test('native album choices move the stylus without reloading Spotify', async () => {
-  const { query, commands, emit, track, motor } = await turntable();
+test('compact album playback follows the current side and waits for a flip at its end', async () => {
+  const { query, commands, emit, track, motor } = await turntable({ reduced: true });
   const arm = query('#arm'), first = arm.style.transform;
-  for (const [id, index] of [['0phoKTAvwe0pL1yBdKIucn', 3], ['4CevWKebcrg0qzZCI6vu9c', 0]]) {
-    emit('playback_update', { playingURI: 'spotify:track:' + id, isPaused: false, position: 1000 });
-    assert.equal(track(index)['aria-current'], 'true');
-    assert.equal(motor.at(-1), true);
-    if (index === 3) assert.notEqual(arm.style.transform, first);
-  }
-  assert.equal(track(0).children[0].textContent, 'B1');
+  emit('playback_update', { playingURI: 'spotify:track:0phoKTAvwe0pL1yBdKIucn', isPaused: false, position: 1000 });
+  assert.equal(track(3)['aria-current'], 'true');
+  assert.equal(motor.at(-1), true);
+  assert.notEqual(arm.style.transform, first);
   assert.deepEqual(commands, ['mount', 'play']);
+  emit('playback_update', { playingURI: 'spotify:track:4CevWKebcrg0qzZCI6vu9c', isPaused: false, position: 1000 });
+  assert.equal(track(0).children[0].textContent, 'A1');
+  assert.equal(commands.at(-1), 'pause');
+  assert.equal(motor.at(-1), false);
 });
 
-test('desktop keeps a compact player and completed starts never retry', async () => {
-  const { mounts, emit, timers } = await turntable({ phone: false });
+test('a flip cannot play side B during the turn or the needle sweep', async () => {
+  const { query, commands, emit, timers, finishMotion, track } = await turntable();
+  await finishMotion();
+  await finishMotion();
+  emit('playback_update', { isPaused: false, position: 1000 });
+  commands.length = 0;
+  const flip = query('#flip').click();
+  assert.equal(commands[0], 'pause');
+  const playingURI = 'spotify:track:' + new URL(query('#trackLink').href).pathname.split('/').pop();
+  emit('ready', { playingURI });
+  await flip;
+  assert.equal(track(0).children[0].textContent, 'B1');
+  await finishMotion();
+  assert.deepEqual(commands, ['pause', playingURI]);
+  assert.equal(timers.size, 0);
+  await finishMotion();
+  assert.equal(commands.at(-1), 'play');
+});
+
+test('reduced motion starts once on placement without waiting on absent transitions', async () => {
+  const { mounts, commands, emit, timers } = await turntable({ phone: false, reduced: true });
+  assert.deepEqual(commands, ['mount', 'play']);
   assert.equal(mounts[0].height, 80);
   assert.match(mounts[0].uri, /^spotify:track:/);
   emit('playback_update', { playingURI: mounts[0].uri, isPaused: false, position: 1000 });

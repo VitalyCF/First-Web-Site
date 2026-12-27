@@ -51,9 +51,7 @@ class GuestStream {
   promptPlay() {
     this.clearTimers();
     this.wanted = this.started = false;
-    this.notify('tap', this.directTap && this.album
-      ? 'Tap Play or choose a song in the Spotify player above.'
-      : 'Tap Play in Spotify to start the music.');
+    this.notify('tap', 'Tap Play in Spotify to start the music.');
   }
   retryStart() {
     // Keep the frame and the selected track. A pending creation already has
@@ -73,9 +71,6 @@ class GuestStream {
     this.current = null;
     this.album = album;
     this.uri = uri;
-    // On iOS a tap inside the album player can start a song directly, even
-    // when Safari doesn't transfer the page's tap to the Spotify iframe.
-    this.panel.classList.toggle('album-list', this.directTap && !!album);
     this.panel.hidden = false;
     if (!this.api) { this.prepare(); return; }
     if (!this.controller) { this.mount(); return; }
@@ -86,7 +81,7 @@ class GuestStream {
     } catch { this.mount(); }
   }
   play(song, resume = false, album = null) {
-    // Keep the selection and first request together in the click handler.
+    // A prepared source is reused at needle contact without reloading it.
     this.select(song, album);
     if (!this.uri) return;
     this.waitForPlayback();
@@ -111,8 +106,7 @@ class GuestStream {
     const slot = document.createElement('div');
     this.slot.replaceChildren(slot);
     try {
-      const height = this.directTap && this.album ? 352 : 80;
-      this.api.createController(slot, {uri:this.uri, width:'100%', height}, controller => {
+      this.api.createController(slot, {uri:this.uri, width:'100%', height:80}, controller => {
         if (id !== this.serial) { controller.destroy(); return; }
         this.controller = controller;
         const listen = (event, handler) => controller.addListener(event, e => {

@@ -233,18 +233,19 @@ function albumPosition(record,uri){
  return null
 }
 const guest=new GuestStream($('#receiver'),(state,reason,uri)=>{
- if(mode!=='listen'||cue||!catalog[deckID].spotify||!guestMode()||activeSong!==currentTrack())return;
+ if(mode!=='listen'||!catalog[deckID].spotify||!guestMode())return;
+ if(cue){
+   // A previous entity can still report playback while the new side loads.
+   if(state==='playing')guest.pause();
+   return
+ }
+ if(activeSong!==currentTrack())return;
  clearTimeout(advanceTask);
  if(guest.album&&state==='playing'){
    const at=albumPosition(guest.album,uri);
    if(at&&at.side!==side){
-     // Hold an automatic side boundary, but follow a listener who chooses
-     // another groove directly in the full Spotify album player.
-     if(playing==='playing'&&pick===sideSongs().length-1&&at.side===side+1&&at.pick===0){
-       guest.pause();setAudio('ended');return
-     }
-     side=at.side;pick=at.pick;activeSong=currentTrack();
-     grooves(guest.album);tracklist()
+     // Stop at the physical side boundary until the listener flips the record.
+     guest.pause();setAudio('ended');return
    }
    if(at&&at.pick!==pick){pick=at.pick;activeSong=currentTrack();showPick();if(!up)point(degree(pick))}
  }
@@ -393,7 +394,7 @@ async function lowerNeedle(){
  }
  cue=null;playTrack(request)
 }
-function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
+function startTrack({resume=false,byTrack=false}={}){
  clearTimeout(advanceTask);
  resumeAfterLogin=false;const song=currentTrack(),r=catalog[deckID];
  if(!canListen()||!song){setAudio('idle');return}
@@ -403,11 +404,8 @@ function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  const useAlbum=resume?guest.album===r:side===0&&pick===0&&playing!=='ended';
  const album=touchApple&&!r.byTrack&&!byTrack&&useAlbum?r:null;
  const request={song,resume,album};
- // Put it on and the track list are direct playback gestures. Waiting for
- // the sleeve or stylus here can lose the browser's user activation.
- if(guestMode()&&(fromShelf||byTrack)){
-   cancelCue();playTrack(request);return
- }
+ // Only switch immediately when the needle is already on the record.
+ // During placement or descent, retarget the cue without starting audio.
  if(turning&&!cue&&!up){playTrack(request);return}
  cue=request;
  if(guestMode())guest.select(song,album);
@@ -432,7 +430,7 @@ function toggleAudio(){
    const resume=cue.resume;
    cancelCue();setAudio(resume?'paused':'idle');return
  }
- if(guestMode()&&guest.uri&&['tap','error'].includes(playing)){
+ if(guestMode()&&guest.uri&&playing==='tap'){
    guest.retryStart();return
  }
  if(canPause()){
@@ -577,7 +575,6 @@ async function changeSide(next){
 function seatRecord(){
  up=false;
  if(cue){motor(true);lowerNeedle()}
- else if(canPause()||playing==='tap')motor(true);
  else if(resumeAfterLogin&&stream.device)startTrack()
 }
 $('#flip').onclick=()=>changeSide((side+1)%catalog[deckID].sides.length);
@@ -594,7 +591,7 @@ async function openDeck(i,track=null,skipHistory=false){
  side=track?.side??0;pick=track?.pick??0;
  room.hidden=true;listen.hidden=false;
  viewInfo();refreshAccount();setAudio('idle');
- if(!skipHistory)startTrack({fromShelf:fromRoom,byTrack:!!track});
+ if(!skipHistory)startTrack({byTrack:!!track});
  if(!fromRoom){
   await delay(350);if(token!==session)return;
   await anim(lp,[{transform:'scale(1)',opacity:1},{transform:'translate(-45%,-12%) scale(1.07)',opacity:0}],245,'ease-in');
