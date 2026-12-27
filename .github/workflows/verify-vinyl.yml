@@ -1,4 +1,4 @@
-name: Measure the high density touch layout with precomposited room layers
+name: Verify published vinyl motion and audio in Chrome and WebKit
 on:
   push:
     branches: [vinyl/verify-alpine-26b1e4d]
