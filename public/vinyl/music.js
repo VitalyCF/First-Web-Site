@@ -225,7 +225,7 @@ const canListen=()=>localMode()||!!catalog[deckID].spotify;
 const guestMode=()=>!localMode()&&!stream.connected;
 const touchApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||
  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let advanceTask,cue=null;
+let advanceTask,cue=null,shelfStart=false;
 function albumPosition(record,uri){
  for(let side=0;side<record.sides.length;side++){
    const pick=record.sides[side].findIndex(song=>GuestStream.uri(song.stream)===uri);
@@ -235,7 +235,11 @@ function albumPosition(record,uri){
 }
 const guest=new GuestStream($('#receiver'),(state,reason,uri)=>{
  if(mode!=='listen'||!catalog[deckID].spotify||!guestMode())return;
- if(cue){
+ // A fresh shelf selection has its own embed. A listener can press its
+ // native Play before the arm lands, superseding the automatic start.
+ if(cue&&shelfStart&&state==='playing'){
+   activeSong=cue.song;cancelCue()
+ }else if(cue){
    // A previous entity can still report playback while the new side loads.
    if(state==='playing')guest.pause();
    return
@@ -262,7 +266,7 @@ const guest=new GuestStream($('#receiver'),(state,reason,uri)=>{
    return
  }
  setAudio(state,reason)
-},touchApple);
+});
 const stream=new RecordStream({
   account(){
     refreshAccount();
@@ -317,12 +321,16 @@ function refreshAccount(){
  if(!allowLogin)$('#accountStatus').textContent='Use the Spotify player under the turntable to hear available previews. Open Spotify to listen with your own account.';
 }
 function canPause(){
- return playing==='playing'||playing==='loading'||playing==='cueing'
+ return playing==='playing'||(!shelfStart&&(playing==='loading'||playing==='cueing'))
+}
+function shouldSpin(){
+ return playing==='playing'||playing==='loading'||playing==='cueing'||playing==='tap'
 }
 function setAudio(state,problem=''){
  const rec=catalog[deckID],enabled=canListen();
  if(!enabled)state='idle';
  playing=state;
+ if(state!=='cueing'&&state!=='loading'&&state!=='tap')shelfStart=false;
  $('#findAlbum').hidden=enabled;
  listen.classList.toggle('search-only',!enabled);
  playButton.hidden=!enabled;
@@ -347,7 +355,7 @@ function setAudio(state,problem=''){
  state==='ended'?(rec.sides.length>1?'End of side '+abc[side]+' · Flip the record to keep listening':'End of album · Tap the record to replay'):
  state==='paused'?'Paused · '+current:'Tap the vinyl or drag the needle to a track');
  // The stylus stays in its groove during buffering, even on touch devices.
- if(!up&&mode==='listen')motor(running||state==='tap');
+ if(!up&&mode==='listen')motor(shouldSpin());
 }
 function releaseFile(){
  activeLocal=null;
@@ -356,7 +364,7 @@ function releaseFile(){
 }
 function stopTrack(nextRecord=null){
  clearTimeout(advanceTask);
- cancelCue();activeSong=null;
+ cancelCue();activeSong=null;shelfStart=false;
  // Silence the old side during a flip, keeping the official player mounted.
  if(!nextRecord?.spotify||localMode()||bindings.has(nextRecord.key))guest.stop();
  else if(guest.wanted||guest.started)guest.pause();
@@ -395,10 +403,11 @@ async function lowerNeedle(){
  }
  cue=null;playTrack(request)
 }
-function startTrack({resume=false,byTrack=false}={}){
+function startTrack({resume=false,byTrack=false,fromShelf=false}={}){
  clearTimeout(advanceTask);
  resumeAfterLogin=false;const song=currentTrack(),r=catalog[deckID];
  if(!canListen()||!song){setAudio('idle');return}
+ shelfStart=fromShelf&&guestMode();
  resume=resume&&activeSong===song&&playing==='paused';
  // Keep native album advances on Apple devices. An explicit groove, even A1,
  // always targets the exact track so old album events cannot move the arm.
@@ -428,10 +437,14 @@ function toggleAudio(){
  if(mode!=='listen'||!canListen())return;
  clearTimeout(advanceTask);
  if(cue){
+   if(shelfStart){
+     const request=cue;
+     cancelCue();playTrack(request);return
+   }
    const resume=cue.resume;
    cancelCue();setAudio(resume?'paused':'idle');return
  }
- if(guestMode()&&guest.uri&&playing==='tap'){
+ if(guestMode()&&guest.uri&&(playing==='tap'||(shelfStart&&playing==='loading'))){
    guest.retryStart();return
  }
  if(canPause()){
@@ -576,6 +589,7 @@ async function changeSide(next){
 function seatRecord(){
  up=false;
  if(cue){motor(true);lowerNeedle()}
+ else if(shouldSpin())motor(true);
  else if(resumeAfterLogin&&stream.device)startTrack()
 }
 $('#flip').onclick=()=>changeSide((side+1)%catalog[deckID].sides.length);
@@ -592,7 +606,7 @@ async function openDeck(i,track=null,skipHistory=false){
  side=track?.side??0;pick=track?.pick??0;
  room.hidden=true;listen.hidden=false;
  viewInfo();refreshAccount();setAudio('idle');
- if(!skipHistory)startTrack({byTrack:!!track});
+ if(!skipHistory)startTrack({byTrack:!!track,fromShelf:fromRoom});
  if(!fromRoom){
   await delay(350);if(token!==session)return;
   await anim(lp,[{transform:'scale(1)',opacity:1},{transform:'translate(-45%,-12%) scale(1.07)',opacity:0}],245,'ease-in');

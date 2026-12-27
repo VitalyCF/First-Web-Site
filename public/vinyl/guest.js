@@ -1,8 +1,7 @@
 'use strict';
 // Use the official Spotify player. It chooses the available audio for this listener.
 class GuestStream {
-  constructor(panel, notify, directTap = false) {
-    this.directTap = directTap;
+  constructor(panel, notify) {
     this.panel = panel;
     this.slot = panel.querySelector('.receiver-slot');
     this.notify = notify;
@@ -58,7 +57,7 @@ class GuestStream {
     // a callback that sends play as soon as the controller arrives.
     this.waitForPlayback();
     if (!this.controller) return;
-    this.request('resume');
+    this.request(this.current ? 'resume' : 'play');
     this.checkStart();
   }
   // The sleeve and the arm can move while Spotify prepares the widget.
@@ -91,10 +90,10 @@ class GuestStream {
   }
   checkStart() {
     if (!this.wanted || this.progressed) return;
-    // Changing the entity can drop play() without a second ready event.
-    // resume() also starts a fresh track and never toggles a running one off.
+    // A new widget can miss its first play() and have nothing to resume.
+    // Once Spotify acknowledges the start, never restart a buffering track.
     if (!this.retry) this.retry = setTimeout(() => {
-      if (this.wanted && !this.progressed) this.request('resume');
+      if (this.wanted && !this.progressed) this.request(this.ready && this.fresh ? 'play' : 'resume');
     }, 650);
     if (this.ready && !this.prompt) this.prompt = setTimeout(() => {
       if (this.wanted && !this.progressed) this.promptPlay();
@@ -109,6 +108,7 @@ class GuestStream {
       this.api.createController(slot, {uri:this.uri, width:'100%', height:80}, controller => {
         if (id !== this.serial) { controller.destroy(); return; }
         this.controller = controller;
+        this.fresh = true;
         const listen = (event, handler) => controller.addListener(event, e => {
           if (id === this.serial) handler(e?.data || {});
         });
@@ -139,6 +139,7 @@ class GuestStream {
     const track = data.playingURI;
     if (!this.album && track && track !== this.uri) return;
     if (this.album && track && track.startsWith('spotify:album:') && track !== this.uri) return;
+    if (start || data.isBuffering || data.isPaused === false) this.fresh = false;
     // A reused controller can report the new track without another ready event.
     if (!this.ready && !data.isBuffering && (start || track === this.uri || data.isPaused === false)) {
       this.ready = true;
@@ -160,8 +161,9 @@ class GuestStream {
         this.progressed = true;
         this.clearTimers();
       }
-      // A zero-position event can precede a rejected play() on iOS.
-      if (this.directTap && !this.progressed) return;
+      // A start event at position zero can precede a blocked play().
+      // Keep Play available until Spotify reports actual progress.
+      if (!this.progressed) return;
       if (this.started && this.wanted && (!track || this.current === track)) return;
       this.current = track || this.current;
       this.started = this.wanted = true;

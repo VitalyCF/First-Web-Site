@@ -166,11 +166,14 @@ body:has(dialog[open]){overflow:hidden}
  #sleeves:not(.moving) .record:hover .sleeve:after{opacity:.04}
 }
 @media(min-width:761px){
- .player{max-width:max(380px,72svh);margin-inline:auto}
+ .player,#receiver{max-width:max(380px,72svh);margin-inline:auto}
 }
 @media(min-width:761px) and (max-height:800px){
  .vinyl-intro{padding:10px 0 16px}
  .vinyl-intro h1{font-size:54px;margin:2px 0 6px}
+ .vinyl-intro:has(+ #room[hidden]){padding-block:8px}
+ .deck-top{padding-block:8px}
+ #deckarea{padding-top:6px}
  #current{gap:12px;padding:14px 0}
  .shelf-tools{min-height:50px}
 }
@@ -281,7 +284,7 @@ body:has(dialog[open]){overflow:hidden}
 
 /* The guest receiver holds an intact, interactive Spotify Embed. */
 #deckarea{min-width:0}
-#receiver{position:relative;left:50%;transform:translateX(-50%);width:min(280px,100vw);margin-top:20px;border-radius:12px}
+#receiver{position:relative;width:100%;margin-top:24px;border-radius:12px}
 .receiver-slot{height:80px}
 .receiver-slot iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}
 #receiver:not([hidden]) + .deckbuttons{margin-top:10px}
@@ -294,7 +297,6 @@ body:has(dialog[open]){overflow:hidden}
 
 #listen.needs-tap #receiver{outline:2px solid var(--accent);outline-offset:2px}
 #listen.needs-tap #cueHint{color:var(--accent)}
-#listen.needs-tap #motor{display:none}
 
 /* The family shelf */
 #shelfCount{font:400 .82rem Mono,monospace;color:var(--accent);margin-left:.35em}
