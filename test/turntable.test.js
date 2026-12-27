@@ -4,10 +4,11 @@ import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import { setImmediate as tick } from 'node:timers/promises';
 
-// Run the actual click handlers with a silent controller and manually completed
+// Run the actual input handlers with a silent controller and manually completed
 // CSS transitions. No browser, Spotify connection or audio files are required.
-async function turntable({ reduced = false, link = false, cover = false, ready = true, phone = true } = {}) {
+async function turntable({ reduced = false, link = false, cover = false, ready = true, phone = true, seekable = true } = {}) {
   const noop = () => {};
+  let time = 0;
   const nodes = new Map(), timers = new Map(), commands = [], motor = [];
   function query(selector) {
     if (!nodes.has(selector)) nodes.set(selector, element());
@@ -22,6 +23,9 @@ async function turntable({ reduced = false, link = false, cover = false, ready =
         toggle(name, on) { if (name === 'on') motor.push(on); on ? classes.add(name) : classes.delete(name); }
       },
       setAttribute(name, value) { this[name] = value; },
+      setPointerCapture(id) { this.capture = id; },
+      hasPointerCapture(id) { return this.capture === id; },
+      releasePointerCapture() { this.capture = null; },
       append(...items) { this.children.push(...items); this.firstChild = this.children[0]; },
       replaceChildren(...items) { this.children = items; this.firstChild = items[0]; },
       click() { return this.onclick({ detail: 1 }); },
@@ -32,7 +36,7 @@ async function turntable({ reduced = false, link = false, cover = false, ready =
     };
   }
   const env = createContext({
-    URL, navigator: { userAgent: phone ? 'iPhone' : 'Desktop' }, matchMedia: () => ({ matches: reduced }),
+    URL, performance: { now: () => time }, navigator: { userAgent: phone ? 'iPhone' : 'Desktop' }, matchMedia: () => ({ matches: reduced }),
     document: { querySelector: query, querySelectorAll: () => [], createElement: element,
       head: { appendChild: noop }, addEventListener: noop },
     window: { addEventListener: noop, scrollTo: noop }, location: { hash: link ? '#record/vinyl-2756' : '' }, innerHeight: 844,
@@ -53,6 +57,7 @@ async function turntable({ reduced = false, link = false, cover = false, ready =
     mounts.push(options);
     const controller = {
       addListener(name, callback) { handlers[name] = callback; },
+      seek(seconds) { if (!seekable) throw Error('Not available'); commands.push(['seek', seconds]); },
       loadEntity(uri) { commands.push(uri); }
     };
     for (const method of ['play', 'resume', 'pause', 'restart', 'destroy']) {
@@ -74,6 +79,7 @@ async function turntable({ reduced = false, link = false, cover = false, ready =
   if (cover) await tick(); else await placement;
   return {
     query, commands, motor, emit, timers, mounts, duringClick,
+    advance(ms) { time += ms; },
     fire(ms) {
       const job = [...timers].find(([, delay]) => delay === ms);
       assert.ok(job, 'missing timer ' + ms);
@@ -81,6 +87,7 @@ async function turntable({ reduced = false, link = false, cover = false, ready =
       job[0]();
     },
     track: i => query('#tracklist').children[i].firstChild,
+    trackURI: runInContext('i => GuestStream.uri(catalog[0].sides[0][i].stream)', env),
     async finishMotion() { transitions.shift()(); await tick(); }
   };
 }
@@ -330,4 +337,140 @@ test('blocked playback keeps the Spotify control and the selected groove availab
   emit('playback_update', { playingURI, isPaused: false, position: 500 });
   assert.equal(query('#vinyl')['aria-label'], 'Pause record');
   assert.equal(track(1)['aria-current'], 'true');
+});
+
+async function playingRecord({ position = 10000, ...options } = {}) {
+  const deck = await turntable({ reduced: true, ...options });
+  const { query, emit, commands, motor } = deck;
+  const playingURI = 'spotify:track:' + new URL(query('#trackLink').href).pathname.split('/').pop();
+  const update = (position, isPaused = false) => emit('playback_update', { playingURI, isPaused, position, duration: 30000 });
+  update(position);
+  commands.length = motor.length = 0;
+  const vinyl = query('#vinyl');
+  vinyl.getBoundingClientRect = () => ({ left: 40, top: 10, width: 200, height: 180 });
+  const finger = (type, x = 1, y = 0, pointerId = 1) => vinyl['on' + type]({
+    pointerId, isPrimary: pointerId === 1, button: 0, clientX: 140 + 80 * x, clientY: 100 + 72 * y
+  });
+  const turn = direction => {
+    finger('pointermove', 0, direction);
+    finger('pointermove', -1, 0);
+    finger('pointermove', 0, -direction);
+    finger('pointermove', 1, 0);
+  };
+  return { ...deck, vinyl, finger, turn, update };
+}
+
+test('holding the vinyl stops it in its groove and turning seeks once on release', async () => {
+  const { query, finger, turn, commands, update, motor, advance, vinyl } = await playingRecord();
+  const arm = query('#arm').style.transform;
+  advance(300);
+  finger('pointerdown');
+  assert.equal(query('#scrubTime').textContent, '0:10.3 / 0:30');
+  update(10300, true);
+  update(30000);
+  advance(4500);
+  finger('pointermove', 0, -1, 2);
+  finger('pointerup', 0, -1, 2);
+  turn(1);
+  turn(1);
+  assert.equal(query('#scrubTime').textContent, '0:13.9 / 0:30');
+  assert.equal(query('#arm').style.transform, arm);
+  assert.deepEqual(commands, ['pause']);
+  finger('pointerup');
+  vinyl.click(); // Compatibility click after pointerup.
+  assert.deepEqual(commands, ['pause', ['seek', 14], 'resume']);
+  assert.equal(query('#scrubTime').hidden, true);
+  update(14000);
+  finger('pointerdown');
+  turn(-1);
+  finger('pointerup');
+  assert.deepEqual(commands.slice(-3), ['pause', ['seek', 12], 'resume']);
+  assert.ok(motor.every(Boolean));
+});
+
+test('a late Spotify ready event cannot restart playback under a finger', async () => {
+  const { commands, emit, finger, mounts, timers, query } = await playingRecord({ phone: false, ready: false, position: 0, cover: true });
+  assert.equal(query('#motor').lastElementChild.textContent, 'Play');
+  finger('pointerdown');
+  emit('ready', { playingURI: mounts[0].uri });
+  assert.deepEqual(commands, ['pause']);
+  assert.equal(timers.size, 0);
+  finger('pointerup');
+  assert.deepEqual(commands, ['pause', 'resume']);
+});
+
+test('zero and the last playable second stay within a Spotify preview', async () => {
+  const { commands, update, finger, turn } = await playingRecord();
+  update(500);
+  finger('pointerdown');
+  turn(-1);
+  finger('pointerup');
+  update(29700);
+  finger('pointerdown');
+  turn(1);
+  finger('pointerup');
+  assert.deepEqual(commands, ['pause', ['seek', 0], 'resume', 'pause', ['seek', 29], 'resume']);
+});
+
+test('a hold, a cancellation and lost capture resume without a seek', async () => {
+  const { commands, update, finger, turn } = await playingRecord();
+  for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    finger('pointerdown');
+    if (end !== 'pointerup') turn(1);
+    finger(end);
+    finger('pointerup');
+    assert.deepEqual(commands.splice(0), ['pause', 'resume']);
+    update(10000);
+  }
+});
+
+test('switching tracks or leaving mid-turn discards the old gesture', async () => {
+  for (const leave of [false, true]) {
+    const { commands, query, finger, track, turn } = await playingRecord();
+    finger('pointerdown');
+    turn(1);
+    (leave ? query('#back') : track(1)).click();
+    assert.equal(query('#scrubTime').hidden, true);
+    const before = commands.slice();
+    finger('pointerup');
+    assert.deepEqual(commands, before);
+    assert.ok(!commands.includes('resume'));
+  }
+});
+
+test('a Spotify album advance during a hold cancels the previous seek', async () => {
+  const { query, commands, finger, turn, emit, track, trackURI } = await playingRecord();
+  finger('pointerdown');
+  turn(1);
+  emit('playback_update', { playingURI: trackURI(1), isPaused: false, position: 500, duration: 30000 });
+  assert.equal(track(1)['aria-current'], 'true');
+  assert.equal(query('#scrubTime').hidden, true);
+  finger('pointerup');
+  assert.deepEqual(commands, ['pause']);
+});
+
+test('buffering after a successful seek is not counted as playback time', async () => {
+  const { query, finger, turn, update, advance } = await playingRecord();
+  finger('pointerdown');
+  turn(1);
+  finger('pointerup');
+  advance(3000);
+  update(12100);
+  assert.doesNotMatch(query('#cueHint').textContent, /Spotify didn’t seek/);
+});
+
+test('an unsupported or ignored Spotify seek resumes with feedback and uses real progress', async () => {
+  for (const seekable of [true, false]) {
+    const { commands, query, finger, turn, update, advance } = await playingRecord({ seekable });
+    finger('pointerdown');
+    turn(1);
+    turn(1);
+    finger('pointerup');
+    assert.equal(commands.at(-1), 'resume');
+    advance(1100);
+    update(11100);
+    assert.match(query('#cueHint').textContent, /Spotify didn’t seek/);
+    finger('pointerdown');
+    assert.equal(query('#scrubTime').textContent, '0:11.1 / 0:30');
+  }
 });
