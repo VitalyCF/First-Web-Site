@@ -17,7 +17,7 @@ async function turntable({ reduced = false, link = false, cover = false, ready =
   function element() {
     const classes = new Set();
     return {
-      children: [], dataset: {}, lastElementChild: {}, style: { setProperty: noop },
+      children: [], clientWidth: 180, dataset: {}, lastElementChild: {}, style: { setProperty: noop },
       classList: {
         contains: name => classes.has(name),
         add: name => classes.add(name), remove: name => classes.delete(name),
@@ -76,8 +76,7 @@ async function turntable({ reduced = false, link = false, cover = false, ready =
   const control = cover ? query('#sleeves').children[0] : query(link ? '#vinyl' : '#put');
   const placement = control.click();
   const duringClick = commands.slice();
-  // The sleeve handler starts placement without returning its promise.
-  if (cover) await tick(); else await placement;
+  await placement;
   return {
     query, commands, motor, emit, timers, mounts, duringClick,
     advance(ms) { time += ms; },
@@ -475,4 +474,27 @@ test('an unsupported or ignored Spotify seek resumes with feedback and uses real
     finger('pointerdown');
     assert.equal(query('#scrubTime').textContent, '0:11.1 / 0:30');
   }
+});
+
+test('browsing the entire collection leaves a playing record and its needle alone', async () => {
+  const { query, commands, motor, emit } = await turntable({ reduced: true });
+  const playingURI = 'spotify:track:' + new URL(query('#trackLink').href).pathname.split('/').pop();
+  emit('playback_update', { playingURI, isPaused: false, position: 1000 });
+  const jump = query('#jump'), arm = query('#arm'), angle = arm.style.transform;
+  const href = query('#trackLink').href;
+  const jackets = new Set();
+  commands.length = motor.length = 0;
+  assert.equal(jump.max, 121);
+  for (let i = 1; i <= jump.max; i++) {
+    jump.value = String(i);
+    jump.oninput();
+    assert.ok(jump['aria-valuetext'].startsWith(i + ' of ' + jump.max + ', '));
+    jackets.add(query('#sleeves').children[0].children[0].children[0].src);
+    assert.equal(query('#put').hidden, i === 1);
+    assert.equal(query('#trackLink').href, href);
+    assert.equal(arm.style.transform, angle);
+  }
+  assert.equal(jackets.size, jump.max);
+  assert.deepEqual(commands, []);
+  assert.deepEqual(motor, []);
 });

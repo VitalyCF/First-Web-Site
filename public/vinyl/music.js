@@ -224,7 +224,7 @@ full.hidden=!document.fullscreenEnabled;
 full.onclick=async()=>{
  try{
   if(document.fullscreenElement)await document.exitFullscreen();
-  else await listen.requestFullscreen()
+  else await document.documentElement.requestFullscreen()
  }catch{full.hidden=true}
 };
 document.addEventListener('fullscreenchange',()=>{
@@ -784,7 +784,9 @@ async function openDeck(i,track=null,skipHistory=false){
  const fromRoom=mode==='room', token=++session;
  if(!skipHistory)resumeAfterLogin=false;
  endHold();releaseRail();endDrag();cleanFlights();
- up=true;stopTrack(!fromRoom&&!skipHistory?catalog[i]:null);
+ // Give a newly placed record its own Spotify controller. Late events
+ // from the previous disc must not start this one ahead of the stylus.
+ up=true;stopTrack();
  mode='listen';deckID=i;settle(i);setPlacing(true);
  const r=catalog[i];
  if(!skipHistory){
@@ -797,7 +799,7 @@ async function openDeck(i,track=null,skipHistory=false){
  if(!skipHistory)startTrack({byTrack:!!track,fromShelf:true});
  // Deep links show a seated record without starting playback.
  if(!skipHistory){
-  if(document.fullscreenElement)listen.scrollTop=0;else window.scrollTo(0,0)
+  window.scrollTo(0,0)
  }
  if(!fromRoom&&!skipHistory){
   await delay(350);if(token!==session)return;
@@ -833,7 +835,7 @@ function putRecord(){
  settle();
  if(mode==='listen'&&active===deckID){
   if(canListen())return toggleAudio();
-  return $('#findAlbum').focus()
+  return $('#findAlbum').click()
  }
  return openDeck(active)
 }
