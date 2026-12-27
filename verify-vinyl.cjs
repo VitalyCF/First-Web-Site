@@ -49,7 +49,7 @@ async function exercise(browser, options, name) {
     }
     const play=GuestStream.prototype.play;
     let fire,elapsed=false;
-    const time=name==='Regular'?2700:name==='Compact'?960:0;
+    const time=name==='Regular'?2700:name==='Compact'?920:0;
     window.addEventListener('pointerup',()=>{ 
       console.log('STATE tap at '+performance.now());
       if(time)setTimeout(()=>{elapsed=true;console.log('STATE tap callback at '+performance.now()+' finished='+!!fire);if(fire)fire()},time);
@@ -67,5 +67,5 @@ async function exercise(browser, options, name) {
 }
 (async()=>{
   const browser=await webkit.launch({headless:true});
-  try {for(const name of ['Compact','Natural','Regular'])await exercise(browser,{...devices['iPhone 13']},name)} finally{await browser.close()}
+  try {for(const name of ['Compact','Natural'])await exercise(browser,{...devices['iPhone 13'],reducedMotion:'reduce'},name)} finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

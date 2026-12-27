@@ -234,6 +234,15 @@ test('repeated taps during flight, sweep or drop cannot bring playback forward',
   }
 });
 
+test('ejecting before landing cancels a prepared start even if the flight finishes later', async () => {
+  const { query, commands, land, timers } = await turntable({ webkit: true, cover: true, flight: true });
+  await query('#back').click();
+  await land();
+  assert.equal(query('#platter').hidden, true);
+  assert.ok(!commands.some(command => ['play', 'resume', 'restart'].includes(command)));
+  assert.ok([...timers.values()].every(ms => ms === 250));
+});
+
 test('early Spotify progress is paused without losing the pending needle drop', async () => {
   const { query, commands, finishMotion, emit } = await turntable({ cover: true });
   emit('playback_update', { isPaused: false, position: 300 });

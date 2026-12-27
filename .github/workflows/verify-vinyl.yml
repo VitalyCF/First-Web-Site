@@ -1,4 +1,4 @@
-name: Check browser support for a single tap across different cue durations
+name: Check the same cue with WebKit reduced motion and gesture timing
 on:
   push:
     branches: [vinyl/verify-alpine-26b1e4d]

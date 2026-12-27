@@ -550,6 +550,9 @@ async function lowerNeedle(){
    if(request!==cue||armDrag)return;
    bed.classList.remove('cueing');
    await Promise.allSettled(arm.getAnimations().map(a=>a.finished));
+   // CSS finished promises run just before the final transitionend event.
+   // Return to the event loop so the landing frame is visible first.
+   await delay(0);
    if(request!==cue||armDrag)return
  }
  cue=null;playTrack(request)
