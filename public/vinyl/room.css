@@ -54,6 +54,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 .pin{position:absolute;left:39.723%;top:40.726%;width:1.35%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(at 33% 24%,white,#deded8 23%,#68676a 43%,#201f1e 67%,#9f9e99);box-shadow:1px 2px 2px #090706aa;z-index:4;pointer-events:none}
 .red{position:absolute;left:9.206%;top:68.75%;transform:translate(-50%,-50%);width:1.54%;aspect-ratio:1;border-radius:50%;background:#742c1a;box-shadow:inset 0 1px 2px #220c05;transition:.3s}
 .on .red{background:#ff632d;box-shadow:0 0 6px #ff6024,0 0 15px #ff5118,inset 0 1px 1px #fff9}
+.bed.quick-cue{--sweep:.18s cubic-bezier(.32,.08,.23,1)}
+.quick-cue #arm{transition-duration:.18s,.07s,.07s}
 .bed.shifting{--sweep:.22s ease-out}
 #needle{position:absolute;width:max(44px,9%);aspect-ratio:1;z-index:7;transform:translate(-50%,-50%);cursor:grab;touch-action:none;border-radius:50%;transition:left var(--sweep),top var(--sweep)}
 .cueing #arm{scale:.988;filter:drop-shadow(6px 10px 4px #0c08066e)}
@@ -314,12 +316,9 @@ body:has(dialog[open]){overflow:hidden}
 #room .buttons{gap:7px;justify-content:center}
 #deckarea{position:relative;min-width:0;width:100%;max-width:490px;justify-self:end}
 /* Keep the waiting Embed at its final size. Resizing on Play can reload it. */
-#queued{position:absolute;inset:0 0 auto;visibility:hidden;pointer-events:none}
+#queued,#receiver[inert]{position:absolute;inset:0 0 auto;visibility:hidden;pointer-events:none}
 #room #receiver,#room #findAlbum{margin:0 0 0 auto}
-#room #receiver:not([hidden])~#standby,#room #findAlbum:not([hidden])~#standby{display:none}
-#listen>#standby{padding-block:14px;justify-content:space-between}
-#listen>#standby #nowPlaying{display:none}
-#listen>#standby #connectShelf{display:flex}
+#room #receiver:not([hidden],[inert])~#standby,#room #findAlbum:not([hidden])~#standby{display:none}
 #standby{display:flex;align-items:center;gap:20px;justify-content:flex-end}
 #nowPlaying{min-width:0;text-decoration:underline;text-underline-offset:3px}
 #nowPlaying:not([hidden])+#connectShelf{display:none}
