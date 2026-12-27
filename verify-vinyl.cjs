@@ -8,7 +8,7 @@ async function exercise(browser, profile, name, cold=false){
  page.on('pageerror',e=>log('error',e.message.slice(0,100)));
  try{
   await page.goto(url,{waitUntil:'domcontentloaded'});
-  await page.waitForSelector('.record');
+  await page.waitForSelector('.record');log('first sleeve at',await page.evaluate(()=>Math.round(performance.now())));
   await page.evaluate(()=>{
     document.querySelector('.record').addEventListener('pointerup',()=>{
       const start=performance.now(),frames=[];

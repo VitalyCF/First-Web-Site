@@ -1073,7 +1073,7 @@ if(prepareOnShelf&&!location.hash&&catalog[0].spotify&&!stream.connected){
  cover.hidden=$('#put').disabled=$('#emptyDeck').disabled=true;
  $('#put span').textContent='Loading…';
  guest.onReady=revealSleeve;
- opening=setTimeout(revealSleeve,3000)
+ opening=setTimeout(revealSleeve,5500)
 }
 settle(0);point(0);route();
 stream.start().catch(()=>stream.fail('Could not connect to Spotify. Try again.')).finally(()=>{

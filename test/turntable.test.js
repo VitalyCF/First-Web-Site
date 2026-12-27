@@ -55,7 +55,7 @@ async function turntable({ flight = false, webkit = false, reduced = false, link
   if (webkit && !link) {
     assert.equal(query('#put').disabled, true, 'the first tap should only be offered when Spotify can receive it');
     assert.equal(query('#sleeves').firstChild.hidden, true);
-    assert.ok([...timers.values()].includes(3000), 'offline playback must not block browsing');
+    assert.ok([...timers.values()].includes(5500), 'offline playback must not block browsing');
   }
   const handlers = {}, mounts = [];
   const emit = (event, data) => handlers[event]({ data });
