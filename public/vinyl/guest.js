@@ -120,6 +120,7 @@ class GuestStream {
         listen('ready', data => {
           if (!this.album && data.playingURI && data.playingURI !== this.uri) return;
           this.ready = true;
+          this.onReady?.();
           if (this.scrub) return;
           if (!this.wanted) this.clearTimers();
           if (this.wanted && !this.progressed && !this.acknowledged) this.request('resume');
