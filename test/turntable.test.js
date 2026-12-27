@@ -19,6 +19,7 @@ async function turntable({ reduced = false, link = false, cover = false, ready =
     return {
       children: [], dataset: {}, lastElementChild: {}, style: { setProperty: noop },
       classList: {
+        contains: name => classes.has(name),
         add: name => classes.add(name), remove: name => classes.delete(name),
         toggle(name, on) { if (name === 'on') motor.push(on); on ? classes.add(name) : classes.delete(name); }
       },
@@ -391,6 +392,7 @@ test('holding the vinyl stops it in its groove and turning seeks once on release
 test('a late Spotify ready event cannot restart playback under a finger', async () => {
   const { commands, emit, finger, mounts, timers, query } = await playingRecord({ phone: false, ready: false, position: 0, cover: true });
   assert.equal(query('#motor').lastElementChild.textContent, 'Play');
+  assert.ok(query('#vinyl').classList.contains('playable'), 'prevent scrolling from cancelling the first turn');
   finger('pointerdown');
   emit('ready', { playingURI: mounts[0].uri });
   assert.deepEqual(commands, ['pause']);

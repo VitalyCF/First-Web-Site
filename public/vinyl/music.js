@@ -334,7 +334,8 @@ function setAudio(state,problem=''){
  if(!enabled)state='idle';
  playing=state;
  if(state!=='cueing'&&state!=='loading'&&state!=='tap')shelfStart=false;
- lp.classList.toggle('playable',state==='playing');
+ // Set touch-action before the first finger lands, even at 0:00.
+ lp.classList.toggle('playable',state==='playing'||(state==='loading'&&guestMode()&&!guest.album));
  lp.title=state==='playing'?'Hold and turn the record to seek. Release to play.':'';
  $('#findAlbum').hidden=enabled;
  listen.classList.toggle('search-only',!enabled);
