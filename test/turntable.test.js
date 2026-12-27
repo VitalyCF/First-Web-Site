@@ -580,3 +580,18 @@ test('a WebKit shelf change prepares only the settled choice and keeps the first
   assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
   assert.equal(timers.size, 0);
 });
+
+test('a touchscreen release toggles once with or without a subsequent synthetic click', async () => {
+  const { query, commands } = await playingRecord();
+  const rack = query('.rack'), sleeve = query('#sleeves').firstChild;
+  sleeve.closest = selector => selector === '.record' ? sleeve : null;
+  const tap = { target: sleeve, pointerType: 'touch', pointerId: 5, isPrimary: true, clientX: 140, clientY: 72, button: 0 };
+  rack.onpointerdown(tap);
+  rack.onpointerup({ ...tap, type: 'pointerup' });
+  assert.deepEqual(commands, ['pause']);
+  sleeve.click();
+  assert.deepEqual(commands, ['pause']);
+  rack.onpointerdown(tap);
+  rack.onpointerup({ ...tap, type: 'pointerup' });
+  assert.deepEqual(commands, ['pause', 'resume']);
+});

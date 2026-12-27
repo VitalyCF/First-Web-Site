@@ -196,7 +196,16 @@ function endDrag(e){
  const released=e?.type==='pointerup';
  if(released)dragJacket(e);
  const old=drag;drag=null;
- if(!old.moved){if(preview!==active)preparePreview();return}
+ if(!old.moved){
+   // A touchscreen may omit the synthetic click after horizontal browsing.
+   // Use the trusted release once, and leave mouse and keyboard clicks alone.
+   if(released&&old.owner===cover&&e.pointerType==='touch'){
+     suppressClick=true;
+     if(Math.hypot(e.clientX-old.x,e.clientY-old.y)<10)return putRecord()
+   }
+   if(preview!==active)preparePreview();
+   return
+ }
  const dx=released?old.x-e.clientX:0;
  aimAt(old.origin+(Math.abs(dx)>=old.unit*.25?Math.sign(dx):0))
 }
