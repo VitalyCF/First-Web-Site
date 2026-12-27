@@ -325,12 +325,13 @@ function discardPreview(){
 function preparePreview(){
  clearTimeout(previewTimer);
  if(!prepareOnShelf||placing)return;
+ if(mode==='listen'&&active===deckID){discardPreview();return}
  // Wait for browsing to stop. Scrubbing through a stack never mounts a
  // player for each passing jacket, or changes the music on the turntable.
  previewTimer=setTimeout(()=>{
    if(drag||frame||placing||stream.connected)return;
    const r=catalog[active];
-   if(!r.spotify||bindings.has(r.key)||(mode==='listen'&&active===deckID)){
+   if(!r.spotify||bindings.has(r.key)){
      discardPreview();
      if(mode==='room')guest.stop();
      return
@@ -1001,6 +1002,10 @@ settle(0);point(0);route();
 stream.start().catch(()=>stream.fail('Could not connect to Spotify. Try again.')).finally(()=>{
  if(!stream.connected)guest.prepare()
 });
-window.addEventListener('pagehide',()=>{discardPreview();if(mode==='listen'){stopTrack();setAudio('idle')}});
+window.addEventListener('pagehide',()=>{
+ discardPreview();
+ if(mode==='listen'){stopTrack();setAudio('idle')}
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)preparePreview()});
 })();
 

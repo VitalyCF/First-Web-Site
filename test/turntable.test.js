@@ -560,3 +560,23 @@ test('WebKit keeps the same controller for a second tap when the embed missed th
   assert.equal(query('#playHint').hidden, true);
   assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
 });
+
+test('a WebKit shelf change prepares only the settled choice and keeps the first song running', async () => {
+  const { query, emit, fire, commands, mounts, timers } = await turntable({ webkit: true, cover: true, reduced: true });
+  emit('playback_update', { isPaused: false, position: 1000 });
+  const jump = query('#jump');
+  for (const value of [5, 6, 2]) {
+    jump.value = value;
+    jump.oninput();
+  }
+  assert.equal(timers.size, 1);
+  fire(250);
+  assert.deepEqual(commands, ['mount', 'play', 'mount']);
+  assert.notEqual(mounts[0].uri, mounts[1].uri);
+  assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
+  await query('#sleeves').firstChild.click();
+  assert.deepEqual(commands, ['mount', 'play', 'mount', 'pause', 'destroy', 'play']);
+  emit('playback_update', { isPaused: false, position: 800, duration: 30000 });
+  assert.equal(query('#motor').lastElementChild.textContent, 'Pause');
+  assert.equal(timers.size, 0);
+});
