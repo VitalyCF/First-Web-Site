@@ -74,7 +74,7 @@ async function exercise(browser, profile, name, cold=false){
   assert.deepEqual(await measure(),sizes);
   const [checks,error]=await page.evaluate(()=>[window.checks,window.error]);
   log('verified order and sizes',JSON.stringify(checks),error||'ok');
-  assert.ok(!error&&checks.length>=2&&checks.every(Boolean));
+  if(error||checks.length<2||!checks.every(Boolean))return false;
   return result.every(Boolean)
  }finally{await page.close()}
 }
@@ -92,7 +92,7 @@ async function exercise(browser, profile, name, cold=false){
  }
  const results=[];
  const safari=await webkit.launch();
- try{for(const cold of [false,true])results.push(await exercise(safari,devices['iPhone 13'],cold?'WebKit-cold-iPhone':'WebKit-iPhone',cold))}finally{await safari.close()}
+ try{for(const [scale,cold] of [[3,true],[3,false],[2,true],[2,false]])results.push(await exercise(safari,{...devices['iPhone 13'],deviceScaleFactor:scale},'WebKit'+scale+(cold?'-cold-iPhone':'-iPhone'),cold))}finally{await safari.close()}
  const chrome=await chromium.launch({channel:'chrome'});
  try{results.push(await exercise(chrome,{hasTouch:true,viewport:{width:1440,height:900}},'Desktop'))}finally{await chrome.close()}
  console.log('RESULT autoplay',results);

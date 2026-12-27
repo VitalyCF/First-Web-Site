@@ -902,7 +902,9 @@ async function transfer(returning=false,previousArm=null){
   const px=(dx+size*.16*(1-draw)+exit*draw)*(1-fly);
   const py=dy*(1-fly)-size*(.17*smooth(t/.48)*(1-fly)+.34*Math.sin(fly*PI));
   const scale=ratio+(1-ratio)*fly;
-  path.push({transform:'translate('+px+'px,'+py+'px) scale('+scale+') rotateX('+(Math.acos(projection)*tilt)+'rad) rotateZ('+(-9*Math.sin(t*PI))+'deg)',zIndex:t<.44?2:t>.96?3:8});
+  // Orthographic tilt of a flat disc, without creating a 3D surface.
+  const projected=scale*Math.cos(Math.acos(projection)*tilt);
+  path.push({transform:'translate('+px+'px,'+py+'px) scale('+scale+','+projected+') rotate('+(-9*Math.sin(t*PI))+'deg)',zIndex:t<.44?2:t>.96?3:8});
   sleevePath.push({translate:sx+'px 0'})
  }
  const ms=returning?780:flightMs;
