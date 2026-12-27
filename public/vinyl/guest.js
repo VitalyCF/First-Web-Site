@@ -37,6 +37,7 @@ class GuestStream {
   waitForPlayback() {
     const uri = this.uri;
     this.clearTimers();
+    this.scrub = this.timeline = this.seekRequest = null;
     this.wanted = true;
     this.started = this.progressed = false;
     this.panel.hidden = false;
@@ -67,6 +68,7 @@ class GuestStream {
     const uri = GuestStream.uri(album ? album.spotify : song.stream);
     if (uri === this.uri) return;
     this.clearTimers();
+    this.scrub = this.timeline = this.seekRequest = null;
     this.wanted = this.started = this.progressed = false;
     this.current = null;
     this.album = album;
@@ -140,6 +142,13 @@ class GuestStream {
     const track = data.playingURI;
     if (!this.album && track && track !== this.uri) return;
     if (this.album && track && track.startsWith('spotify:album:') && track !== this.uri) return;
+    // Ignore pause acknowledgements and late end events. If the album has
+    // already advanced, never apply a pending seek to the next song.
+    if (this.scrub) {
+      if (!this.album || !track?.startsWith('spotify:track:') || track === this.current ||
+          data.isBuffering || (!start && (data.isPaused !== false || data.position >= data.duration - 1))) return;
+      this.scrub = null;
+    }
     // A reused controller can report the new track without another ready event.
     if (!this.ready && !data.isBuffering && (start || track === this.uri || data.isPaused === false)) {
       this.ready = true;
@@ -156,16 +165,31 @@ class GuestStream {
     }
     if (!start && data.isBuffering) return;
     if (start || data.isPaused === false) {
+      if (track && this.current && this.current !== track) this.timeline = this.seekRequest = null;
+      let message = '';
+      if (Number.isFinite(data.position) && data.duration > 0) {
+        const now = performance.now();
+        this.timeline = { position: data.position, duration: data.duration, at: now };
+        // The embed only documents seek for episodes. Some music players
+        // ignore the command, so the next real playback position wins.
+        const request = this.seekRequest;
+        if (request && !start && (request.failed || now - request.at >= 1000)) {
+          // Buffering can consume part of the time since release.
+          if (request.failed || data.position < request.target - 750 || data.position > request.target + (now - request.at) + 750)
+            message = 'Spotify didn’t seek on this track. Playback has resumed.';
+          this.seekRequest = null;
+        }
+      }
       if (data.position > 0) {
         this.progressed = true;
         this.clearTimers();
       }
       // A zero-position event can precede a rejected play() on iOS.
       if (this.directTap && !this.progressed) return;
-      if (this.started && this.wanted && (!track || this.current === track)) return;
+      if (!message && this.started && this.wanted && (!track || this.current === track)) return;
       this.current = track || this.current;
       this.started = this.wanted = true;
-      this.notify('playing', '', this.current);
+      this.notify('playing', message, this.current);
     } else if (data.isPaused && this.started) {
       if (track && this.current && track !== this.current) return;
       // Spotify can emit paused at position zero while loading a different URI.
@@ -175,7 +199,33 @@ class GuestStream {
       this.notify('paused');
     }
   }
+  beginScrub() {
+    if (!this.started || !this.timeline || !this.controller || this.scrub) return null;
+    const { position, duration, at } = this.timeline;
+    const hold = this.scrub = {
+      position: Math.min(duration - 1, position + performance.now() - at),
+      duration,
+      release: target => {
+        if (this.scrub !== hold) return;
+        this.resuming = true;
+        this.waitForPlayback();
+        if (target !== null) {
+          // Events are in milliseconds, EmbedController.seek takes whole seconds.
+          const seconds = Math.min(Math.round(target / 1000), Math.ceil(duration / 1000) - 1);
+          const request = this.seekRequest = { target: seconds * 1000, at: performance.now() };
+          try { this.controller.seek(seconds); } catch { request.failed = true; }
+        }
+        // Keep resume in the original pointer-up gesture, including on iOS.
+        this.request('resume');
+        this.checkStart();
+      }
+    };
+    this.clearTimers();
+    try { this.controller.pause(); } catch { this.scrub = null; }
+    return this.scrub;
+  }
   pause() {
+    this.scrub = this.timeline = this.seekRequest = null;
     this.clearTimers();
     this.wanted = this.started = false;
     if (this.controller) this.request('pause');
@@ -197,6 +247,7 @@ class GuestStream {
     this.slot.replaceChildren();
   }
   stop() {
+    this.scrub = this.timeline = this.seekRequest = null;
     this.clearTimers();
     this.uri = '';
     this.album = this.current = null;

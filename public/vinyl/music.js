@@ -173,11 +173,13 @@ $('#fx').onclick=()=>{
 };
 const bed=$('.bed'),arm=$('#arm'),lp=$('#vinyl'),disk=$('#spinning'),hand=$('#needle'),sides=$('#sides'),list=$('#tracklist'),link=$('#trackLink');
 const delay=(ms)=>new Promise(resolve=>setTimeout(resolve,low.matches?0:ms)),abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+// Degrees per second at 33⅓ or 45 rpm, for both the motor and the listener.
+const platterSpeed=()=>['vinyl-2807','vinyl-2764'].includes(catalog[deckID].key)?270:200;
 function transport(t){
  motorRAF=0;
- if(document.hidden||mode!=='listen'){motorClock=0;return}
+ if(document.hidden||mode!=='listen'||scrub){motorClock=0;return}
  const dt=motorClock?lim((t-motorClock)/1000,0,.1):.016;motorClock=t;
- const speed=turning?(['vinyl-2807','vinyl-2764'].includes(catalog[deckID].key)?270:200):0;
+ const speed=turning?platterSpeed():0;
  omega+=lim(speed-omega,-560*dt,410*dt);angle=(angle+omega*dt)%360;
  if(low.matches){omega=0;angle=0}
  disk.style.transform='rotate('+angle+'deg)';
@@ -211,7 +213,7 @@ function grooves(r){
  $('#label strong').textContent=r.key==='ella'?'Ella & Louis':r.artist;
  $('#labelTitle').textContent=r.title;
  $('#labelSide').textContent=r.sides.length>1?abc[side]:'';
- $('#smallrpm').textContent=['vinyl-2807','vinyl-2764'].includes(r.key)?'45':'';
+ $('#smallrpm').textContent=platterSpeed()===270?'45':'';
  $('#label strong').classList.toggle('compact',r.artist.length>20)
 }
 function currentTrack(){return sideSongs()[pick]}
@@ -224,7 +226,7 @@ const canListen=()=>localMode()||!!catalog[deckID].spotify;
 const guestMode=()=>!localMode()&&!stream.connected;
 const touchApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||
  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let advanceTask,cue=null;
+let advanceTask,cue=null,scrub=null,ignoreVinylClick=false;
 function albumPosition(record,uri){
  for(let side=0;side<record.sides.length;side++){
    const pick=record.sides[side].findIndex(song=>GuestStream.uri(song.stream)===uri);
@@ -313,9 +315,12 @@ function canPause(){
  return playing==='playing'||playing==='loading'||playing==='cueing'
 }
 function setAudio(state,problem=''){
+ if(scrub)dropScrub();
  const rec=catalog[deckID],enabled=canListen();
  if(!enabled)state='idle';
  playing=state;
+ lp.classList.toggle('playable',state==='playing');
+ lp.title=state==='playing'?'Hold and turn the record to seek. Release to play.':'';
  $('#findAlbum').hidden=enabled;
  listen.classList.toggle('search-only',!enabled);
  playButton.hidden=!enabled;
@@ -348,6 +353,7 @@ function releaseFile(){
  if(localURL){audioEl.pause();audioEl.removeAttribute('src');audioEl.load();URL.revokeObjectURL(localURL);localURL=''}
 }
 function stopTrack(nextRecord=null){
+ dropScrub();
  clearTimeout(advanceTask);
  cancelCue();activeSong=null;
  // Silence the old side during a flip, keeping the official player mounted.
@@ -363,7 +369,7 @@ function localPlay(song,file,resume){
  }
  const id=localURL,valid=()=>id===localURL&&currentTrack()===song&&mode==='listen';
  audioEl.onplaying=()=>{if(valid()&&!audioEl.paused)setAudio('playing')};
- audioEl.onpause=()=>{if(valid()&&audioEl.paused&&!audioEl.ended&&playing==='playing')setAudio('paused')};
+ audioEl.onpause=()=>{if(!scrub&&valid()&&audioEl.paused&&!audioEl.ended&&playing==='playing')setAudio('paused')};
  audioEl.onended=()=>{
    if(!valid())return;
    if(pick+1<sideSongs().length)chooseTrack(pick+1);else setAudio('ended')
@@ -389,6 +395,7 @@ async function lowerNeedle(){
  cue=null;playTrack(request)
 }
 function startTrack({resume=false,byTrack=false}={}){
+ dropScrub();
  clearTimeout(advanceTask);
  resumeAfterLogin=false;const song=currentTrack(),r=catalog[deckID];
  if(!canListen()||!song){setAudio('idle');return}
@@ -417,7 +424,7 @@ function playTrack({song,resume,album}){
  if(resume)stream.resume(sideSongs().slice(pick));else stream.play(sideSongs().slice(pick))
 }
 function toggleAudio(){
- if(mode!=='listen'||!canListen())return;
+ if(mode!=='listen'||!canListen()||scrub)return;
  clearTimeout(advanceTask);
  if(cue){
    const resume=cue.resume;
@@ -433,7 +440,71 @@ function toggleAudio(){
    startTrack({resume:true})
  }
 }
-playButton.onclick=lp.onclick=toggleAudio;
+playButton.onclick=toggleAudio;
+lp.onclick=e=>{if(!e.detail||!ignoreVinylClick)toggleAudio()};
+
+const scrubTime=$('#scrubTime');
+function holdLocal(){
+ const duration=audioEl.duration*1000,position=audioEl.currentTime*1000;
+ if(audioEl.paused||!Number.isFinite(duration)||duration<=0)return null;
+ audioEl.pause();
+ return {duration,position,release(target){
+   if(target!==null)audioEl.currentTime=target/1000;
+   localPlay(activeSong,activeLocal,true)
+ }}
+}
+function fingerAngle(e,box){
+ const x=(e.clientX-box.left)/box.width-.5,y=(e.clientY-box.top)/box.height-.5;
+ // Crossing the spindle gives no reliable direction.
+ return Math.hypot(x,y)<.06?null:Math.atan2(y,x)*180/PI
+}
+function showScrubTime(){
+ const time=ms=>Math.floor(ms/60000)+':'+num(Math.floor(ms/1000)%60);
+ scrubTime.textContent=time(scrub.target)+'.'+Math.floor(scrub.target/100)%10+' / '+time(scrub.hold.duration)
+}
+lp.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||scrub)return;
+ ignoreVinylClick=false;
+ if(mode!=='listen'||playing!=='playing'||up||armDrag||cue)return;
+ const hold=localMode()?holdLocal():guestMode()?guest.beginScrub():stream.beginScrub();
+ if(!hold)return;
+ const box=lp.getBoundingClientRect();
+ scrub={id:e.pointerId,hold,box,last:fingerAngle(e,box),target:hold.position};
+ ignoreVinylClick=true;
+ lp.setPointerCapture(e.pointerId);
+ clearTimeout(advanceTask);
+ omega=motorClock=0;
+ showScrubTime();scrubTime.hidden=false;
+ hint.textContent='Turn the record to seek · Release to play'
+};
+lp.onpointermove=e=>{
+ if(!scrub||e.pointerId!==scrub.id)return;
+ const last=scrub.last,next=scrub.last=fingerAngle(e,scrub.box);
+ if(last===null||next===null)return;
+ // Unwrap each step so a finger can cross ±180° and turn several revolutions.
+ const delta=(next-last+540)%360-180;
+ angle=(angle+delta)%360;
+ disk.style.transform='rotate('+angle+'deg)';
+ scrub.target=lim(scrub.target+delta*1000/platterSpeed(),0,scrub.hold.duration-1);
+ showScrubTime()
+};
+function dropScrub(){
+ if(!scrub)return;
+ const id=scrub.id;scrub=null;
+ scrubTime.hidden=true;
+ if(lp.hasPointerCapture(id))lp.releasePointerCapture(id)
+}
+function finishScrub(commit){
+ if(!scrub)return;
+ const {hold,target}=scrub;
+ dropScrub();
+ // A stationary finger or a cancelled drag should just resume the paused track.
+ hold.release(commit&&Math.abs(target-hold.position)>=20?target:null)
+}
+lp.onpointerup=e=>{if(scrub?.id===e.pointerId)finishScrub(true)};
+lp.onpointercancel=lp.onlostpointercapture=e=>{if(scrub?.id===e.pointerId)finishScrub(false)};
+lp.oncontextmenu=e=>{if(scrub)e.preventDefault()};
+window.addEventListener('blur',()=>finishScrub(false));
 function showPick(){
  Array.from(list.children).forEach((li,i)=>li.firstChild.setAttribute('aria-current',String(i===pick)));
  link.hidden=!currentTrack();
@@ -625,7 +696,7 @@ $('#home').onclick=()=>{if(mode==='listen')$('#back').click();else focusAt(0)};
 $('#put').onclick=()=>openDeck(active);
 let armDrag=null;
 hand.onpointerdown=e=>{
- if(up)return;hand.setPointerCapture(e.pointerId);armDrag={id:e.pointerId,x:e.clientX,y:e.clientY,last:pick};bed.classList.add('dragging')
+ if(up||scrub)return;hand.setPointerCapture(e.pointerId);armDrag={id:e.pointerId,x:e.clientX,y:e.clientY,last:pick};bed.classList.add('dragging')
 };
 hand.onpointermove=e=>{
  if(!armDrag||armDrag.id!==e.pointerId)return;let box=bed.getBoundingClientRect(),x=(e.clientX-box.x)/box.width*1400,y=(e.clientY-box.y)/box.height*1000;

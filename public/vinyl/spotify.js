@@ -202,9 +202,16 @@ class RecordStream {
     if(!s){if(this.started){this.started=false;this.intent=false;this.events.state('paused')}return}
     const index=this.indexOfTrack(s);
     if(index<0){this.confirmOutsideQueue();return;}
+    // Both pause and seek can emit a paused state at zero, even on the last track.
+    if(this.scrub?.run===this.run){
+      if(this.currentURI===this.tracks[index]&&(s.paused||!this.scrub.resuming))return;
+      if(!s.paused)this.scrub=null;
+    }
     if(!s.paused){
       if(!this.started&&(index!==0||!this.intent))return;
       this.currentURI=this.tracks[index];
+      this.timing=s.disallows?.seeking||!Number.isFinite(s.position)||!Number.isFinite(s.duration)||s.duration<=0
+        ? null : {position:s.position,duration:s.duration,at:performance.now()};
       this.started=true;this.intent=true;this.error='';clearTimeout(this.watchdog);
       this.events.state('playing',this.tracks[index]);return;
     }
@@ -213,6 +220,45 @@ class RecordStream {
     if((s.position===0||s.duration>0&&s.position>=s.duration-300)&&index===this.tracks.length-1){
       this.started=false;this.events.state('ended');
     }else this.events.state('paused');
+  }
+  beginScrub() {
+    const p=this.player,device=this.device,uri=this.currentURI,time=this.timing;
+    if(!this.started||!this.intent||!p?.seek||!device||!time||this.scrub?.run===this.run)return null;
+    const scrub=this.scrub={run:++this.run,resuming:false};
+    const valid=()=>this.scrub===scrub&&this.run===scrub.run&&this.player===p&&this.device===device
+      &&this.started&&this.intent&&this.currentURI===uri;
+    const {duration}=time;
+    const clamp=ms=>Math.max(0,Math.min(duration-1,Math.round(ms)));
+    const position=clamp(time.position+performance.now()-time.at);
+    this.sequence=this.sequence.then(()=>{if(valid())return p.pause()}).catch(()=>{});
+    let released=false;
+    const release=target=>{
+      if(released||!valid())return;
+      released=true;
+      this.activate();this.events.state('loading');
+      this.sequence=this.sequence.then(async()=>{
+        if(!valid())return;
+        const now=await p.getCurrentState();
+        if(!valid())return;
+        const index=this.indexOfTrack(now);
+        if(this.tracks[index]!==uri){
+          this.scrub=null;
+          if(index>=0&&!now.paused&&!now.loading)return this.onState(now);
+          this.started=this.intent=false;
+          this.events.state('paused');return;
+        }
+        if(Number.isFinite(target)&&!now.disallows?.seeking){
+          // A restriction can change during the gesture. Still resume on rejection.
+          try{await p.seek(clamp(target))}catch{}
+          if(!valid())return;
+        }
+        scrub.resuming=true;
+        this.watchdog=setTimeout(()=>{if(valid())this.fail('Tap Play again to resume.')},7500);
+        await p.resume();
+        if(valid()){const state=await p.getCurrentState();if(valid())this.onState(state)}
+      }).catch(()=>{if(valid())this.fail('Tap Play again to resume.')});
+    };
+    return {position,duration,release};
   }
   pause() {
     this.intent=false;this.run++;clearTimeout(this.watchdog);

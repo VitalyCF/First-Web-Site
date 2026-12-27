@@ -87,6 +87,9 @@ nav,.controls,.deckbuttons,.buttons{display:flex;align-items:center;gap:12px}
 .bed{width:100%;position:relative;aspect-ratio:1.4;background:#673e24 url(room/table.webp) center/100% 100%;border-radius:2% / 2.8%;transform:rotateX(10deg);box-shadow:0 1px #71492b,0 4px #422311,0 8px #331e11,0 10px 0 #24180e,0 14px 4px #0c0604cc,0 25px 20px #08050199;isolation:isolate}
 #vinyl{position:absolute;left:6.571429%;top:7.2%;width:61.142857%;aspect-ratio:1;z-index:2;border-radius:50%;touch-action:pan-y;container-type:inline-size}
 #vinyl:active{transform:none}
+#vinyl.playable{touch-action:none;cursor:grab;-webkit-touch-callout:none;user-select:none}
+#vinyl.playable:active{cursor:grabbing}
+#scrubTime{position:absolute;left:37.14%;bottom:0;transform:translate(-50%,50%);white-space:nowrap;pointer-events:none;color:var(--amber);background:#201710;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:clamp(13px,1vw,16px)/1.2 Mono,monospace;font-variant-numeric:tabular-nums}
 #spinning,#grooves{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
 #spinning{background:#121213 url(room/black.webp) center/cover;will-change:transform;box-shadow:0 2px 4px #100a07}
 #spinning.gold,.record.gold .peek{background-image:url(room/yellow.webp);background-color:#ece046}
