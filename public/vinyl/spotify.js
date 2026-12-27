@@ -112,7 +112,7 @@ class RecordStream {
       if(auth!==this.authRun||!this.session) return;
       if(this.player) this.player.disconnect();
       const p=this.player=new window.Spotify.Player({
-        name:'Our Records',volume:.55,enableMediaSession:true,
+        name:'Vinyl',volume:.55,enableMediaSession:true,
         getOAuthToken:done=>this.token().then(t=>{if(this.player===p)done(t)})
           .catch(()=>{if(this.player===p)this.fail('Your session expired. Connect Spotify again.')})
       });

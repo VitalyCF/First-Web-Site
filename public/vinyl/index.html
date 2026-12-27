@@ -6,20 +6,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#110d0b">
+<meta name="theme-color" content="#f7f6f2">
 <meta name="description" content="Browse the records Vitaly and Anna collect together in Amsterdam.">
-<title>Our Records · Vitaly &amp; Anna</title>
-<link rel="icon" href="record.svg">
+<title>Vinyl · Vitaly &amp; Anna</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="room.css">
+<script src="/script.js"></script>
 <link rel="preload" href="covers/vinyl-2756.webp" as="image">
-<link rel="preload" href="type/Fraunces_400Regular.ttf" as="font" type="font/ttf" crossorigin>
 <script defer src="collection.js"></script>
 <script defer src="file-match.js"></script>
 <script defer src="spotify.js"></script>
 <script defer src="guest.js"></script>
 <script defer src="music.js"></script>
 </head>
-<body>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap bar">
+      <a class="brand" href="/" aria-label="Vitaly Kirshchenya, home"><span class="monogram">VK</span>Vitaly Kirshchenya</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="/#story">Experience</a><a href="/projects">Projects</a><a href="/work-notes">Work Journal</a><a href="/outside-work">Outside Work</a>
+        <a href="/vinyl/" aria-current="page">Vinyl</a>
+        <a href="https://nl.linkedin.com/in/vkirshch" rel="me noopener noreferrer" target="_blank">LinkedIn <span aria-hidden="true">↗</span></a>
+      </nav>
+      <div class="controls">
+        <button id="theme" type="button" aria-label="Switch to dark theme" title="Switch theme"><span class="half" aria-hidden="true"></span></button>
+        <button id="menu" type="button" aria-controls="nav" aria-expanded="false">Menu</button>
+      </div>
+    </div>
+  </header>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0">
 <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
 <symbol id="dice" viewBox="0 0 24 24"><g transform="rotate(-13 12 12)"><rect x="3.1" y="3.1" width="17.8" height="17.8" rx="4"/><path stroke-width="3.1" d="M8 8h0m4 4h0m4 4h0M8 16h0m8-8h0"/></g></symbol>
@@ -31,27 +48,28 @@
 <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
 <symbol id="notes" viewBox="0 0 24 24"><path d="M8 17.5V6l12-2v11.5M8 10l12-2"/><ellipse cx="5.5" cy="18" rx="2.5" ry="2"/><ellipse cx="17.5" cy="16" rx="2.5" ry="2"/></symbol>
 </svg>
-<header id="topbar">
-  <button id="home" aria-label="Our Records, back to shelf"><img src="record.svg" width="44" height="44" alt=""><span>Our <i>Records</i></span></button>
-  <div class="city small">Vitaly &amp; Anna <b>·</b> Amsterdam</div>
-  <nav aria-label="Collection">
-    <a class="vinyl-exit navbtn" href="/outside-work" aria-label="Back to Outside Work"><svg><use href="#prev"/></svg><span>Outside Work</span></a>
+<main id="main" class="wrap" tabindex="-1">
+<header class="vinyl-intro">
+  <div>
+    <a class="home-link" href="/"><svg aria-hidden="true"><use href="#prev"/></svg>Home</a>
+    <h1>Vinyl</h1>
+    <p>Records Anna and I collect together in Amsterdam.</p>
+  </div>
+  <div class="shelf-actions" role="group" aria-label="Collection">
     <button class="navbtn" id="random" aria-label="Pick a random record"><svg><use href="#dice"/></svg><span>Surprise me</span></button>
     <button class="navbtn" id="openIndex" aria-label="View all records"><svg><use href="#grid"/></svg><span>All records <span id="shelfCount"></span></span></button>
-  </nav>
+  </div>
 </header>
-<main>
 <section id="room" aria-label="Circular record shelf">
   <div class="rack">
     <canvas id="library" aria-hidden="true"></canvas>
     <div id="sleeves" role="group" aria-label="Swipe or use the left and right keys to browse records"></div>
     <div class="ambient" aria-hidden="true"></div>
   </div>
-  <div class="cabinet" aria-hidden="true"><div class="speaker sl"></div><div class="speaker sr"></div></div>
   <div id="current">
     <div id="card" aria-live="polite" aria-atomic="true">
       <div class="small" id="stamp"></div>
-      <h1 id="artist"></h1><p id="album"></p>
+      <h2 id="artist"></h2><p id="album"></p>
     </div>
     <div class="buttons">
       <button aria-label="Previous record" class="round" data-skip="-1"><svg><use href="#prev"/></svg></button>
@@ -59,7 +77,7 @@
       <button aria-label="Next record" class="round" data-skip="1"><svg><use href="#next"/></svg></button>
     </div>
   </div>
-  <div class="foot">
+  <div class="shelf-tools">
     <button class="connect" id="connectShelf" aria-label="Connect Spotify"><img src="spotify-white.svg" width="82" alt=""><span>Connect Spotify</span></button>
     <div id="position"><span id="currentNo"></span><input id="jump" min="1" value="1" step="1" type="range" aria-label="Browse albums"><span id="total"></span></div>
     <button id="fx" aria-label="Room sounds" aria-pressed="false"><svg><use href="#wave"/></svg><span>Room sounds</span></button>
@@ -68,7 +86,7 @@
 <section id="listen" aria-label="Turntable and tracklist" hidden>
   <div class="deck-top">
     <button id="back" class="navbtn"><svg><use href="#prev"/></svg>Back to shelf</button>
-    <div class="controls"><button aria-label="Previous record on deck" class="round" data-skip="-1"><svg><use href="#prev"/></svg></button><button aria-label="Next record on deck" class="round" data-skip="1"><svg><use href="#next"/></svg></button></div>
+    <div class="deck-controls"><button aria-label="Previous record on deck" class="round" data-skip="-1"><svg><use href="#prev"/></svg></button><button aria-label="Next record on deck" class="round" data-skip="1"><svg><use href="#next"/></svg></button></div>
   </div>
   <div class="listening">
     <div id="deckarea">
@@ -124,7 +142,7 @@
       <button id="unlink" hidden>Disconnect</button>
     </div>
     <p id="connectError" role="alert" hidden></p>
-    <details><summary>Privacy and playback</summary><p>Choosing a record loads Spotify’s player for guests. Spotify determines which previews are available. Spotify and its partners may use cookies and collect browsing and playback information, including for analytics. Manage cookies in your browser or review <a href="https://www.spotify.com/legal/cookies-policy/" target="_blank" rel="noopener noreferrer">Spotify’s cookie policy</a>. Our Records uses playback events to operate the turntable and does not save your listening history.</p><p id="premiumDetails">Use your own Spotify Premium account for personal listening. Playback starts on this browser and may pause another Spotify device. Spotify requests streaming, playback control and basic account permissions. Our Records does not read or store your email or profile. Login tokens stay in this tab. Disconnect to clear them. You can also <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noopener noreferrer">revoke access at Spotify</a>. Use your own account and follow <a href="https://www.spotify.com/legal/end-user-agreement/" target="_blank" rel="noopener noreferrer">Spotify’s terms</a> and <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p></details>
+    <details><summary>Privacy and playback</summary><p>Choosing a record loads Spotify’s player for guests. Spotify determines which previews are available. Spotify and its partners may use cookies and collect browsing and playback information, including for analytics. Manage cookies in your browser or review <a href="https://www.spotify.com/legal/cookies-policy/" target="_blank" rel="noopener noreferrer">Spotify’s cookie policy</a>. Vinyl uses playback events to operate the turntable and does not save your listening history.</p><p id="premiumDetails">Use your own Spotify Premium account for personal listening. Playback starts on this browser and may pause another Spotify device. Spotify requests streaming, playback control and basic account permissions. Vinyl does not read or store your email or profile. Login tokens stay in this tab. Disconnect to clear them. You can also <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noopener noreferrer">revoke access at Spotify</a>. Use your own account and follow <a href="https://www.spotify.com/legal/end-user-agreement/" target="_blank" rel="noopener noreferrer">Spotify’s terms</a> and <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">privacy policy</a>.</p></details>
   </div>
   <div class="service own" id="ownFiles">
     <h3>Play my files</h3><p id="fileStatus"></p>

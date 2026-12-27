@@ -14,7 +14,7 @@ const { title, description, carousel = false } = Astro.props;
   <link rel="icon" href="/favicon.svg">
   <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
-  <script is:inline src="/script.js" defer></script>
+  <script is:inline src="/script.js"></script>
 {carousel && <script is:inline src="/carousel.js" defer></script>}
 </head>
 <body id="top">
@@ -24,6 +24,7 @@ const { title, description, carousel = false } = Astro.props;
       <a class="brand" href="/" aria-label="Vitaly Kirshchenya, home"><span class="monogram">VK</span>Vitaly Kirshchenya</a>
       <nav id="nav" aria-label="Main navigation">
         <a href="/#story">Experience</a><a href="/projects" aria-current={Astro.url.pathname.startsWith("/projects") ? "page" : undefined}>Projects</a><a href="/work-notes" aria-current={Astro.url.pathname.startsWith("/work-notes") ? "page" : undefined}>Work Journal</a><a href="/outside-work" aria-current={Astro.url.pathname.startsWith("/outside-work") ? "page" : undefined}>Outside Work</a>
+        <a href="/vinyl/">Vinyl</a>
         <a href="https://nl.linkedin.com/in/vkirshch" rel="me noopener noreferrer" target="_blank">LinkedIn <span aria-hidden="true">↗</span></a>
       </nav>
       <div class="controls">
