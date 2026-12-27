@@ -1,4 +1,4 @@
-name: Check a fresh play request after a paused Spotify start
+name: Check a prepared Spotify player and confirm single touch gestures
 on:
   push:
     branches: [vinyl/verify-alpine-26b1e4d]
