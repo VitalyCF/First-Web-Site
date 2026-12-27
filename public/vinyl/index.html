@@ -15,6 +15,8 @@
 <link rel="stylesheet" href="room.css">
 <script src="/script.js"></script>
 <link rel="preload" href="covers/vinyl-2756.webp" as="image">
+<link rel="preload" href="alpine/room.webp" as="image" media="(aspect-ratio > 11/10)">
+<link rel="preload" href="alpine/alpine.webp" as="image" media="(max-aspect-ratio:11/10)">
 <script defer src="collection.js"></script>
 <script defer src="file-match.js"></script>
 <script defer src="spotify.js"></script>
@@ -47,65 +49,74 @@
 <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
 <symbol id="notes" viewBox="0 0 24 24"><path d="M8 17.5V6l12-2v11.5M8 10l12-2"/><ellipse cx="5.5" cy="18" rx="2.5" ry="2"/><ellipse cx="17.5" cy="16" rx="2.5" ry="2"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="eject" viewBox="0 0 24 24"><path d="m3 15 9-11 9 11H3Zm0 5h18"/></symbol>
 </svg>
-<main id="main" class="wrap" tabindex="-1">
-<header class="vinyl-intro">
-  <div>
-    <a class="home-link" href="/"><svg aria-hidden="true"><use href="#prev"/></svg>Home</a>
-    <h1>Vinyl</h1>
-    <p>Records Anna and I collect together in Amsterdam.</p>
-  </div>
-  <div class="shelf-actions" role="group" aria-label="Collection">
-    <button class="navbtn" id="random" aria-label="Pick a random record"><svg><use href="#dice"/></svg><span>Surprise me</span></button>
-    <button class="navbtn" id="openIndex" aria-label="View all records"><svg><use href="#grid"/></svg><span>All records <span id="shelfCount"></span></span></button>
-  </div>
-</header>
-<section id="room" aria-label="Circular record shelf">
-  <div class="rack">
-    <canvas id="library" aria-hidden="true"></canvas>
-    <div id="sleeves" role="group" aria-label="Swipe or use the left and right keys to browse records"></div>
-    <div class="ambient" aria-hidden="true"></div>
-  </div>
-  <div id="current">
-    <div id="card" aria-live="polite" aria-atomic="true">
-      <div class="small" id="stamp"></div>
-      <h2 id="artist"></h2><p id="album"></p>
-    </div>
-    <div class="buttons">
-      <button aria-label="Previous record" class="round" data-skip="-1"><svg><use href="#prev"/></svg></button>
-      <button class="main-button" id="put"><svg><use href="#lp"/></svg>Put it on</button>
-      <button aria-label="Next record" class="round" data-skip="1"><svg><use href="#next"/></svg></button>
-    </div>
-  </div>
-  <div class="shelf-tools">
-    <button class="connect" id="connectShelf" aria-label="Connect Spotify"><img src="spotify-white.svg" width="82" alt=""><span>Connect Spotify</span></button>
-    <div id="position"><span id="currentNo"></span><input id="jump" min="1" value="1" step="1" type="range" aria-label="Browse albums"><span id="total"></span></div>
-    <button id="fx" aria-label="Room sounds" aria-pressed="false"><svg><use href="#wave"/></svg><span>Room sounds</span></button>
-  </div>
-</section>
-<section id="listen" aria-label="Turntable and tracklist" hidden>
-  <div class="deck-top">
-    <button id="back" class="navbtn"><svg><use href="#prev"/></svg>Back to shelf</button>
-    <div class="deck-controls"><button aria-label="Previous record on deck" class="round" data-skip="-1"><svg><use href="#prev"/></svg></button><button aria-label="Next record on deck" class="round" data-skip="1"><svg><use href="#next"/></svg></button></div>
-  </div>
-  <div class="listening">
-    <div id="deckarea">
+<main id="main" tabindex="-1">
+<section id="listen" aria-label="Vinyl listening room">
+  <div id="room">
+    <header class="vinyl-intro">
+      <h1><svg aria-hidden="true"><use href="#lp"/></svg>Listening Room</h1>
+      <div class="shelf-actions" role="group" aria-label="Collection">
+        <button class="navbtn" id="random" aria-label="Pick a random record" title="Surprise me"><svg><use href="#dice"/></svg><span>Surprise me</span></button>
+        <button class="navbtn" id="openIndex" aria-label="View all records"><svg><use href="#grid"/></svg><span>All records <span id="shelfCount"></span></span></button>
+        <button class="navbtn" id="expandRoom" aria-label="Full screen" title="Full screen" hidden><svg><use href="#expand"/></svg></button>
+      </div>
+    </header>
+    <div class="scene">
+      <div class="rack" role="group" aria-label="Swipe or use the arrow keys to browse records">
+        <div class="cabinet" aria-hidden="true"><div class="spines"></div></div>
+        <div id="sleeves"></div>
+        <div class="browse">
+          <button aria-label="Previous sleeve" class="round" data-skip="-1"><svg><use href="#prev"/></svg></button>
+          <button aria-label="Next sleeve" class="round" data-skip="1"><svg><use href="#next"/></svg></button>
+        </div>
+        <div id="position">
+          <div class="rail" aria-hidden="true"></div>
+          <input id="jump" min="1" value="1" step="1" type="range" aria-label="Browse albums">
+        </div>
+      </div>
       <div class="player">
         <div class="bed">
-          <button id="vinyl" aria-label="Play record" aria-pressed="false"><span id="spinning"><canvas id="grooves" width="840" height="840" aria-hidden="true"></canvas><span id="label"><strong></strong><span id="labelTitle"></span><span id="labelSide"></span><span id="smallrpm">33⅓</span><span id="monogram">V + A</span></span></span><span class="glints"></span></button>
+          <button id="emptyDeck" aria-label="Put the selected record on the turntable"></button>
+          <div id="platter" hidden><button id="vinyl" aria-label="Play record" aria-pressed="false"><span id="spinning"><canvas id="grooves" width="840" height="840" aria-hidden="true"></canvas><span id="label"><strong></strong><span id="labelTitle"></span><span id="labelSide"></span><span id="smallrpm">33⅓</span><span id="monogram">V + A</span></span></span><span class="glints"></span></button></div>
           <div class="pin"></div><span class="red"></span>
-          <img id="arm" alt="" src="room/stylus.webp" draggable="false">
-          <button id="needle" aria-label="Drag to choose a groove, or use left and right keys"></button>
+          <img id="arm" alt="" src="alpine/arm.webp" draggable="false">
+          <button id="needle" aria-label="Drag to choose a groove, or use left and right keys" disabled></button>
         </div>
         <span id="scrubTime" hidden></span>
       </div>
-      <div id="receiver" role="group" aria-label="Spotify on the turntable" hidden>
-        <div class="receiver-slot"></div>
-      </div>
-      <div class="deckbuttons"><button id="motor" class="navbtn"><svg><use href="#lp"/></svg><span>Play</span></button><button id="flip" class="navbtn"><svg><use href="#notes"/></svg><span>Flip to B</span></button></div>
-      <a id="findAlbum" class="main-button" target="_blank" rel="noopener noreferrer" hidden>Find on Spotify</a>
-      <p class="cue-hint" role="status" id="cueHint">Drag the needle to choose a track</p>
     </div>
+    <div id="current">
+      <div id="card" aria-live="polite" aria-atomic="true">
+        <div class="small" id="stamp"></div>
+        <h2 id="artist"></h2><p id="album"></p>
+      </div>
+      <div class="buttons">
+        <button class="main-button" id="put"><svg><use href="#lp"/></svg><span>Put it on</span></button>
+        <button id="back" class="navbtn" hidden aria-label="Eject record" title="Eject record"><svg><use href="#eject"/></svg></button>
+        <button class="navbtn" id="motor" hidden><svg><use href="#lp"/></svg><span>Play</span></button>
+      </div>
+      <div id="deckarea">
+        <div id="receiver" role="group" aria-label="Spotify on the turntable" hidden>
+          <div class="receiver-slot"></div>
+        </div>
+        <a id="findAlbum" class="main-button" target="_blank" rel="noopener noreferrer" hidden>Find on Spotify</a>
+        <div id="standby">
+          <a id="nowPlaying" href="#jacket" hidden></a>
+          <button class="connect" id="connectShelf" aria-label="Playback settings"><img src="spotify-white.svg" width="82" alt=""><span>Settings</span></button>
+          <button id="fx" aria-label="Room sounds" aria-pressed="false"><svg><use href="#wave"/></svg><span>Room sounds</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="record-info wrap" hidden>
+    <div class="deckbuttons">
+      <button aria-label="Previous record on deck" class="round" data-deck="-1"><svg><use href="#prev"/></svg></button>
+      <button id="flip" class="navbtn"><svg><use href="#notes"/></svg><span>Flip to B</span></button>
+      <button aria-label="Next record on deck" class="round" data-deck="1"><svg><use href="#next"/></svg></button>
+    </div>
+    <p class="cue-hint" role="status" id="cueHint">Drag the needle to choose a track</p>
     <article id="jacket">
       <div class="heading">
         <button id="zoom" aria-label="Enlarge the album cover"><img id="thumb" alt=""></button>
@@ -123,6 +134,10 @@
     </article>
   </div>
 </section>
+<div class="room-credit wrap">
+  <a class="home-link" href="/"><svg aria-hidden="true"><use href="#prev"/></svg>Home</a>
+  <p>Records Anna and I collect together in Amsterdam.</p>
+</div>
 </main>
 <dialog id="collection" aria-labelledby="indexTitle">
   <div class="modal-head"><h2 id="indexTitle">All records <span id="count"></span></h2><button class="round close" aria-label="Close record index"><svg><use href="#cross"/></svg></button></div>
