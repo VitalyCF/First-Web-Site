@@ -38,11 +38,15 @@ async function exercise(browser, options, name) {
     const hint=document.querySelector('#cueHint');
     new MutationObserver(()=>report(hint.textContent)).observe(hint,{childList:true});
   });
+  if(name.endsWith('iPhone')){
   await page.waitForSelector('#receiver iframe',{state:'attached',timeout:10000});
   await page.frameLocator('#receiver iframe').locator('button').first().waitFor({state:'attached',timeout:12000});
-  await page.waitForTimeout(5000);
+  await page.waitForTimeout(3300);
+  }
   say('before',await page.evaluate(()=>[location.hash,document.querySelector('#jump').value,document.querySelector('#platter').hidden]));
   await page.locator('.record').tap();
+  await page.waitForTimeout(450);
+  await page.evaluate(()=>{ document.querySelector('#vinyl').click(); document.querySelector('#motor').click(); });
   try{await page.waitForFunction(()=>document.querySelector('#motor').dataset.on==='true' || document.querySelector('#listen').classList.contains('needs-tap') || document.querySelector('#cueHint').classList.contains('alert'),null,{timeout:15500})}catch{}
   await page.waitForTimeout(750);
   say('final',await page.evaluate(()=>({hint:document.querySelector('#cueHint').textContent, iframe:document.querySelector('#receiver iframe')?.getAttribute('allow'), button:document.querySelector('#motor span').textContent,frame:document.querySelector('#receiver iframe')?.clientWidth})));
@@ -61,9 +65,10 @@ async function exercise(browser, options, name) {
   await page.waitForTimeout(6800);
   say('second disc',await page.evaluate(()=>[location.hash,document.querySelector('#cueHint').textContent,document.querySelector('#motor').dataset.on,document.querySelector('#playHint').textContent]));
 
+  if(!(await page.locator('#motor').evaluate(b=>b.dataset.on==='true')))throw Error('Second song stalled');
   await page.close()
 }
 (async()=>{
-  const browser=await webkit.launch({headless:true});
-  try {await exercise(browser,{...devices['iPhone 13']},'WebKit+iPhone')} finally{await browser.close()}
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try {await Promise.all([exercise(browser,{...devices['iPhone 13']},'Chrome+iPhone'),exercise(browser,{hasTouch:true,viewport:{width:1440,height:900}},'Desktop')])} finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
