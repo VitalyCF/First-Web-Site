@@ -3615,8 +3615,8 @@ const catalog = [
   "spotifyName": "Electric Ladyland",
   "review": false,
   "label": "#aba8cd",
-  "image": "covers/vinyl-2811.webp",
-  "edition": "https://www.echosoundculture.com/products/the-jimi-hendrix-experience-electric-ladyland-2xlp-very-good-plus-vg",
+  "image": "covers/vinyl-2811-uk.jpg",
+  "edition": "https://www.popsike.com/Jimi-Hendrix-Electric-Ladyland-UK-1st-press1968-Track-2xLP-Blue-Text-A1B1/142442509845.html",
   "sides": [
    [
     {
@@ -3691,8 +3691,8 @@ const catalog = [
     }
    ]
   ],
-  "source": "https://heathenrecords.com.au/products/the-jimi-hendrix-experience-electric-ladyland-2lp-180g-remastered-vinyl-record",
-  "detail": "Shown with the US cover artwork."
+  "source": "https://bid.omegaauctions.co.uk/auction/lot/lot-701---jimi-hendrix---electric-ladyland-lp-original-uk-pressing---track-6130089/?lot=3141&sd=1",
+  "detail": "Our copy has the UK sleeve photographed by David Montgomery."
  },
  {
   "detail": "The digital edition contains 16 live tracks.",
@@ -5629,7 +5629,8 @@ const catalog = [
   "spotifyName": "Nevermind (Remastered)",
   "review": false,
   "label": "#df9372",
-  "image": "covers/vinyl-2840.svg",
+  "image": "covers/vinyl-2840.png",
+  "source": "https://www.nirvana.com/releases-archive/nevermind/",
   "edition": "https://skivor.martinloquist.se/record/nevermind/",
   "sides": [
    [

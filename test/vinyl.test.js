@@ -43,6 +43,16 @@ test('112 actual releases with unique jackets and no personal data or audio sour
   }
 });
 
+test('Electric Ladyland uses the UK sleeve and Nevermind uses the band archive artwork', () => {
+  const hendrix = records.find(r => r.key === 'vinyl-2811');
+  const nirvana = records.find(r => r.key === 'vinyl-2840');
+  assert.equal(hendrix.image, 'covers/vinyl-2811-uk.jpg');
+  assert.match(hendrix.source, /electric-ladyland-lp-original-uk-pressing/);
+  assert.match(hendrix.detail, /UK sleeve/);
+  assert.equal(nirvana.image, 'covers/vinyl-2840.png');
+  assert.equal(nirvana.source, 'https://www.nirvana.com/releases-archive/nevermind/');
+});
+
 test('every release has a tracklist, verified sides have a source and only linked albums have streams', () => {
   assert.equal(records.filter(r=>r.spotify).length,86);
   assert.equal(records.filter(r=>r.sides.length>1).length,106);
