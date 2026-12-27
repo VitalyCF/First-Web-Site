@@ -7695,5 +7695,649 @@ const catalog = [
    ]
   ],
   "source": "https://flyingout.co.nz/products/various-artists-dirty-dancing-soundtrack"
+ },
+ {
+  "detail": "Two LPs on pink and purple marbled vinyl.",
+  "key": "vinyl-2870",
+  "artist": "OutKast",
+  "title": "Big Boi & Dre Present… OutKast",
+  "year": 2001,
+  "genre": "Hip Hop",
+  "spotify": "https://open.spotify.com/album/5OJKj1KGQEM1pnHtuvY0It",
+  "spotifyName": "Big Boi & Dre Present...OutKast",
+  "review": false,
+  "label": "#daa7d4",
+  "image": "covers/vinyl-2870.webp",
+  "edition": "https://outkast.com/products/big-boi-and-dre-present-outkast-purple-marble-2lp",
+  "sides": [
+   [
+    {
+     "name": "Camp Fire Intro",
+     "stream": "https://open.spotify.com/track/5YdMphig7PCa1DVleYKNAH"
+    },
+    {
+     "name": "Funkin’ Around",
+     "stream": "https://open.spotify.com/track/049tw2MgDBdrtzZQjqtcdh"
+    },
+    {
+     "name": "Ain’t No Thang",
+     "stream": "https://open.spotify.com/track/1Ugk60oUHU1A4As9T09Vn4"
+    },
+    {
+     "name": "So Fresh, So Clean",
+     "stream": "https://open.spotify.com/track/0UJQpwj5THX0fv0FdB0tDm"
+    },
+    {
+     "name": "Rosa Parks",
+     "stream": "https://open.spotify.com/track/3yrI3GmjdD64EoD5n0wvqM"
+    }
+   ],
+   [
+    {
+     "name": "The Whole World (feat. Killer Mike)",
+     "stream": "https://open.spotify.com/track/074v54tSEWLbq3Hu5wf6uh"
+    },
+    {
+     "name": "Aquemini",
+     "stream": "https://open.spotify.com/track/7F8kbuFltonWMpmvU9b98x"
+    },
+    {
+     "name": "B.O.B. (Bombs Over Baghdad)",
+     "stream": "https://open.spotify.com/track/2xt7zAxDIExfwiivFb0o2O"
+    },
+    {
+     "name": "Southernplayalisticadillacmuzik",
+     "stream": "https://open.spotify.com/track/23H2AuwVJCObSpJB8Uw4a5"
+    }
+   ],
+   [
+    {
+     "name": "Crumblin’ Erb",
+     "stream": "https://open.spotify.com/track/6SvNOlxTyuY1skPzOsD5Q2"
+    },
+    {
+     "name": "Ms. Jackson",
+     "stream": "https://open.spotify.com/track/6iGbUST3l2xFB3B8aK8wwW"
+    },
+    {
+     "name": "Player’s Ball",
+     "stream": "https://open.spotify.com/track/2k4OgCBD10B1cMKjEBjUFH"
+    },
+    {
+     "name": "Elevators (Me & You)",
+     "stream": "https://open.spotify.com/track/6xiyIpkaFzeoDJ787EQHBR"
+    }
+   ],
+   [
+    {
+     "name": "SpottieOttieDopaliscious",
+     "stream": "https://open.spotify.com/track/31mYaVVfTAb8qD14YwDpw1"
+    },
+    {
+     "name": "Git Up, Git Out (feat. Goodie Mob)",
+     "stream": "https://open.spotify.com/track/77SFBfsYZ5eayxZ7vDNsAX"
+    },
+    {
+     "name": "Movin’ Cool (The After Party)",
+     "stream": "https://open.spotify.com/track/4voVMCnHRiN0EEyRt3Gwni"
+    }
+   ]
+  ],
+  "source": "https://www.iheart.com/artist/outkast-34787/songs/the-whole-world-2539098/"
+ },
+ {
+  "detail": "Lossless × Something Happening Somewhere. Dixon’s update takes up side A.",
+  "key": "vinyl-2871",
+  "artist": "King Britt presents Oba Funke",
+  "title": "Uzoamaka Pt. 2",
+  "year": 2017,
+  "genre": "House",
+  "format": "12″ single",
+  "spotify": "https://open.spotify.com/album/54CvYLi6ip94D8daj7cG4g",
+  "spotifyName": "Uzoamaka Pt. 2",
+  "review": false,
+  "label": "#ffc24b",
+  "image": "covers/vinyl-2871.webp",
+  "edition": "https://sohaso.bandcamp.com/album/uzoamaka-pt-2",
+  "sides": [
+   [
+    {
+     "name": "Uzoamaka (Dixon Update)",
+     "stream": "https://open.spotify.com/track/0NJhQCY6m6RaQixLJpEIG4"
+    }
+   ],
+   [
+    {
+     "name": "Uzoamaka (Original Mix – SB Edit)",
+     "stream": "https://open.spotify.com/track/4wjbPGZvowQ0myoF9cEAOf"
+    },
+    {
+     "name": "Uzoamaka (Nuno Dos Santos Bonus Beats)",
+     "stream": "https://open.spotify.com/track/4UkIZNXfVOcCorO4vBAdqf"
+    }
+   ]
+  ],
+  "source": "https://sohaso.bandcamp.com/album/uzoamaka-pt-2"
+ },
+ {
+  "detail": "Record Store Day 2025 edition on zoetrope vinyl.",
+  "key": "vinyl-2872",
+  "artist": "Fatboy Slim",
+  "title": "Ya Mama",
+  "year": 2025,
+  "genre": "Big beat",
+  "format": "12″ EP",
+  "spotify": "https://open.spotify.com/album/031n07sdiyAZ0hLIv9vYI4",
+  "spotifyName": "Ya Mama EP",
+  "review": false,
+  "label": "#e2c29d",
+  "image": "covers/vinyl-2872.webp",
+  "edition": "https://whitenoiserecords.org/products/fatboy-slim-ya-mama",
+  "sides": [
+   [
+    {
+     "name": "Ya Mama",
+     "stream": "https://open.spotify.com/track/4z4PiE7h9KahjT7J7eqiah"
+    },
+    {
+     "name": "Ya Mama (FBS Loves Moguai & Carola Edit)",
+     "stream": "https://open.spotify.com/track/1KEEL3X9VttYXOtAM6DTD8"
+    },
+    {
+     "name": "Ya Mama (Dance System’s Back to Boutique Remix)",
+     "stream": "https://open.spotify.com/track/3pix9QgQJhablC5PTuDUW6"
+    }
+   ],
+   [
+    {
+     "name": "Ya Mama (Moguai Remix)",
+     "stream": "https://open.spotify.com/track/7JlQAbhBIJqLRiiK826iVX"
+    },
+    {
+     "name": "Ya Mama (Magik J Remix)",
+     "stream": "https://open.spotify.com/track/7uJe24VXTZG3Xrusqr8py5"
+    },
+    {
+     "name": "Ya Mama (Krafty Kuts Remix)",
+     "stream": "https://open.spotify.com/track/75rNtIkqb5sf9DVArRN7ia"
+    }
+   ]
+  ],
+  "source": "https://whitenoiserecords.org/products/fatboy-slim-ya-mama"
+ },
+ {
+  "key": "vinyl-2873",
+  "artist": "Electric Light Orchestra",
+  "title": "Out of the Blue",
+  "year": 1977,
+  "genre": "Symphonic rock",
+  "spotify": "https://open.spotify.com/album/3usnShwygMXVZB4IV5dwnU",
+  "spotifyName": "Out of the Blue",
+  "review": false,
+  "label": "#e89d5d",
+  "image": "covers/vinyl-2873.webp",
+  "edition": "https://vinyl.sonymusic.com/products/electric-light-orchestra-out-of-the-blue-2lp-1",
+  "sides": [
+   [
+    {
+     "name": "Turn to Stone",
+     "stream": "https://open.spotify.com/track/1Pd1h30mgU05QkWYhgFzwt"
+    },
+    {
+     "name": "It's Over",
+     "stream": "https://open.spotify.com/track/4vmTtO8qFF9StEVeQ1KftR"
+    },
+    {
+     "name": "Sweet Talkin' Woman",
+     "stream": "https://open.spotify.com/track/0xAhbD6lCf5re1RXl5yiTm"
+    },
+    {
+     "name": "Across the Border",
+     "stream": "https://open.spotify.com/track/1u3hy4sFcXyAwLmD6TmEnb"
+    }
+   ],
+   [
+    {
+     "name": "Night in the City",
+     "stream": "https://open.spotify.com/track/1pcd9KnfH6vYAqZb1HF4jy"
+    },
+    {
+     "name": "Starlight",
+     "stream": "https://open.spotify.com/track/4lMB8kBRDG4vBiFEXG0nRE"
+    },
+    {
+     "name": "Jungle",
+     "stream": "https://open.spotify.com/track/7ccnwVhaD3ITUQ2x8EkilA"
+    },
+    {
+     "name": "Believe Me Now",
+     "stream": "https://open.spotify.com/track/664wSoRYLNTzWe4KfJlHyl"
+    },
+    {
+     "name": "Steppin' Out",
+     "stream": "https://open.spotify.com/track/3eg0lzGXWHtJZHRsB6P90E"
+    }
+   ],
+   [
+    {
+     "name": "Standin' in the Rain",
+     "stream": "https://open.spotify.com/track/5C7IK8ndC9X0VhwvpVL2Mh"
+    },
+    {
+     "name": "Big Wheels",
+     "stream": "https://open.spotify.com/track/3T9Yut47mtH2r00TVyT0bi"
+    },
+    {
+     "name": "Summer and Lightning",
+     "stream": "https://open.spotify.com/track/5AdtOyop2I7D6wt1ZP3p6s"
+    },
+    {
+     "name": "Mr. Blue Sky",
+     "stream": "https://open.spotify.com/track/2RlgNHKcydI9sayD2Df2xp"
+    }
+   ],
+   [
+    {
+     "name": "Sweet Is the Night",
+     "stream": "https://open.spotify.com/track/6thc4tJvKl8lTKs1cmoyA2"
+    },
+    {
+     "name": "The Whale",
+     "stream": "https://open.spotify.com/track/7sIow6Mp4BjwQJac4BX7kL"
+    },
+    {
+     "name": "Birmingham Blues",
+     "stream": "https://open.spotify.com/track/3fPxonfvw3UOgavb1HPvak"
+    },
+    {
+     "name": "Wild West Hero",
+     "stream": "https://open.spotify.com/track/5kVqD0FKIMuhqoZBop0uIq"
+    }
+   ]
+  ],
+  "source": "https://ameblo.jp/es-rev-noc/entry-12682573615.html"
+ },
+ {
+  "detail": "The sleeve lists “Epilogue” and “The End” together at B6. You can play each part separately here.",
+  "key": "vinyl-2874",
+  "artist": "Justin Hurwitz & La La Land Cast",
+  "title": "La La Land (Original Motion Picture Soundtrack)",
+  "year": 2016,
+  "genre": "Soundtrack",
+  "spotify": "https://open.spotify.com/album/3GU8BzFEAdFSRjc8jZkL3S",
+  "spotifyName": "La La Land (Original Motion Picture Soundtrack)",
+  "review": false,
+  "label": "#b0ceea",
+  "image": "covers/vinyl-2874.webp",
+  "edition": "https://quals.ua/en/product/la-la-land-various-artists-interscope-records",
+  "sides": [
+   [
+    {
+     "name": "La La Land Cast – Another Day of Sun",
+     "stream": "https://open.spotify.com/track/5kRBzRZmZTXVg8okC7SJFZ"
+    },
+    {
+     "name": "Emma Stone, Callie Hernandez, Sonoya Mizuno & Jessica Rothe – Someone in the Crowd",
+     "stream": "https://open.spotify.com/track/39ncDMVidHOeQgeC5anYZM"
+    },
+    {
+     "name": "Justin Hurwitz – Mia & Sebastian’s Theme",
+     "stream": "https://open.spotify.com/track/1Vk4yRsz0iBzDiZEoFMQyv"
+    },
+    {
+     "name": "Ryan Gosling & Emma Stone – A Lovely Night",
+     "stream": "https://open.spotify.com/track/4r9hiElqKWMPT4Z3vN2exq"
+    },
+    {
+     "name": "Justin Hurwitz – Herman’s Habit",
+     "stream": "https://open.spotify.com/track/4f6PUDRYJI51UrZy0jDAxD"
+    },
+    {
+     "name": "Ryan Gosling – City of Stars",
+     "stream": "https://open.spotify.com/track/5BMwpS4iYKR30kq9U9beaT"
+    },
+    {
+     "name": "Justin Hurwitz – Planetarium",
+     "stream": "https://open.spotify.com/track/70RecAVg5QudOXfJs64sM5"
+    }
+   ],
+   [
+    {
+     "name": "Justin Hurwitz – Summer Montage / Madeline",
+     "stream": "https://open.spotify.com/track/4S3DXtdTdgOIezKgu8DR0M"
+    },
+    {
+     "name": "Ryan Gosling & Emma Stone – City of Stars",
+     "stream": "https://open.spotify.com/track/6XQHlsNu6so4PdglFkJQRJ"
+    },
+    {
+     "name": "John Legend – Start a Fire",
+     "stream": "https://open.spotify.com/track/7cyKrN1y4q59bc1gJX3QEG"
+    },
+    {
+     "name": "Justin Hurwitz – Engagement Party",
+     "stream": "https://open.spotify.com/track/2bonbKENtFAQQh8U4UEAu5"
+    },
+    {
+     "name": "Emma Stone – Audition (The Fools Who Dream)",
+     "stream": "https://open.spotify.com/track/6j0wBBAP3hMe4t1Ymj7GIe"
+    },
+    {
+     "name": "Justin Hurwitz – Epilogue",
+     "number": "6a",
+     "stream": "https://open.spotify.com/track/762K1h8yVV5IgAVuEMpqfZ"
+    },
+    {
+     "name": "Justin Hurwitz – The End",
+     "number": "6b",
+     "stream": "https://open.spotify.com/track/7gXjNlZlfP1GXRH1WvyuE2"
+    },
+    {
+     "name": "Justin Hurwitz & Emma Stone – City of Stars (Humming)",
+     "number": "7",
+     "stream": "https://open.spotify.com/track/3gbwtdRrtD05lz08DTxfFt"
+    }
+   ]
+  ],
+  "source": "https://pyanztolgoit.mn/products/135818/374466"
+ },
+ {
+  "detail": "BBC Radio 1 broadcast from the Hammersmith Odeon in London, 1984. Dear Boss, JACK042.",
+  "key": "vinyl-2875",
+  "artist": "Sade",
+  "title": "Making Hearts Ache — The Hammersmith Odeon Broadcast",
+  "year": 2023,
+  "genre": "Soul",
+  "spotify": "",
+  "spotifyName": "",
+  "review": false,
+  "label": "#e3ad8b",
+  "image": "covers/vinyl-2875.webp",
+  "edition": "https://www.stradarecords.jp/en/products/sade-making-hearts-ache-the-hammersmith-odeon-broadcast",
+  "sides": [
+   [
+    {
+     "name": "Why Can't We Live Together"
+    },
+    {
+     "name": "Your Love Is King"
+    },
+    {
+     "name": "Hang On to Your Love"
+    },
+    {
+     "name": "Frankie"
+    },
+    {
+     "name": "Sally"
+    }
+   ],
+   [
+    {
+     "name": "I Will Be Your Friend"
+    },
+    {
+     "name": "Sweet as Cherry Pie"
+    },
+    {
+     "name": "Am I Still Wrong?"
+    },
+    {
+     "name": "Is It a Crime"
+    },
+    {
+     "name": "Smooth Operator"
+    }
+   ]
+  ],
+  "source": "https://www.juno.co.uk/products/sade-live-at-the-hammersmith-odeon-london-december-vinyl/1053719-01/"
+ },
+ {
+  "key": "vinyl-2876",
+  "artist": "Portishead",
+  "title": "Portishead",
+  "year": 1997,
+  "genre": "Trip hop",
+  "spotify": "https://open.spotify.com/album/3G36754KQVLyGuskraEAVA",
+  "spotifyName": "Portishead",
+  "review": false,
+  "label": "#c4b8cc",
+  "image": "covers/vinyl-2876.webp",
+  "edition": "https://shop.portishead.co.uk/products/portishead-2lp",
+  "sides": [
+   [
+    {
+     "name": "Cowboys",
+     "stream": "https://open.spotify.com/track/1DB8s1L4z25jcRw88815ko"
+    },
+    {
+     "name": "All Mine",
+     "stream": "https://open.spotify.com/track/785Qya5mtMUwBQtuypVqrx"
+    }
+   ],
+   [
+    {
+     "name": "Undenied",
+     "stream": "https://open.spotify.com/track/25G1w3E4OMrovtPE5F510g"
+    },
+    {
+     "name": "Half Day Closing",
+     "stream": "https://open.spotify.com/track/4jnkL7nlkofeQh79owdtMl"
+    },
+    {
+     "name": "Over",
+     "stream": "https://open.spotify.com/track/6624hZJ0nRh0ve2SelMXVw"
+    }
+   ],
+   [
+    {
+     "name": "Humming",
+     "stream": "https://open.spotify.com/track/2raNLL2FWxWNA4veLZIuAj"
+    },
+    {
+     "name": "Mourning Air",
+     "stream": "https://open.spotify.com/track/4AJyCdViXryL9E98MkWPzp"
+    },
+    {
+     "name": "Seven Months",
+     "stream": "https://open.spotify.com/track/3TpGjl2QDRr35EdFDUey8X"
+    }
+   ],
+   [
+    {
+     "name": "Only You",
+     "stream": "https://open.spotify.com/track/2qKkC9cODRjIlsdyEkSJLQ"
+    },
+    {
+     "name": "Elysium",
+     "stream": "https://open.spotify.com/track/3aK3iIvgT5FQgKAjLunrMN"
+    },
+    {
+     "name": "Western Eyes",
+     "stream": "https://open.spotify.com/track/1gOACnpZKFC70kn0nsmqen"
+    }
+   ]
+  ],
+  "source": "https://www.horizonsmusic.co.uk/products/portishead-portishead"
+ },
+ {
+  "detail": "The track order follows the 13-track Hyperdub double LP.",
+  "key": "vinyl-2877",
+  "artist": "Burial",
+  "title": "Burial",
+  "year": 2006,
+  "genre": "Dubstep",
+  "spotify": "https://open.spotify.com/album/00tSvNVeDQmWQYd93vS0uN",
+  "spotifyName": "Burial",
+  "review": true,
+  "label": "#a7aaac",
+  "image": "covers/vinyl-2877.webp",
+  "edition": "https://globalgroove.co.uk/records/burial/burial/",
+  "sides": [
+   [
+    {
+     "name": "Untitled 1",
+     "stream": "https://open.spotify.com/track/6jg9K1v6pJLZgcSIub4imE"
+    },
+    {
+     "name": "Distant Lights",
+     "stream": "https://open.spotify.com/track/5QxTm2jeDnx1dotrO7YuYZ"
+    },
+    {
+     "name": "Spaceape",
+     "stream": "https://open.spotify.com/track/6k1evZb1KmPX4npVGzXPFz"
+    },
+    {
+     "name": "Wounder",
+     "stream": "https://open.spotify.com/track/3xmVjeWf22KMbuVAHvOE8N"
+    }
+   ],
+   [
+    {
+     "name": "Night Bus",
+     "stream": "https://open.spotify.com/track/4RqXjO6jzz4nex9r3NX1rP"
+    },
+    {
+     "name": "Southern Comfort",
+     "stream": "https://open.spotify.com/track/1RxCiKb3P7qUg9CuMqEyJK"
+    },
+    {
+     "name": "U Hurt Me",
+     "stream": "https://open.spotify.com/track/75W0GhAS7pyRU5SqbpXX3b"
+    }
+   ],
+   [
+    {
+     "name": "Gutted",
+     "stream": "https://open.spotify.com/track/4T4e39zyxXCCJm4ECYNrW2"
+    },
+    {
+     "name": "Forgive",
+     "stream": "https://open.spotify.com/track/4TaKwM5oHVOms8MWfLov6S"
+    },
+    {
+     "name": "Broken Home",
+     "stream": "https://open.spotify.com/track/0r1m0KtPcELh5r1DlrpVlU"
+    }
+   ],
+   [
+    {
+     "name": "Prayer",
+     "stream": "https://open.spotify.com/track/4qqxHlqgKV2FFCZTo8Rhrd"
+    },
+    {
+     "name": "Pirates",
+     "stream": "https://open.spotify.com/track/2qNfunFgNOGOuyFy1tShij"
+    },
+    {
+     "name": "Untitled 2",
+     "stream": "https://open.spotify.com/track/6dCaYihDWyOTHxOKDoJiOs"
+    }
+   ]
+  ],
+  "source": "https://whitenoiserecords.org/products/burial-burial"
+ },
+ {
+  "detail": "The Definitive Audiophile Edition, remastered by Bernie Grundman Mastering and spread across five LPs.",
+  "key": "vinyl-2878",
+  "artist": "Kruder & Dorfmeister",
+  "title": "The K&D Sessions",
+  "year": 1998,
+  "genre": "Downtempo",
+  "spotify": "",
+  "spotifyName": "",
+  "review": false,
+  "label": "#bebdaa",
+  "image": "covers/vinyl-2878.webp",
+  "edition": "https://spindizzyrecords.com/products/kruder-dorfmeister-the-k-d-sessions-reissue",
+  "sides": [
+   [
+    {
+     "name": "Roni Size – Heroes (Kruder’s Long Loose Bossa)"
+    },
+    {
+     "name": "Alex Reece – Jazz Master (K&D Session)"
+    }
+   ],
+   [
+    {
+     "name": "Bomb the Bass – Bug Powder Dust (K&D Session)"
+    },
+    {
+     "name": "Lamb – Trans Fatty Acid (K&D Session)"
+    }
+   ],
+   [
+    {
+     "name": "Count Basic – Speechless (Drum ’n’ Bass)"
+    },
+    {
+     "name": "Rockers Hi-Fi – Going Under (K&D Session)"
+    }
+   ],
+   [
+    {
+     "name": "Depeche Mode – Useless (K&D Session)"
+    },
+    {
+     "name": "Count Basic – Gotta Jazz (Richard Dorfmeister Remix)"
+    }
+   ],
+   [
+    {
+     "name": "Aphrodelics – Rollin’ on Chrome (Wild Motherfucker Dub)"
+    },
+    {
+     "name": "Knowtoryus – The Revenge of the Bomberclaad (K&D Session)"
+    }
+   ],
+   [
+    {
+     "name": "Rainer Trüby Trio – Donaueschingen (Peter Kruder Remix)"
+    }
+   ],
+   [
+    {
+     "name": "David Holmes – Gone (K&D Session)"
+    },
+    {
+     "name": "Sofa Surfers – Sofa Rockers (Richard Dorfmeister Remix)"
+    }
+   ],
+   [
+    {
+     "name": "Mama Oliver – Eastwest (Stoned Together)"
+    },
+    {
+     "name": "Bomb the Bass – Bug Powder Dust (Dub)"
+    },
+    {
+     "name": "Kruder & Dorfmeister – Boogie Woogie"
+    }
+   ],
+   [
+    {
+     "name": "Sin – Where Shall I Turn? (K&D Session Vol. 2)"
+    },
+    {
+     "name": "Bone Thugs-N-Harmony – 1st of tha Month (K&D Session)"
+    },
+    {
+     "name": "Kruder & Dorfmeister – Lexicon"
+    }
+   ],
+   [
+    {
+     "name": "Knowtoryus – Bomberclaad Joint (K&D Session)"
+    },
+    {
+     "name": "Rockers Hi-Fi – Going Under (Evil Love and Insanity Dub)"
+    },
+    {
+     "name": "Strange Cargo – Million Town (K&D Session)"
+    }
+   ]
+  ],
+  "source": "https://k7records.bandcamp.com/album/kruder-dorfmeister-the-k-d-sessions-tm"
  }
 ];

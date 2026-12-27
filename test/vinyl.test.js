@@ -24,6 +24,7 @@ test('the Vinyl feature stays on Home and is absent from Outside Work', () => {
     const card = readFileSync(name, 'utf8').match(/<a class="record-link"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
     assert.match(card, /href="\/vinyl\/"/, name);
     assert.match(card, /<strong>Vinyl<\/strong>/, name);
+    assert.ok(card.includes(`Explore the ${records.length} records`), name);
   }
   for (const name of ['src/content/outside-work.html', 'src/pages/[section]/[...slug].astro']) {
     assert.doesNotMatch(readFileSync(name, 'utf8'), /class="record-link"/, name);
@@ -49,8 +50,8 @@ test('the vinyl room keeps its relative assets', () => {
   for (const m of read('room.css').matchAll(/url\(([^)]+)\)/g)) assert.ok(readFileSync(join(base,m[1])).length);
 });
 
-test('112 actual releases with unique jackets and no personal data or audio sources', () => {
-  assert.equal(records.length,112);
+test('121 actual releases with unique jackets and no personal data or audio sources', () => {
+  assert.equal(records.length,121);
   assert.equal(new Set(records.map(r=>r.key)).size,records.length);
   assert.equal(new Set(records.map(r=>r.artist+'|'+r.title)).size,records.length);
   assert.equal(new Set(records.map(r=>r.image)).size,records.length);
@@ -83,19 +84,45 @@ test('Electric Ladyland uses the UK sleeve and Nevermind uses the band archive a
   assert.equal(nirvana.source, 'https://www.nirvana.com/releases-archive/nevermind/');
 });
 
+test('the new pressings retain vinyl side breaks and the soundtrack’s shared B6 position', () => {
+  const record = n => records.find(r => r.key === 'vinyl-' + n);
+  const pressings = [
+    [2870, 'OutKast', [5,4,4,3]],
+    [2871, 'King Britt presents Oba Funke', [1,2]],
+    [2872, 'Fatboy Slim', [3,3]],
+    [2873, 'Electric Light Orchestra', [4,5,4,4]],
+    [2874, 'Justin Hurwitz & La La Land Cast', [7,8]],
+    [2875, 'Sade', [5,5]],
+    [2876, 'Portishead', [2,3,3,3]],
+    [2877, 'Burial', [4,3,3,3]],
+    [2878, 'Kruder & Dorfmeister', [2,2,2,2,2,1,2,3,3,3]]
+  ];
+  for (const [id, artist, sides] of pressings) {
+    const r = record(id);
+    assert.equal(r.artist, artist);
+    assert.deepEqual(Array.from(r.sides, side => side.length), sides);
+    assert.ok(r.source && r.edition);
+    assert.equal(Boolean(r.spotify), id !== 2875 && id !== 2878);
+  }
+  const finale = record(2874).sides[1].slice(-3);
+  assert.deepEqual(Array.from(finale, t => t.number), ['6a','6b','7']);
+  assert.equal(new Set(finale.map(t => t.stream)).size, 3);
+  assert.match(record(2878).sides[9][2].name, /Million Town/);
+});
+
 test('every release has a tracklist, verified sides have a source and only linked albums have streams', () => {
-  assert.equal(records.filter(r=>r.spotify).length,86);
-  assert.equal(records.filter(r=>r.sides.length>1).length,106);
+  assert.equal(records.filter(r=>r.spotify).length,93);
+  assert.equal(records.filter(r=>r.sides.length>1).length,115);
   const tracks=records.flatMap(r=>r.sides.flat());
-  assert.equal(tracks.length,1427);
-  assert.equal(tracks.filter(t=>t.stream).length,1069);
+  assert.equal(tracks.length,1540);
+  assert.equal(tracks.filter(t=>t.stream).length,1150);
   const kind=records.find(r=>r.key==='vinyl-2850');
   assert.equal(kind.title,'Kind');
   assert.equal(kind.sides[0][0].name,'I Just Wanted the Goods');
   assert.equal(kind.sides[1][0].name,'Bust This Town');
   assert.equal(kind.sides[1].at(-1).name,'Restless Mind');
   for (const r of records) {
-    assert.ok([1,2,4].includes(r.sides.length));
+    assert.ok([1,2,4,10].includes(r.sides.length));
     if(r.sides.length>1) assert.equal(new URL(r.edition).protocol,'https:');
     if(r.spotify) assert.match(r.spotify,/^https:\/\/open\.spotify\.com\/album\/[a-zA-Z0-9]{22}$/);
     for(const side of r.sides) {

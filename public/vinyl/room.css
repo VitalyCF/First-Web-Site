@@ -124,6 +124,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 #performer{color:var(--muted);font-size:1.0625rem}
 .sideRow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:25px;border-bottom:1px solid var(--line)}
 #sides{display:flex;align-items:center}
+#sides:has(button:nth-child(5)){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:1 1 260px}
+#sides:has(button:nth-child(5)) button{padding-inline:0}
 #sides button{padding:0 13px;height:45px;font-size:.9375rem;color:var(--muted);border-bottom:2px solid transparent}
 #sides button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
 .stream{font-size:.9rem;display:inline-flex;min-height:44px;align-items:center;color:var(--accent)}

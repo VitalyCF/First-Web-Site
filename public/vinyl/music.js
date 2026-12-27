@@ -218,6 +218,8 @@ function grooves(r){
  $('#label strong').classList.toggle('compact',r.artist.length>20)
 }
 function currentTrack(){return sideSongs()[pick]}
+// Two digital tracks can share a single position on the sleeve.
+const trackNumber=(song,index)=>song.number??(index+1);
 const sources=$('#sources'),audioEl=$('#audio'),hint=$('#cueHint'),playButton=$('#motor');
 const bindings=new Map();
 let resumeAfterLogin=false,playing='idle',localURL='',activeLocal=null,libraryAlbum=0,tempFiles=[],activeSong=null;
@@ -355,7 +357,7 @@ function setAudio(state,problem=''){
  const label=running?'Pause':state==='paused'?'Resume':state==='ended'?'Replay':'Play';
  playButton.lastElementChild.textContent=label;playButton.dataset.on=String(running);
  lp.setAttribute('aria-label',label+' record');lp.setAttribute('aria-pressed',String(running));
- const current=(rec.sides.length>1?abc[side]:'')+(pick+1)+' · '+currentTrack().name;
+ const current=(rec.sides.length>1?abc[side]:'')+trackNumber(currentTrack(),pick)+' · '+currentTrack().name;
  hint.classList.toggle('alert',state==='error');
  hint.textContent=problem||(state==='cueing'?'Cueing '+current+'…':state==='loading'?'Starting '+current+'…':state==='playing'?current:
  state==='ended'?(rec.sides.length>1?'End of side '+abc[side]+' · Flip the record to keep listening':'End of album · Tap the record to replay'):
@@ -533,7 +535,7 @@ function showPick(){
  link.hidden=!currentTrack();
  if(!currentTrack())return;
  link.textContent=currentTrack().stream?'Open track in Spotify':'Find track on Spotify';
- link.href=currentTrack().stream||searchURL(catalog[deckID],currentTrack().name);hand.setAttribute('aria-label','Cue groove '+(pick+1)+' · '+currentTrack().name+'. Drag the arm or use left and right keys.')
+ link.href=currentTrack().stream||searchURL(catalog[deckID],currentTrack().name);hand.setAttribute('aria-label','Cue groove '+trackNumber(currentTrack(),pick)+' · '+currentTrack().name+'. Drag the arm or use left and right keys.')
 }
 function chooseTrack(i){
  if(mode!=='listen')return;
@@ -573,7 +575,7 @@ $('#audioFiles').onchange=e=>{
  tempFiles=Array.from(e.target.files);if(!tempFiles.length)return;
  const r=catalog[libraryAlbum],rows=$('#matchRows'),songs=r.sides.flat(),matches=matchAlbumFiles(r.sides,tempFiles);
  rows.replaceChildren();
- const titles=r.sides.flatMap((s,j)=>s.map((t,i)=>(r.sides.length>1?abc[j]:'')+(i+1)+' · '+t.name));
+ const titles=r.sides.flatMap((s,j)=>s.map((t,i)=>(r.sides.length>1?abc[j]:'')+trackNumber(t,i)+' · '+t.name));
  for(const file of tempFiles){
    const label=el('label'),select=el('select');label.textContent=file.name;
    select.add(new Option('Skip this file',''));
@@ -612,7 +614,7 @@ function tracklist(){
   let b=el('button');b.textContent=r.sides.length>2?abc[j]:'Side '+abc[j];b.setAttribute('aria-label','Side '+abc[j]);b.setAttribute('aria-pressed',String(side===j));b.onclick=()=>changeSide(j);sides.append(b)
  });
  sideSongs().forEach((tr,i)=>{
-  const li=el('li'),b=el('button'),no=el('span'),nm=el('span');no.textContent=(divided?abc[side]:'')+(i+1);nm.textContent=tr.name;
+  const li=el('li'),b=el('button'),no=el('span'),nm=el('span');no.textContent=(divided?abc[side]:'')+trackNumber(tr,i);nm.textContent=tr.name;
   b.append(no,nm);b.insertAdjacentHTML('beforeend','<svg aria-hidden="true"><use href="#wave"/></svg>');
   b.setAttribute('aria-label',(canListen()?'Play ':'Select ')+tr.name);b.onclick=()=>chooseTrack(i);li.append(b);list.append(li)
  });
@@ -624,7 +626,7 @@ function tracklist(){
 }
 function viewInfo(){
  const r=catalog[deckID];$('#thumb').src=r.image;$('#thumb').alt=r.title+' album cover';$('#recordtitle').textContent=r.title;$('#performer').textContent=r.artist;$('#recordtitle').classList.toggle('long',r.title.length>35);
- const format=r.key==='vinyl-2807'?'7″ single':r.key==='vinyl-2867'?'10″':r.sides.length>1?(r.sides.length===2?'LP':(r.sides.length/2)+' LP'):'';
+ const format=r.format??(r.key==='vinyl-2807'?'7″ single':r.key==='vinyl-2867'?'10″':r.sides.length>1?(r.sides.length===2?'LP':(r.sides.length/2)+' LP'):'');
  $('#year').textContent=[r.year,r.genre,format,r.key==='ella'?'Yellow vinyl':''].filter(Boolean).join(' · ');
  const note=$('#editionHint');
  note.textContent=[r.detail, r.review?'Exact pressing unconfirmed.':'',r.sides.length===1?(r.spotify?'Track order follows the digital release.':'The side break is unconfirmed.'):!r.sides.length?'This pressing is in our collection. Its track list is still unconfirmed.':''].filter(Boolean).join(' ');
