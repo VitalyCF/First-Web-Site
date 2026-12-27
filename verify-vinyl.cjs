@@ -28,7 +28,7 @@ async function exercise(browser, options, name) {
     const hint=document.querySelector('#cueHint');
     new MutationObserver(()=>report(hint.textContent)).observe(hint,{childList:true});
   });
-  await page.waitForTimeout(1400);
+  await page.waitForTimeout(550);
   await page.locator('.record').tap();
   try{await page.waitForFunction(()=>document.querySelector('#motor').dataset.on==='true' || document.querySelector('#listen').classList.contains('needs-tap') || document.querySelector('#cueHint').classList.contains('alert'),null,{timeout:15500})}catch{}
   await page.waitForTimeout(750);
@@ -36,6 +36,6 @@ async function exercise(browser, options, name) {
   await page.close()
 }
 (async()=>{
-  const browser=await chromium.launch({channel:'chrome',headless:true});
-  try {await exercise(browser,{...devices['iPhone 13']},'iPhone-UA');await exercise(browser,{hasTouch:true,viewport:{width:1440,height:900}},'Desktop')} finally{await browser.close()}
+  const browser=await webkit.launch({headless:true});
+  try {await exercise(browser,{...devices['iPhone 13']},'WebKit+iPhone');await exercise(browser,{hasTouch:true,viewport:{width:1440,height:900}},'WebKit+Mac')} finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
