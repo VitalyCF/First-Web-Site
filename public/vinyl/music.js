@@ -259,20 +259,24 @@ function transport(t){
  disk.style.transform='rotate('+angle+'deg)';
  if(!low.matches&&(turning||omega>0))motorRAF=requestAnimationFrame(transport);else motorClock=0
 }
-// The render is 540 × 340 with a 0.6 vertical projection of the platter.
-// Solve the stylus arc in the horizontal plane, then project its tip back.
-const pivotRadius=Math.hypot(163,65/.6), armLength=200;
+// Pixel coordinates on the 1586 × 992 deck. The rubber mat is a circle
+// seen in projection. Compute the arm sweep in its unprojected plane.
+const deckWidth=1586, deckHeight=992, projection=.72, diameter=956;
+const pivotX=1195, pivotY=194, dx=pivotX-630, dy=(404-pivotY)/projection;
+const pivotRadius=Math.hypot(dx,dy);
+// The needle sits a little left of the shaft in the arm artwork.
+const armLength=.395*Math.hypot(103,1634), tipOffset=Math.atan2(103,1634);
 function grooveAngle(fraction){
- const radius=(404-243*fraction)*304/840;
+ const radius=(404-243*fraction)*diameter/840;
  const offset=Math.acos((pivotRadius**2+armLength**2-radius**2)/(2*pivotRadius*armLength));
- return (Math.atan2(163,65/.6)-offset)*180/PI
+ return (Math.atan2(dx,dy)-offset-tipOffset)*180/PI
 }
 function degree(i){return grooveAngle((i+.5)/Math.max(1,sideSongs().length))}
 function point(a){
- const z=a*PI/180;
- arm.style.transform='scaleY(.65) rotate('+a+'deg)';
- hand.style.left=100*(383-armLength*Math.sin(z))/540+'%';
- hand.style.top=100*(85+.6*armLength*Math.cos(z))/340+'%'
+ const z=a*PI/180+tipOffset;
+ arm.style.transform='scaleY('+projection+') rotate('+a+'deg)';
+ hand.style.left=100*(pivotX-armLength*Math.sin(z))/deckWidth+'%';
+ hand.style.top=100*(pivotY+projection*armLength*Math.cos(z))/deckHeight+'%'
 }
 function motor(on){
  bed.classList.toggle('shifting',on&&turning&&!cue);
@@ -774,7 +778,7 @@ async function transfer(returning=false){
   const px=(dx+size*.16*(1-draw)+exit*draw)*(1-fly);
   const py=dy*(1-fly)-size*(.17*smooth(t/.48)*(1-fly)+.34*Math.sin(fly*PI));
   const scale=ratio+(1-ratio)*fly;
-  path.push({transform:'translate('+px+'px,'+py+'px) scale('+scale+') rotateX('+(Math.acos(.6)*tilt)+'rad) rotateZ('+(-9*Math.sin(t*PI))+'deg)',zIndex:t<.44?2:t>.96?3:8});
+  path.push({transform:'translate('+px+'px,'+py+'px) scale('+scale+') rotateX('+(Math.acos(projection)*tilt)+'rad) rotateZ('+(-9*Math.sin(t*PI))+'deg)',zIndex:t<.44?2:t>.96?3:8});
   sleevePath.push({translate:sx+'px 0'})
  }
  const ms=returning?780:1390;
@@ -851,8 +855,10 @@ hand.onpointerdown=e=>{
  if(mode!=='listen'||up||scrub)return;hand.setPointerCapture(e.pointerId);armDrag={id:e.pointerId,x:e.clientX,y:e.clientY,last:pick};bed.classList.add('dragging')
 };
 hand.onpointermove=e=>{
- if(!armDrag||armDrag.id!==e.pointerId)return;let box=bed.getBoundingClientRect(),x=(e.clientX-box.x)/box.width*540,y=(e.clientY-box.y)/box.height*340;
- let a=lim(Math.atan2(383-x,(y-85)/.6)*180/PI,grooveAngle(0),grooveAngle(1));point(a);
+ if(!armDrag||armDrag.id!==e.pointerId)return;
+ const box=bed.getBoundingClientRect();
+ const x=(e.clientX-box.x)/box.width*deckWidth,y=(e.clientY-box.y)/box.height*deckHeight;
+ let a=lim((Math.atan2(pivotX-x,(y-pivotY)/projection)-tipOffset)*180/PI,grooveAngle(0),grooveAngle(1));point(a);
  let n=catalog[deckID].sides[side].length;armDrag.last=0;while(armDrag.last<n-1&&a>=grooveAngle((armDrag.last+1)/n))armDrag.last++;
  Array.from(list.children).forEach((li,i)=>li.firstChild.setAttribute('aria-current',String(i===armDrag.last)))
 };

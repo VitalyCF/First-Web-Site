@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="room.css">
 <script src="/script.js"></script>
 <link rel="preload" href="covers/vinyl-2756.webp" as="image">
-<link rel="preload" href="alpine/room.webp" as="image" media="(aspect-ratio > 11/10)">
-<link rel="preload" href="alpine/alpine.webp" as="image" media="(max-aspect-ratio:11/10)">
+<link rel="preload" href="alpine/room.webp" as="image">
+<link rel="preload" href="alpine/deck.webp" as="image">
 <script defer src="collection.js"></script>
 <script defer src="file-match.js"></script>
 <script defer src="spotify.js"></script>
@@ -55,6 +55,7 @@
 <main id="main" tabindex="-1">
 <section id="listen" aria-label="Vinyl listening room">
   <div id="room">
+    <div class="scene-edge" aria-hidden="true"></div>
     <header class="vinyl-intro">
       <h1><svg aria-hidden="true"><use href="#lp"/></svg>Listening Room</h1>
       <div class="shelf-actions" role="group" aria-label="Collection">

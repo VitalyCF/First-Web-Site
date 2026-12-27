@@ -39,7 +39,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 #vinyl:active{transform:none}
 #vinyl.playable{touch-action:none;cursor:grab;-webkit-touch-callout:none;user-select:none}
 #vinyl.playable:active{cursor:grabbing}
-#scrubTime{position:absolute;left:40.74%;z-index:9;bottom:0;transform:translate(-50%,50%);white-space:nowrap;pointer-events:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:clamp(13px,1vw,16px)/1.2 Mono,monospace;font-variant-numeric:tabular-nums}
+#scrubTime{position:absolute;left:39.723%;z-index:9;bottom:0;transform:translate(-50%,50%);white-space:nowrap;pointer-events:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:clamp(13px,1vw,16px)/1.2 Mono,monospace;font-variant-numeric:tabular-nums}
 #spinning,#grooves{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
 #spinning{background:#121213 url(room/black.webp) center/cover;will-change:transform;box-shadow:0 2px 4px #100a07}
 #spinning.gold,.record.gold .peek{background-image:url(room/yellow.webp);background-color:#ece046}
@@ -49,8 +49,9 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 #labelSide,#smallrpm,#monogram{position:absolute;top:46%;font:2cqw/1 Mono,monospace;left:12%}
 #smallrpm{font-size:1.52cqw;right:9%;left:auto}
 #monogram{top:73%;left:0;right:0;font:700 2.3cqw/1 Inter,sans-serif}
-.pin{position:absolute;left:40.741%;top:44.12%;width:1.3%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(at 33% 24%,white,#deded8 23%,#68676a 43%,#201f1e 67%,#9f9e99);box-shadow:1px 2px 2px #090706aa;z-index:4;pointer-events:none}
-.red{position:absolute;left:10.4%;top:65.4%;width:1.7%;aspect-ratio:1;border-radius:50%;background:#742c1a;box-shadow:inset 0 1px 2px #220c05;transition:.3s}
+#platter[hidden]+.pin,.placing .pin{display:none}
+.pin{position:absolute;left:39.723%;top:40.726%;width:1.35%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(at 33% 24%,white,#deded8 23%,#68676a 43%,#201f1e 67%,#9f9e99);box-shadow:1px 2px 2px #090706aa;z-index:4;pointer-events:none}
+.red{position:absolute;left:9.206%;top:68.75%;transform:translate(-50%,-50%);width:1.54%;aspect-ratio:1;border-radius:50%;background:#742c1a;box-shadow:inset 0 1px 2px #220c05;transition:.3s}
 .on .red{background:#ff632d;box-shadow:0 0 6px #ff6024,0 0 15px #ff5118,inset 0 1px 1px #fff9}
 .bed.shifting{--sweep:.22s ease-out}
 #needle{position:absolute;width:max(44px,9%);aspect-ratio:1;z-index:7;transform:translate(-50%,-50%);cursor:grab;touch-action:none;border-radius:50%;transition:left var(--sweep),top var(--sweep)}
@@ -166,7 +167,7 @@ body:has(dialog[open]){overflow:hidden}
 #connectShelf img{display:block;width:82px;height:auto}
 #connectShelf[data-state="ready"]{flex-direction:row}
 @media(max-width:760px){#connectShelf img{width:78px}#connectShelf[data-state="ready"]{border-bottom:2px solid var(--accent)}}
-@media(max-width:365px){#position{gap:7px}#connectShelf img{width:72px}}
+@media(max-width:365px){#connectShelf img{width:72px}}
 
 /* The guest receiver holds an intact, interactive Spotify Embed. */
 #deckarea{min-width:0}
@@ -224,15 +225,32 @@ body:has(dialog[open]){overflow:hidden}
  color:var(--ink);background:#130b07
 }
 :root:fullscreen #room{--bar:0px}
+/* A single panorama viewed over the walnut tabletop. On phones the
+   crop follows the left-hand summit so it stays above the cabinet. */
 #room:before,#room:after{content:'';position:absolute;inset:0;pointer-events:none}
 #room:before{
- z-index:-2;background:url(alpine/room.webp) center/100% 100% no-repeat
+ z-index:-2;bottom:55%;
+ background:linear-gradient(180deg,#06162e85,transparent 36%,#2b193128 70%,#0606099c),
+  url(alpine/room.webp) center 44%/cover no-repeat;
+ box-shadow:inset 0 -7px 8px #10060460
 }
 #room:after{
- z-index:-1;
- background:linear-gradient(#071324d9,transparent 19%,transparent 66%,#10070466 77%,#0d0705fa),
-  radial-gradient(ellipse at 50% 49%,transparent 30%,#10060322 66%,#09050285)
+ z-index:-2;top:45%;border-top:1px solid #e6a16c40;
+ background:linear-gradient(#1b0e11b8,#38202aa8 9%,#200e0bac 44%,#120908e8 80%,#0d0705),
+  url(room/walnut.webp) center top/100% 100%;
+ box-shadow:0 -4px 12px #1005048c
 }
+.scene-edge{
+ position:absolute;pointer-events:none;inset:0;z-index:-1;
+ background:radial-gradient(ellipse at 50% 45%,transparent 40%,#0905024f 79%,#08040299)
+}
+.scene-edge:before,.scene-edge:after{
+ content:'';position:absolute;top:0;bottom:55%;width:2.6%;
+ background:linear-gradient(90deg,#0d0708 0%,#281b19 57%,#110b0d 76%,#503122 80%,#150e0b 88%);
+ box-shadow:2px 0 7px #050204b0
+}
+.scene-edge:before{left:0}
+.scene-edge:after{right:0;transform:scaleX(-1)}
 .vinyl-intro,#current{position:absolute;left:var(--side);right:var(--side);z-index:10;align-items:center}
 .vinyl-intro{display:flex;justify-content:space-between;top:clamp(7px,3%,34px)}
 .vinyl-intro h1{font:normal clamp(24px,2.52vw,50px)/1 Georgia,serif;letter-spacing:-.045em;display:flex;gap:.38em;align-items:center;white-space:nowrap;margin:0;text-shadow:0 2px 9px #08030177}
@@ -243,10 +261,10 @@ body:has(dialog[open]){overflow:hidden}
 .scene button,.rack{pointer-events:auto}
 .rack{position:absolute;left:5%;width:40%;bottom:16%;aspect-ratio:1.98;touch-action:pan-y pinch-zoom;-webkit-touch-callout:none}
 .cabinet,.spines,#sleeves,.record,.sleeve,.sleeve img,.peek,.browse,.player,.bed,.bed:before,#emptyDeck,#platter{position:absolute}
-.cabinet{inset:0;background:url(alpine/shelf.webp) center/100% 100%;border-radius:2px;box-shadow:0 1px 2px 1px #190e08,0 5px 6px #0e0504da,0 19px 36px #0e0504bc;filter:brightness(.81) saturate(.83)}
-.cabinet:before{content:'';position:absolute;bottom:99.9%;left:0;width:100%;height:8%;background:linear-gradient(#2c180e88,#64301433),url(alpine/room.webp) center 84%/220% auto;clip-path:polygon(5% 0%,97% 0%,100% 100%,0 100%);box-shadow:inset 0 -1px 1px #ffa56677}
+.cabinet{inset:0;background:linear-gradient(#2c160644,#190a0544),url(room/walnut.webp) center/cover;border-radius:2px;box-shadow:0 1px 2px 1px #190e08,0 5px 6px #0e0504da,0 19px 36px #0e0504bc;filter:brightness(.81) saturate(.83)}
+.cabinet:before{content:'';position:absolute;bottom:99.9%;left:0;width:100%;height:8%;background:linear-gradient(#2c180e88,#64301433),url(room/walnut.webp) center 84%/115% auto;clip-path:polygon(5% 0%,97% 0%,100% 100%,0 100%);box-shadow:inset 0 -1px 1px #ffa56677}
 .cabinet:after{content:'';position:absolute;inset:0;box-shadow:inset 0 1px 1px #f7ae6b82,inset 0 -2px 1px #180b04;background:linear-gradient(100deg,#ff994014,transparent 22%,#08040233 80%,#06040155)}
-.spines{inset:4.15% 2.2% 4.5%;background:url(alpine/spines.webp) left center/100% 100%;box-shadow:inset 0 0 13px 3px #0c0404cc}
+.spines{inset:4.15% 2.2% 4.5%;background:linear-gradient(#04020299,#1f0e061c 22%,#0804022b 82%,#13070366),url(room/spines.webp) center/218% 100%;box-shadow:inset 0 0 13px 3px #0c0404cc,0 1px 1px #ffc18869}
 #sleeves{width:52.5%;aspect-ratio:1;bottom:-5.5%;left:23.75%}
 .record,.sleeve,.sleeve img{inset:0;width:100%;height:100%;display:block}
 .record{z-index:3;touch-action:pan-y;perspective:calc(var(--u)*60);transition:transform .32s ease;outline-offset:5px}
@@ -272,15 +290,15 @@ body:has(dialog[open]){overflow:hidden}
 #jump::-moz-range-track{background:none}
 
 /* All moving parts share a stacking context from the jacket to the spindle. */
-.player{width:50%;right:2.4%;bottom:6%;aspect-ratio:540/340}
+.player{width:50%;right:2.4%;bottom:6%;aspect-ratio:1586/992}
 .bed{inset:0;--sweep:.64s cubic-bezier(.32,.08,.23,1)}
-.bed:before{content:'';inset:0;background:url(alpine/deck.webp) center/100% 100% no-repeat;filter:brightness(.91) saturate(.78) drop-shadow(0 6px 5px #1508029e)}
+.bed:before{content:'';inset:0;background:url(alpine/deck.webp) center/100% 100% no-repeat;filter:brightness(.86) saturate(.78) drop-shadow(0 6px 5px #1508029e)}
 .bed:after{content:'';position:absolute;z-index:-1;left:6%;right:6%;bottom:3%;height:57%;background:#120704;filter:blur(calc(var(--u)*.9));opacity:.95;border-radius:12%}
 #emptyDeck{inset:0;width:100%;height:100%}
-#platter{z-index:3;width:56.2%;aspect-ratio:1;left:12.641%;top:-.51%;transform:scaleY(.6);pointer-events:none}
+#platter{z-index:3;width:60.277%;aspect-ratio:1;left:9.584%;top:-7.46%;transform:scaleY(.72);pointer-events:none}
 #vinyl{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;touch-action:pan-y;container-type:inline-size}
 .placing #vinyl,.placing #needle{pointer-events:none}
-#arm{position:absolute;z-index:6;width:14.815%;aspect-ratio:80/360;left:63.518%;top:-2.939%;transform-origin:50% 26.389%;pointer-events:none;filter:brightness(.91) drop-shadow(3px 4px 2px #0c080680);transition:transform var(--sweep),filter .14s,scale .14s}
+#arm{position:absolute;z-index:6;width:18.032%;aspect-ratio:1/3;left:66.53%;top:-1.428%;transform-origin:48.895% 24.263%;transform:scaleY(.72);pointer-events:none;filter:brightness(.91) drop-shadow(3px 4px 2px #0c080680);transition:transform var(--sweep),filter .14s,scale .14s}
 #needle:disabled{pointer-events:none}
 #room #current{bottom:max(3.2%,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;gap:2vw}
 #card{min-width:0}
@@ -337,12 +355,12 @@ body:has(dialog[open]){overflow:hidden}
   --end:calc(var(--height) - var(--bottom) - var(--controls) - 8px);
   --u:min(1vw,calc((var(--end) - var(--start) - var(--gap))/102))
  }
- #room:before{inset:0;background-image:url(alpine/alpine.webp)}
- #room:after{background:linear-gradient(#07132480,transparent 15%,transparent 62%,#10070450 72%,#0d0705e6 87%,#0e0704)}
+ #room:before{bottom:66%;background-position:center,5% 48%}
+ #room:after{top:34%;background-size:auto,auto 100%}
+ .scene-edge:before,.scene-edge:after{bottom:66%;width:3.2%}
  .vinyl-intro{top:max(6px,1.3%,env(safe-area-inset-top))}
  .scene{top:calc((var(--start) + var(--end))/2);height:calc(102*var(--u) + var(--gap))}
  .rack{width:89%;left:5.5%;top:0;bottom:auto}
- .cabinet:before{background-image:linear-gradient(#2c180e66,#e69f6626),url(alpine/alpine.webp)}
  .player{width:96%;right:2%;bottom:-1%}
  .browse{left:2.4%;right:2.4%}
  .browse button{width:clamp(44px,10.5vw,56px);background:#190d09a6}
