@@ -221,7 +221,11 @@ function endDrag(e){
  aimAt(old.origin+(Math.abs(dx)>=old.unit*.25?Math.sign(dx):0))
 }
 rack.onpointerup=rack.onpointercancel=rack.onlostpointercapture=endDrag;
-rack.oncontextmenu=e=>e.preventDefault();
+// Keep native keyboard focus visible, without painting a focus ring on a
+// record touched or dragged by hand. This also covers focus after ejection.
+listen.addEventListener('pointerdown',()=>listen.classList.add('pointer-input'),true);
+document.addEventListener('keydown',()=>listen.classList.remove('pointer-input'),true);
+$('.scene').oncontextmenu=e=>e.preventDefault();
 function endHold(){clearTimeout(hold);hold=null}
 all('[data-skip]').forEach(button=>{
  const step=Number(button.dataset.skip);
@@ -487,12 +491,7 @@ function setAudio(state,problem=''){
  const offline=state==='error'&&guestMode();
  const notice=$('#playHint');
  notice.textContent=!enabled?'No preview · Search Spotify or use your files':offline?'Spotify unavailable · Try Play again':'';
- notice.hidden=!notice.textContent&&state!=='tap';
- if(state==='tap'){
-   const retry=el('button','play-retry');
-   retry.textContent='Tap to play Spotify';retry.onclick=toggleAudio;
-   notice.replaceChildren(retry)
- }
+ notice.hidden=!notice.textContent;
  const find=$('#findAlbum');
  find.hidden=enabled&&!offline;
  find.href=offline?currentTrack().stream:searchURL(rec);
@@ -503,9 +502,8 @@ function setAudio(state,problem=''){
  if(!enabled){
    lp.setAttribute('aria-label','Vinyl record');lp.setAttribute('aria-pressed','false');
    hint.textContent='No matching Spotify album for this edition.';
-   hint.classList.remove('alert');listen.classList.remove('needs-tap');motor(false);return
+   hint.classList.remove('alert');motor(false);return
  }
- listen.classList.toggle('needs-tap',state==='tap');
  const running=canPause();
  const label=running?'Pause':state==='paused'?'Resume':state==='ended'?'Replay':'Play';
  playButton.lastElementChild.textContent=playButton.disabled?'Cueing…':label;playButton.dataset.on=String(running);
@@ -685,7 +683,6 @@ function finishScrub(commit){
 }
 lp.onpointerup=e=>{if(scrub?.id===e.pointerId)finishScrub(true)};
 lp.onpointercancel=lp.onlostpointercapture=e=>{if(scrub?.id===e.pointerId)finishScrub(false)};
-lp.oncontextmenu=e=>{if(scrub)e.preventDefault()};
 window.addEventListener('blur',()=>finishScrub(false));
 function showPick(){
  Array.from(list.children).forEach((li,i)=>li.firstChild.setAttribute('aria-current',String(i===pick)));
@@ -922,7 +919,7 @@ async function leaveDeck(noHistory=false){
  if(!noHistory)history.replaceState(null,'',location.pathname+location.search);
  mode='room';setPlacing(true);refreshAccount();
  $('#motor').hidden=true;$('#findAlbum').hidden=true;$('#playHint').hidden=true;
- listen.classList.remove('needs-tap');listen.classList.remove('search-only');
+ listen.classList.remove('search-only');
  if(returning){
   await delay(350);if(token!==session)return;
   if(active===deckID)await transfer(true);

@@ -22,26 +22,21 @@ async function test(browser,mode){
        if(!isPaused&&position>0)window.played=true;
        window.state=[isPaused,position,duration]
      });
-     document.querySelector('button').onclick=()=>{
+     document.querySelector('button').addEventListener(mode.split('-')[0],()=>{
        let begin=performance.now();
        const go=()=>{console.log('MEDIA play at '+Math.round(performance.now()-begin)+'ms');c.play()};
-       if(mode.includes('pause'))c.pause();
-       if(mode.includes('audio'))new AudioContext().resume();
-       if(mode.includes('load'))c.loadEntity('spotify:album:0l8zYqoUeBYg47Gmevq9HZ');
-       if(mode==='direct')go();
-       else if(mode.includes('anim'))document.querySelector('button').animate([{opacity:1},{opacity:.8}],2500).finished.then(go);
-       else setTimeout(go,mode==='short'?900:2500)
-     };
+       setTimeout(go,Number(mode.split('-')[1]))
+     });
    });
    const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';document.head.appendChild(s)
  },mode);
  await page.waitForFunction(()=>window.ok,null,{timeout:16000});
  await page.locator('button').tap();
- await page.waitForTimeout(5400);
+ await page.waitForTimeout(3500);
  log('playback',JSON.stringify(await page.evaluate(()=>[window.played,window.state])));
  }catch(e){log('failure',e.message.slice(0,130))}finally{await page.close()}
 }
 (async()=>{
  const browser=await webkit.launch();
- try{for(const group of [['timer','pause','anim'],['audio','load','track'],['pause-anim','short','direct']])await Promise.all(group.map(mode=>test(browser,mode)))}finally{await browser.close()}
+ try{for(const group of [['pointerup-850','touchend-850','click-850'],['pointerup-970','touchend-970','click-970']])await Promise.all(group.map(mode=>test(browser,mode)))}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
