@@ -378,7 +378,7 @@ function preparePreview(){
    player.panel.inert=true;
    player.select(r.sides[0][0],touchApple&&!r.byTrack?r:null);
  }
- if(mode==='room'&&preview===-1&&!guest.uri)preparePlayer();
+ if(mode==='room'&&!guest.api&&!location.hash)preparePlayer();
  else previewTimer=setTimeout(preparePlayer,250)
 }
 let advanceTask,cue=null,shelfStart=false,scrub=null,ignoreVinylClick=false;

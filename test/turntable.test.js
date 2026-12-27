@@ -69,7 +69,6 @@ async function turntable({ flight = false, webkit = false, reduced = false, link
     if (ready) emit('ready', { playingURI: options.uri });
   } });
   if (webkit && !link) {
-
     assert.deepEqual(commands, ['mount'], 'browsing can prepare the player but must not play it');
   }
   const transitions = [];

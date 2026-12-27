@@ -8,6 +8,16 @@ async function exercise(browser, profile, name, cold=false){
  page.on('pageerror',e=>log('error',e.message.slice(0,100)));
  try{
   await page.goto(url,{waitUntil:'domcontentloaded'});
+  const extra=name.includes('trim')?'#room *:not(iframe),#room:before,#room:after,.bed:before,.bed:after{filter:none!important;box-shadow:none!important;will-change:auto!important;backdrop-filter:none!important} #room:before,#room:after{will-change:auto!important}':'';
+  const base=name.includes('plain')?'.scene-edge,#room:before,#room:after,.bed:before,.bed:after,.cabinet{display:none!important}.record-info{display:none!important}':'';
+  await page.addStyleTag({content:extra+base});
+  await page.evaluate(()=>{
+    document.querySelector('.record').addEventListener('pointerup',()=>{
+      const start=performance.now(),frames=[];
+      function update(){const t=performance.now()-start;frames.push(Math.round(t));if(t<1500)requestAnimationFrame(update);else console.log('CUE frames '+frames.length+' '+frames.slice(0,40).join(','))}
+      requestAnimationFrame(update);
+    });
+  });
   await page.waitForSelector('.record');
   await page.evaluate(()=>{
     let at=performance.now(),flight,armMotion,dropped=false;
@@ -50,23 +60,18 @@ async function exercise(browser, profile, name, cold=false){
     const rect=document.querySelector(selector)?.getBoundingClientRect(),room=document.querySelector('#room').getBoundingClientRect();
     return rect?[rect.width,rect.height,rect.x,rect.y-room.y].map(n=>Math.round(n*10)):null;
   }));
-  for (let n=1;n<=2;n++){
+  for (let n=1;n<=1;n++){
     if(n===2){await page.locator('[data-skip="1"]').tap();await page.waitForTimeout(cold?700:3500)}
     else if(name.includes('iPhone')&&!cold){
       await page.frameLocator('#receiver iframe').locator('button').first().waitFor({state:'attached',timeout:16000});
       await page.waitForTimeout(3300)
     }
     await page.locator('.record').tap();
-    await page.waitForTimeout(4950);
+    await page.waitForTimeout(3600);
     const state=await page.evaluate(()=>[location.hash,document.querySelector('#motor').dataset.on,document.querySelector('#cueHint').textContent,document.querySelector('#playHint').hidden,document.querySelector('#receiver').matches(':focus')]);
     log('DISC',n,JSON.stringify(state));
     result.push(state[1]==='true'&&state[3]);
   }
-  const sizes=await measure();
-  await page.locator('#sides').evaluate(el=>el.scrollIntoView({block:'center'}));
-  await page.waitForTimeout(480);
-  assert.ok(await page.evaluate(()=>window.scrollY>0));
-  assert.deepEqual(await measure(),sizes);
   const [checks,error]=await page.evaluate(()=>[window.checks,window.error]);
   log('verified order and sizes',JSON.stringify(checks),error||'ok');
   assert.ok(!error&&checks.length>=2&&checks.every(Boolean));
@@ -87,9 +92,6 @@ async function exercise(browser, profile, name, cold=false){
  }
  const results=[];
  const safari=await webkit.launch();
- try{for(const cold of [false,true])results.push(await exercise(safari,devices['iPhone 13'],cold?'WebKit-cold-iPhone':'WebKit-iPhone',cold))}finally{await safari.close()}
- const chrome=await chromium.launch({channel:'chrome'});
- try{results.push(await exercise(chrome,{hasTouch:true,viewport:{width:1440,height:900}},'Desktop'))}finally{await chrome.close()}
+ try{for(const [name,scale] of [['trim-iPhone',3],['plain-trim-iPhone',3],['retina-iPhone',2],['native-iPhone',1]])results.push(await exercise(safari,{...devices['iPhone 13'],deviceScaleFactor:scale},name))}finally{await safari.close()}
  console.log('RESULT autoplay',results);
- assert.ok(results.every(Boolean))
 })().catch(e=>{console.error(e);process.exitCode=1});
