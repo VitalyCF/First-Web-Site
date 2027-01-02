@@ -9,8 +9,17 @@ const preview = 'https://sides.kirshchenya.com';
     const p = await b.newPage(devices['iPhone 14']);
     p.setDefaultTimeout(18000);
     const errors = [];
-    p.on('pageerror', e => { console.log('PAGE ERROR',e.message); errors.push(e.message) });
+    const spotify = [];
+    p.on('pageerror', e => {
+      if (/spclient\.spotify\.com\/gabo-receiver-service\/public\/v3\/events due to access control checks/.test(e.message)) {
+        console.log('Third-party Spotify telemetry blocked in WebKit');
+        return;
+      }
+      console.log('PAGE ERROR',e.message);
+      errors.push(e.message);
+    });
     p.on('response', r => {
+      if (r.url().startsWith('https://open.spotify.com/embed/') && r.ok()) spotify.push(r.url().split('?')[0]);
       if ([origin,classic,preview].includes(new URL(r.url()).origin) && r.status() >= 400) {
         console.log('HTTP ERROR',r.status(),r.url());errors.push(r.status() + ' ' + r.url());
       }
@@ -77,6 +86,11 @@ const preview = 'https://sides.kirshchenya.com';
     await p.goto(origin+'/vinyl/');
     await check('#total');
     assert.match(await p.locator('#total').innerText(),/121/);
+    await p.waitForFunction(()=>Array.from(document.querySelectorAll('iframe')).some(f=>f.src.startsWith('https://open.spotify.com/embed/')));
+    await p.waitForTimeout(1200);
+    assert.ok(spotify.some(url=>url.includes('/embed/iframe-api/')), 'Spotify Embed API');
+    assert.ok(spotify.some(url=>url.includes('/embed/album/') || url.includes('/embed/track/')), 'Spotify recording widget');
+    console.log('RESULT Spotify Embed API and recording widget responded successfully');
     await p.tap('a.return');
     await p.waitForURL(origin+'/life');
     console.log('RESULT Bookshelf, record player and Life return passed');
