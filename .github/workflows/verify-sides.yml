@@ -1,0 +1,24 @@
+name: Verify the published CV on mobile WebKit
+on:
+  push:
+    branches: [sides/verify-7cbae0f]
+    paths: ['.github/workflows/verify-sides.yml', 'verify-sides.cjs']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Prepare WebKit
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-save playwright-core@1.58.2
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright-core" install --with-deps webkit
+      - name: Test the public CV on an iPhone viewport
+        run: NODE_PATH="$RUNNER_TEMP/qa/node_modules" node verify-sides.cjs
