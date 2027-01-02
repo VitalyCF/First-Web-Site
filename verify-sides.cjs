@@ -7,7 +7,23 @@ const origin = 'https://sides.kirshchenya.com';
     const page = await browser.newPage(devices['iPhone 14']);
     page.setDefaultTimeout(15000);
     const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('pageerror', (e) => {
+      console.log('DIAGNOSTIC',new URL(page.url()).pathname,e.message.slice(0,200));
+      errors.push(e.message);
+    });
+    page.on('requestfailed', (req) => {
+      const host = new URL(req.url()).hostname;
+      if (host.endsWith('.spotify.com')) {
+        console.log('DIAGNOSTIC network',host,new URL(req.frame().url()).hostname,req.failure()?.errorText?.slice(0,200));
+      }
+    });
+    page.on('response', (response) => {
+      const url = new URL(response.url());
+      if (url.hostname==='apresolve.spotify.com' ||
+        (url.hostname==='open.spotify.com' && response.request().resourceType()==='document')) {
+        console.log('DIAGNOSTIC response',url.hostname,response.status(),response.headers()['access-control-allow-origin']);
+      }
+    });
     page.on('response', (resp) => {
       if (resp.url().startsWith(origin) && resp.status() >= 400) errors.push(resp.status() + ' ' + resp.url());
     });
@@ -81,6 +97,8 @@ const origin = 'https://sides.kirshchenya.com';
     await page.tap('.sd-select [data-side="B"]');
     await page.tap('.sd-tracks a[href="/vinyl/"]');
     await page.waitForFunction(() => document.querySelector('#total')?.textContent === '121');
+    await page.waitForTimeout(5000);
+    console.log('RESULT vinyl room ready',await page.locator('#total').innerText(),page.frames().map(f=>new URL(f.url()).hostname));
     await page.tap('a.return');
     await page.waitForURL(origin + '/life');
     await page.tap('.sd-index');
