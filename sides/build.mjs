@@ -49,6 +49,7 @@ const wave = heights
 
 const markup = read('main.html')
   .replace('<!-- work print -->', () => read('work.svg'))
+  .replace('<!-- life stickers -->', () => read('life.svg'))
   .replace('<!-- dog -->', () => read('fly.svg'))
   .replace('<!-- wave -->', wave)
   .replace('<!-- label-A -->', label('A'))
