@@ -34,6 +34,22 @@ test('both sides contain the full portfolio, photos and links', async () => {
   assert.match(photos.fly.alt, /golden retriever/);
 });
 
+test('CV summaries keep the original role, employer and dates separate from the full description', async () => {
+  const {
+    data: { cv },
+  } = await loadContent({ live: false });
+  assert.equal(cv[0].date, 'Current role');
+  assert.equal(cv[1].title, 'Senior Territory Account Executive');
+  assert.equal(cv[1].company, 'Cloudflare · Amsterdam');
+  assert.equal(cv[1].date, 'Sep 2022 – Jan 2026');
+  assert.match(cv[1].html, /Million Dollar Award/);
+  assert.match(cv.at(-1).company, /Information systems & business informatics/);
+  for (const role of cv) {
+    assert.ok(role.company && role.date && role.html.includes('<p>'));
+    assert.ok(!role.html.includes(role.date));
+  }
+});
+
 test('public sync reads the four published pages and sanitizes editorial HTML', async (t) => {
   const mock = t.mock.method(globalThis, 'fetch', async (url, opts) => {
     const { origin, pathname } = new URL(url);

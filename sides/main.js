@@ -61,7 +61,10 @@ function mountSides(root, { data, photos, intro: about, records }) {
   };
   const entries = new Map();
   for (const [group, items] of Object.entries(data)) {
-    items.forEach((v, n) => entries.set(v.id, { ...v, group, n, text: plain(v.html) }));
+    items.forEach((v, n) => {
+      const text = [v.company, v.date, plain(v.html)].filter(Boolean).join(' ');
+      entries.set(v.id, { ...v, group, n, text });
+    });
   }
   const title = (id) => (Object.hasOwn(groups, id) ? groups[id] : entries.get(id)?.title);
   const legal = (id) => Object.hasOwn(groups, id) || entries.has(id);
@@ -404,14 +407,41 @@ function mountSides(root, { data, photos, intro: about, records }) {
     );
     body.append(top);
     for (const role of data.cv) {
-      const section = make('section', 'sd-job');
-      section.append(make('h3', '', role.title), articleBody(role.html));
-      body.append(section);
+      const job = make('details', 'sd-job');
+      const summary = make('summary');
+      const heading = make('h3');
+      heading.append(
+        make('span', 'sd-job-date', role.date),
+        make('span', 'sd-job-title', role.title),
+        make('span', 'sd-job-company', role.company),
+      );
+      summary.append(heading);
+      job.append(summary, articleBody(role.html));
+      body.append(job);
     }
     const print = btn('sd-light', 'Print / Save PDF');
     print.onclick = () => window.print();
     get('.sd-headtools').append(print);
     row(body, 'A4', groups.awards, 'awards');
+
+    // Print every role, then restore the reader's selection, even on cancel.
+    const folded = new Set();
+    function beforePrint() {
+      for (const job of body.querySelectorAll('.sd-job:not([open])')) {
+        folded.add(job);
+        job.open = true;
+      }
+    }
+    function afterPrint() {
+      for (const job of folded) job.open = false;
+      folded.clear();
+    }
+    window.addEventListener('beforeprint', beforePrint);
+    window.addEventListener('afterprint', afterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', beforePrint);
+      window.removeEventListener('afterprint', afterPrint);
+    };
   }
   function recognition(body) {
     data.awards.forEach(({ title, html }, i) => {
@@ -499,6 +529,9 @@ function mountSides(root, { data, photos, intro: about, records }) {
       if (caption) fig.append(make('figcaption', '', caption));
       body.append(fig);
     }
+    if (entry.group === 'cv') {
+      body.append(make('p', 'sd-job-meta', [entry.company, entry.date].filter(Boolean).join(' · ')));
+    }
     body.append(articleBody(entry.html));
     if (['music', 'anna'].includes(page)) row(body, 'B3', groups.vinyl, 'vinyl');
     if (page === 'music') row(body, 'B4', groups.books, 'books');
@@ -537,7 +570,7 @@ function mountSides(root, { data, photos, intro: about, records }) {
     } else if (page === 'journal') {
       cleanup = mountJournal(body, tools, { stories: data.journal, photos, row, articleBody });
     } else if (page === 'horizon') cleanup = mountLab(body, tools);
-    else if (page === 'cv') resume(body);
+    else if (page === 'cv') cleanup = resume(body);
     else if (page === 'awards') recognition(body);
     else if (data[page]) listing(body, data[page]);
     else story(body, current);

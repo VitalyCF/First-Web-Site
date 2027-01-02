@@ -115,10 +115,10 @@ function stories(document, name, photos) {
 function experience(role) {
   const summary = first(role, 'summary');
   const title = text(first(summary, 'strong'));
-  const company = dom.getInnerHTML(first(summary, 'small'));
-  const date = dom.getInnerHTML(byClass(summary, 'date'));
+  const company = text(first(summary, 'small'));
+  const date = text(byClass(summary, 'date'));
   const body = dom.getInnerHTML(byClass(role, 'detail'));
-  return { id: slug(title), title, html: prose(`<p><strong>${company}</strong><br>${date}</p>${body}`) };
+  return { id: slug(title), title, company, date, html: prose(body) };
 }
 
 // The AE paragraph is the only published source for the three awards.

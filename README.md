@@ -1,6 +1,6 @@
 # kirshchenya.com
 
-The personal portfolio runs on Astro, EmDash and Cloudflare Workers. Open `/admin` to edit Home, Experience, Work Journal, Projects and Outside Work. Published entries are imported on the next production build. The Experience display order is ascending, with the first role expanded. The three editorial sections show recent publications first and support the original fragment links.
+The personal portfolio runs on Astro, EmDash and Cloudflare Workers. Open `/admin` to edit Home, Experience, Work Journal, Projects and Outside Work. Published entries are imported on the next production build. Experience entries are ordered by ascending position. On `/cv` they start collapsed and expand independently. Printing and saving as PDF include every entry. The three editorial sections show recent publications first and support the original fragment links.
 
 ## Deploying
 
