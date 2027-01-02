@@ -14,12 +14,16 @@ async function request(path, { status = 200, method = 'GET', attempts = 3 } = {}
       return response;
     } catch (error) {
       if (n === attempts) throw new Error('Public preview check failed for ' + path, { cause: error });
-      await delay(Math.min(n * 2000, 12000));
+      const pause = Math.min(n * 2000, 12000);
+      console.warn('Retrying', origin + path, 'in', pause / 1000, 'seconds.', error.cause?.code || error.message);
+      await delay(pause);
     }
   }
 }
 
-const home = await request('/', { attempts: 12 });
+// The deploy runner can still have a negative DNS answer from the initial
+// hostname check. Give the first HTTPS request a longer window than assets.
+const home = await request('/', { attempts: 26 });
 assert.equal(home.headers.get('x-portfolio-preview'), 'sides');
 assert.match(home.headers.get('x-robots-tag') ?? '', /noindex/);
 const html = await home.text();
