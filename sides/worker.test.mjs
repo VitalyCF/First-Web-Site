@@ -140,3 +140,26 @@ test('the classic host serves only read-only snapshots and their assets', async 
     assert.equal((await request('/life', host, method)).status, 405);
   }
 });
+
+test('desktop and Apple icon probes resolve only on the portfolio and leave the classic mark intact', async () => {
+  const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
+  assert.ok(config.assets.run_worker_first.includes('/favicon.svg'));
+  for (const [path, name] of [
+    ['/favicon.ico', 'vk.ico'],
+    ['/favicon.svg', 'vk.svg'],
+    ['/apple-touch-icon.png', 'vk-180.png'],
+    ['/apple-touch-icon-precomposed.png', 'vk-180.png'],
+    ['/site.webmanifest', 'site.webmanifest'],
+  ]) {
+    const target = '/sides-media/art/icons/' + name;
+    assert.equal(await (await request(path)).text(), target);
+    await request(path, host, 'HEAD');
+    assert.equal(assetRequests.at(-1).method, 'HEAD');
+    assert.equal((await request(path, host, 'POST')).status, 405);
+    assert.equal(await (await request(target)).text(), target);
+    assert.equal((await request(target, classicHost)).status, 404);
+    assert.equal((await request(target, 'goals.kirshchenya.com')).status, 404);
+  }
+  assert.equal(await (await request('/favicon.svg', classicHost)).text(), '/favicon.svg');
+  assert.equal(request('/apple-touch-icon.png', 'goals.kirshchenya.com'), undefined);
+});

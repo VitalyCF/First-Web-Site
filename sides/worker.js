@@ -1,5 +1,6 @@
 import { classicHost, host, previewHost, route } from './routes.js';
 import { classicFiles } from './classic.js';
+import { iconAliases } from './icons.js';
 import { booksApi } from './books-api.js';
 import { labApi } from './lab-api.js';
 import media from '../src/worker.js';
@@ -72,8 +73,14 @@ export function portfolioResponse(url, request, env, ctx) {
     url.protocol = 'https:';
     return Response.redirect(url, 308);
   }
+  if (main && iconAliases.has(path)) {
+    if (!read) return readOnly();
+    const target = new URL(iconAliases.get(path), url);
+    return env.ASSETS.fetch(new Request(target, request));
+  }
+  if (path === '/favicon.svg') return env.ASSETS.fetch(request);
   if (path === '/sides-media' || path.startsWith('/sides-media/')) {
-    if (!main || !/\.(css|js|webp|ttf|woff2|svg|txt)$/.test(path)) return missing();
+    if (!main || !/\.(css|js|webp|ttf|woff2|svg|txt|png|ico|webmanifest)$/.test(path)) return missing();
     return read ? env.ASSETS.fetch(request) : readOnly();
   }
   if (classicFiles.has(path)) {

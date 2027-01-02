@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Vitaly Kirshchenya</title>
+  <defs>
+    <linearGradient id="sleeve" x2=".35" y2="1">
+      <stop stop-color="#ff7836"/>
+      <stop offset="1" stop-color="#f8370d"/>
+    </linearGradient>
+    <linearGradient id="vinyl" x2="1" y2="1">
+      <stop stop-color="#595657"/>
+      <stop offset=".32" stop-color="#171517"/>
+      <stop offset=".68" stop-color="#0e0d0e"/>
+      <stop offset="1" stop-color="#544f50"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#sleeve)"/>
+  <circle cx="32" cy="32" r="28" fill="url(#vinyl)"/>
+  <g transform="rotate(-10 32 32)">
+    <path d="M10 22h6.6l3.9 13 4.1-13h6.1L23 42h-6zM35 22h6v7.9l5.5-7.9h7.1l-7.4 9.5L54 42h-7.6L41 34v8h-6z" fill="#fff1d2"/>
+    <circle cx="31.6" cy="32" r="1.85" fill="#ff571e"/>
+  </g>
+</svg>

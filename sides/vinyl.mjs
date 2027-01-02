@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { iconHead } from './icons.js';
 
 // Keep the room's viewport calculations, catalog, audio and #record/<key> router
 // intact. Only the surrounding portfolio navigation changes on the portfolio.
@@ -66,13 +67,13 @@ export function buildVinyl(outDir) {
       '<meta name="theme-color" content="#f7f6f2">',
       '<meta name="theme-color" content="#faf1e3">',
     )
-    .replace('href="/favicon.svg"', 'href="record.svg"')
+    .replace('<link rel="icon" href="/favicon.svg">', iconHead)
     .replace('href="/styles.css"', 'href="/sides-media/vinyl.css"')
     .replace('<script src="/script.js"></script>', '')
     .replace(/<header class="mast">[\s\S]*?<\/header>/, header)
     .replace('class="home-link" href="/"', 'class="home-link" href="/life"')
     .replace('</svg>Home</a>', '</svg>Side B</a>');
-  if (!html.includes(header) || html.includes('/script.js') || html.includes('/styles.css')) {
+  if (!html.includes(iconHead) || !html.includes(header) || html.includes('/script.js') || html.includes('/styles.css')) {
     throw new Error('Review the portfolio navigation in public/vinyl/index.html');
   }
   mkdirSync(outDir, { recursive: true });

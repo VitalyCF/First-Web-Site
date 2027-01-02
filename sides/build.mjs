@@ -6,6 +6,7 @@ import { tasks, hypothesis, criterion } from './lab-data.js';
 import { sourcePages, classicAssets } from './source.mjs';
 import { loadContent } from './content.mjs';
 import { buildVinyl } from './vinyl.mjs';
+import { iconHead } from './icons.js';
 
 const base = fileURLToPath(new URL('.', import.meta.url));
 const read = (name) => readFileSync(join(base, name), 'utf8');
@@ -111,7 +112,7 @@ const portfolio = `<!doctype html>
 <meta property="og:title" content="Vitaly Kirshchenya — Side A / Side B">
 <meta name="theme-color" content="#f8f7f3">
 <meta name="description" content="Work, projects, stories and records from Vitaly Kirshchenya in Amsterdam.">
-<link rel="icon" href="/vinyl/record.svg">
+${iconHead}
 <link rel="preload" href="/sides-media/art/Inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/sides-media/sides.css">
 <script type="module" src="/sides-media/${basename(script.path)}"></script>

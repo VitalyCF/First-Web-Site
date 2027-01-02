@@ -30,6 +30,7 @@
       "/api/kurs/*",
       "/vinyl",
       "/vinyl/",
+      "/favicon.svg",
       "/styles.css",
       "/script.js",
       "/carousel.js",

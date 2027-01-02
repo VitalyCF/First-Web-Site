@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
+import { iconHead } from './icons.js';
 import { host, previewHost, classicHost } from './routes.js';
 import media from '../media.json' with { type: 'json' };
 
@@ -77,7 +78,25 @@ assert.equal(owner, false);
 const room = await request('/vinyl');
 assert.equal(new URL(room.url).pathname, '/vinyl/');
 assert.equal(room.headers.get('x-portfolio'), 'sides');
-assert.ok((await room.text()).includes('href="/life"'));
+const roomHtml = await room.text();
+assert.ok(roomHtml.includes('href="/life"'));
+for (const page of [html, roomHtml, await (await request('/horizon')).text()]) {
+  assert.ok(page.includes(iconHead), 'Check the installed icon links');
+}
+const manifest = await (await request('/site.webmanifest')).json();
+assert.ok(manifest.icons.some((icon) => icon.purpose === 'maskable'));
+for (const { src, sizes } of [
+  ...manifest.icons,
+  { src: '/apple-touch-icon.png', sizes: '180x180' },
+  { src: '/sides-media/art/icons/vk-32.png', sizes: '32x32' },
+]) {
+  const response = await request(src);
+  assert.match(response.headers.get('content-type'), /^image\/png/);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  assert.equal(bytes.readUInt32BE(0), 0x89504e47);
+  assert.equal(bytes.readUInt32BE(16) + 'x' + bytes.readUInt32BE(20), sizes);
+}
+assert.equal(Buffer.from(await (await request('/favicon.ico')).arrayBuffer()).readUInt16LE(2), 1);
 for (const path of [
   script,
   '/sides-media/sides.css',
