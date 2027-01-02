@@ -1,5 +1,6 @@
 import handler, { PluginBridge } from '@emdash-cms/cloudflare/worker';
 import media from './worker.js';
+import { previewResponse } from '../sides/worker.js';
 import home from './content/index.html?raw';
 import projects from './content/projects.html?raw';
 import notes from './content/work-notes.html?raw';
@@ -25,6 +26,8 @@ export default {
   ...handler,
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const preview = previewResponse(url, request, env, ctx);
+    if (preview) return preview;
     if (url.hostname === 'goals.kirshchenya.com') return goalsFetch(request, env);
     const path = url.pathname;
     if (path.startsWith('/api/kurs/')) return new Response('Not found', {status:404});

@@ -1,0 +1,86 @@
+<div id="vk-sides" data-side="A" lang="en">
+  <svg class="sd-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <symbol id="sd-vk" viewBox="0 0 62 35">
+        <path d="M0 1h10.3l7.2 21.3L24.6 1h10.5L22.4 34h-10zM37.1 1h9.5v13L54.5 1h11L54 16.8 66.6 34h-12l-8-13.2V34h-9.5z" fill="currentColor" transform="scale(.913 1)"/>
+      </symbol>
+      <symbol id="sd-arrow" viewBox="0 0 24 24">
+        <path d="M3 12h17M13 5l7 7-7 7" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="sd-out" viewBox="0 0 24 24">
+        <path d="M5 19 19 5M5 5h14v14" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="sd-flip" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65">
+          <path d="M7.8 3.8C4 5.2 2 9.5 3.3 14.1c.7 2.4 2.5 4.5 4.7 5.5M2.8 20.1l5.5-.2-1.6-5M16.2 20.2c3.8-1.4 5.8-5.7 4.5-10.3-.7-2.4-2.5-4.5-4.7-5.5M21.2 3.9l-5.5.2 1.6 5"/>
+          <path d="M12 2v20" stroke-dasharray="1 3.2" stroke-width="1.35"/>
+        </g>
+      </symbol>
+      <symbol id="sd-globe" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="1.45">
+          <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/>
+          <path d="M2 12h20M4.6 5.4Q12 10 19.4 5.4M4.6 18.6Q12 14 19.4 18.6"/>
+        </g>
+      </symbol>
+      <symbol id="sd-play" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1Z" fill="currentColor"/></symbol>
+      <symbol id="sd-pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zM14 4h5v16h-5z" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+  <div class="sd-shell">
+    <header class="sd-nav">
+      <button class="sd-logo" aria-label="Vitaly Kirshchenya, home" data-go="home">
+        <svg aria-hidden="true"><use href="#sd-vk"/></svg>
+      </button>
+      <nav class="sd-select" aria-label="Record side">
+        <button data-side="A" aria-pressed="true" aria-label="Side A, Work"><span>A</span>Work</button>
+        <button data-side="B" aria-pressed="false" aria-label="Side B, Life"><span>B</span>Life</button>
+      </nav>
+      <div class="sd-utils">
+        <a class="sd-network" href="https://nl.linkedin.com/in/vkirshch" target="_blank" rel="noopener noreferrer">LinkedIn<svg aria-hidden="true"><use href="#sd-out"/></svg></a>
+        <button class="sd-index" data-go="index" aria-label="Index and search" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M2 8.5h20M2 15.5h20"/></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="sd-home">
+        <div class="sd-intro">
+          <h1>Vitaly<br>Kirshchenya<span>.</span></h1>
+          <p></p>
+        </div>
+        <div class="sd-table">
+          <div class="sd-perspective">
+            <button type="button" class="sd-record" aria-label="Flip record to Side B">
+              <span class="sd-turn" aria-hidden="true">
+                <span class="sd-rim"></span>
+                <span class="sd-face sd-black">
+                  <canvas width="1200" height="1200"></canvas><span class="sd-groove"></span>
+                  <span class="sd-spin"><!-- label-A --></span>
+                </span>
+                <span class="sd-face sd-colour">
+                  <span class="sd-spin"><img src="/sides-media/art/b.webp" draggable="false" alt=""></span>
+                  <canvas width="1200" height="1200"></canvas><span class="sd-groove"></span>
+                  <span class="sd-spin"><!-- label-B --></span>
+                </span>
+              </span>
+            </button>
+          </div>
+          <button type="button" class="sd-flip"><svg aria-hidden="true"><use href="#sd-flip"/></svg>Flip record</button>
+        </div>
+        <nav class="sd-tracks" aria-label="Side A tracks"></nav>
+      </div>
+      <div class="sd-reader" hidden></div>
+    </main>
+    <footer>
+      <button class="sd-dog" aria-label="See through Fly’s eyes" hidden><!-- dog --></button>
+      <button type="button" class="sd-sound" aria-pressed="false">
+        <span class="sd-play"><svg aria-hidden="true"><use href="#sd-play"/></svg></span>
+        <span class="sd-now">Play Side A</span>
+        <span class="sd-wave" aria-hidden="true"><!-- wave --></span>
+      </button>
+      <span class="sd-location"><svg aria-hidden="true"><use href="#sd-globe"/></svg>Amsterdam, NL <time></time></span>
+      <span class="sd-catalog">33⅓ RPM <svg aria-hidden="true" viewBox="0 0 34 21"><g stroke="currentColor" stroke-width="1.45" fill="none"><circle cx="10.5" cy="10.5" r="9"/><circle cx="23.5" cy="10.5" r="9"/></g></svg> Stereo</span>
+    </footer>
+    <div role="status" aria-live="polite" class="sd-status"></div>
+  </div>
+</div>

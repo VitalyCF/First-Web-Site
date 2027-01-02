@@ -9,13 +9,14 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "test": "node --test test/*.test.js",
+    "test": "node --test test/*.test.js sides/*.test.mjs",
     "build": "astro build",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "node sides/preflight.mjs && SIDES_LIVE=auto npm run build && wrangler deploy",
     "check:bundle": "npm run build && wrangler deploy --dry-run",
-    "postdeploy": "node scripts/migrate-editorial.js && npm run check:live",
+    "postdeploy": "node scripts/migrate-editorial.js && npm run check:live && npm run check:sides",
     "check:live": "node scripts/check-live.js",
-    "prebuild": "node scripts/build-goals.mjs"
+    "prebuild": "node scripts/build-goals.mjs && node sides/build.mjs",
+    "check:sides": "node sides/check-live.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.3.1",
@@ -31,6 +32,8 @@
     "@astrojs/check": "^0.9.10",
     "@cloudflare/workers-types": "^5.20260820.1",
     "esbuild": "0.28.2",
+    "htmlparser2": "12.0.0",
+    "sanitize-html": "2.18.2",
     "wrangler": "^4.125.0"
   }
 }

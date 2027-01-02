@@ -10,3 +10,4 @@ dist/
 .astro/
 
 public/goals-media/build/
+public/sides-media/

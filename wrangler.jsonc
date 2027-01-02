@@ -10,6 +10,10 @@
       "custom_domain": true
     },
     {
+      "pattern": "sides.kirshchenya.com",
+      "custom_domain": true
+    },
+    {
       "pattern": "goals.kirshchenya.com",
       "custom_domain": true
     }
@@ -19,7 +23,12 @@
     "run_worker_first": [
       "/media/*",
       "/",
-      "/api/kurs/*"
+      "/api/kurs/*",
+      "/vinyl",
+      "/vinyl/",
+      "/vinyl/index.html",
+      "/sides-media",
+      "/sides-media/*"
     ]
   },
   "r2_buckets": [

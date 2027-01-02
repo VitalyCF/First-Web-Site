@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 162" role="img" aria-label="Fly, a cream golden retriever, walking">
+<style>
+.flyJoint{animation:1.28s var(--fly-offset,0s) infinite linear}
+.flyF0{animation-name:flyF0}@keyframes flyF0{0%,100%{transform:rotate(1deg)}15%{transform:rotate(16deg)}90%{transform:rotate(18deg)}30%{transform:rotate(27deg)}45%{transform:rotate(34deg)}58%{transform:rotate(37deg)}78%{transform:rotate(47deg)}68%{transform:rotate(55deg)}}
+.flyF1{animation-name:flyF1}@keyframes flyF1{0%,58%,100%{transform:rotate(-38deg)}15%{transform:rotate(-49deg)}30%{transform:rotate(-52deg)}45%{transform:rotate(-48deg)}68%{transform:rotate(-73deg)}78%{transform:rotate(-85deg)}90%{transform:rotate(-68deg)}}
+.flyF2{animation-name:flyF2}@keyframes flyF2{58%{transform:rotate(6deg)}45%{transform:rotate(14deg)}30%{transform:rotate(25deg)}15%{transform:rotate(33deg)}0%,100%{transform:rotate(37deg)}90%{transform:rotate(57deg)}68%{transform:rotate(64deg)}78%{transform:rotate(86deg)}}
+.flyH0{animation-name:flyH0}@keyframes flyH0{0%,100%{transform:rotate(-52deg)}15%{transform:rotate(-47deg)}30%{transform:rotate(-39deg)}45%{transform:rotate(-29deg)}58%{transform:rotate(-20deg)}68%{transform:rotate(-28deg)}78%{transform:rotate(-57deg)}90%{transform:rotate(-66deg)}}
+.flyH1{animation-name:flyH1}@keyframes flyH1{0%,100%{transform:rotate(68deg)}58%{transform:rotate(73deg)}15%{transform:rotate(77deg)}45%{transform:rotate(79deg)}30%{transform:rotate(81deg)}68%{transform:rotate(83deg)}90%{transform:rotate(88deg)}78%{transform:rotate(102deg)}}
+.flyH2{animation-name:flyH2}@keyframes flyH2{0%,100%{transform:rotate(-36deg)}15%{transform:rotate(-42deg)}30%{transform:rotate(-45deg)}45%{transform:rotate(-43deg)}58%{transform:rotate(-35deg)}68%,90%{transform:rotate(-22deg)}78%{transform:rotate(-16deg)}}
+.flyH3{animation-name:flyH3}@keyframes flyH3{30%{transform:rotate(3deg)}90%{transform:rotate(8deg)}78%{transform:rotate(10deg)}15%{transform:rotate(12deg)}0%,100%{transform:rotate(20deg)}45%,68%{transform:rotate(-7deg)}58%{transform:rotate(-13deg)}}
+.flyTail{transform-origin:83px 68px;animation:flyWag .62s infinite alternate ease-in-out}
+@keyframes flyWag{0%{transform:rotate(-8deg)}100%{transform:rotate(12deg)}}
+.flyBob{animation:flyBob .64s infinite ease-in-out}
+@keyframes flyBob{50%{transform:translateY(2px)}}
+.flyFace{transform-origin:199px 45px;animation:flyNod .64s infinite ease-in-out}
+@keyframes flyNod{50%{transform:rotate(2deg)}}
+.flyEar{transform-origin:213px 23px;animation:flyNod .32s -.2s infinite alternate ease-in-out}
+.flyTongue{transform-origin:245px 51px;animation:flyPant .51s infinite ease-in-out}
+@keyframes flyPant{50%{transform:rotate(-8deg) scaleY(.88)}}
+.flyEye{transform-origin:235px 27px;animation:flyBlink 5.1s infinite}
+@keyframes flyBlink{0%,44%,47%,100%{transform:scaleY(1)}45.5%{transform:scaleY(.08)}}
+.flyFar{filter:brightness(.81) sepia(.13)}
+@media(prefers-reduced-motion:reduce){.flyJoint,.flyTail,.flyBob,.flyFace,.flyEar,.flyTongue,.flyEye{animation-play-state:paused}}
+</style>
+<defs>
+<linearGradient id="flyFur" x2="0" y2="1">
+<stop stop-color="#fff7db"/><stop offset=".46" stop-color="#f7dda7"/><stop offset=".78" stop-color="#eabd80"/><stop offset="1" stop-color="#f9dda5"/>
+</linearGradient>
+<linearGradient id="flyLeg">
+<stop stop-color="#d8a56a"/><stop offset=".5" stop-color="#f6dca5"/><stop offset="1" stop-color="#fff0c8"/>
+</linearGradient>
+<linearGradient id="flyHoney" x2=".6" y2=".9">
+<stop stop-color="#f8d48d"/><stop offset=".5" stop-color="#db9a4e"/><stop offset="1" stop-color="#a95c32"/>
+</linearGradient>
+<g id="flyFoot">
+<path fill="url(#flyFur)" d="M-5-3Q-7 2-6 7Q-5 10 1 10H12C19 10 15 3 12 3Q13 0 6 0L4-4"/>
+<path d="M4 10Q5 6 2 5M10 10Q11 7 8 5" fill="none" stroke="#996138" stroke-width="1.1"/>
+<path d="M-2 2Q3-2 10 3L6 3L6 5Q3 3-2 2" fill="#fff5da" stroke="none"/>
+</g>
+<g id="flyFront" class="flyJoint flyF0">
+<g transform="translate(0 40)">
+<g class="flyJoint flyF1">
+<path fill="url(#flyLeg)" d="M-10-2Q-8-10 8-4Q8 10 5 41H-5L-7 25L-11 30L-10 19L-15 24Q-10 11-10-2"/>
+<g transform="translate(0 40)"><g class="flyJoint flyF2"><use href="#flyFoot"/></g></g>
+</g></g>
+<path d="M-15-2C-20 8-16 29-8 43L-7 38L-2 44L-2 39L4 42Q18 19 18-3Q9-14-2-3L-2-9L-8-4L-9-8L-14-3Z" fill="url(#flyLeg)" stroke="none"/>
+<path d="M12-6Q16 6 13 14L18 11Q12 26 5 32L9 22L5 25Q9 12 5 6" fill="#ffefc3" stroke="none"/>
+<path d="M-16 13Q-16 34-8 43L-7 38M17 11Q15 24 6 39" stroke="#b37c46" fill="none"/>
+</g>
+<g id="flyHind" class="flyJoint flyH0">
+<g transform="translate(0 35)"><g class="flyJoint flyH1">
+<g transform="translate(0 32)"><g class="flyJoint flyH2">
+<path d="M-6 0L-5 21H5L7-2Z" fill="url(#flyLeg)"/>
+<g transform="translate(0 20)"><g class="flyJoint flyH3"><use href="#flyFoot"/></g></g>
+</g></g>
+<path d="M-13 0Q-5 11-6 32Q1 35 6 35Q9 16 15 0" fill="url(#flyLeg)"/>
+<path d="M8 5L3 25L10 15L5 30" fill="#ffeac1" stroke="none"/>
+</g></g>
+<path d="M-20-10C-32 6-24 23-25 34L-20 31L-21 43L-14 37L-12 44Q-7 37-1 40C14 47 23 23 19-4C13-13 9-10-4-15L-3-10L-12-13L-13-10L-17-13Z" fill="url(#flyFur)" stroke="none"/>
+<path d="M-23-4C-32 10-24 23-25 34L-20 31L-21 43L-14 37L-12 44Q-7 37-3 40M19 11Q18 24 12 32" stroke="#b37c46" fill="none"/>
+<path fill="#fff1cd" stroke="none" d="M-2-10Q15-9 13 15L10 11Q12 18 5 26C9 10 3 12 1 7L-3 8Q0 3-2-10M-21-5L-20 12L-17 8L-19 25Q-11 15-12 5L-14 11Q-14 0-21-5"/>
+</g>
+</defs>
+<g stroke="#784326" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="url(#flyFur)">
+<g class="flyFar">
+<use href="#flyHind" x="96" y="71" style="--fly-offset:-.96s"/>
+<use href="#flyFront" x="179" y="70" style="--fly-offset:-.64s"/>
+</g>
+<g class="flyBob">
+<g class="flyTail">
+<path d="M92 56C60 54 51 24 11 38L17 39Q8 40 5 46L15 44Q10 51 8 56L23 47L16 57L29 53Q25 61 20 65Q30 64 37 59L34 68Q47 67 49 64L45 72L59 69L59 78Q68 74 75 75L89 69Z"/>
+<path stroke="none" fill="#fff1ce" d="M13 44C45 30 55 56 77 57L58 57L67 62Q51 61 46 52L51 58L36 48L42 57L31 48L22 54L28 45Z"/>
+<path stroke="none" fill="#cd914f" d="M23 60L38 53L37 60L42 57L41 63L49 59L51 66L61 62L69 66L77 63L75 70L64 73L65 67L51 71L55 65L39 66L41 61Z"/>
+<path d="M24 42Q37 40 50 49M43 52L55 59M19 48L25 45M41 62L46 58M56 65L62 62" fill="none" stroke="#ae7441" stroke-width="1.2"/>
+</g>
+<path d="M71 83Q64 56 83 50C103 43 114 54 143 50Q164 50 176 43L171 42L184 39L179 38L195 33L206 23L223 58L218 64L222 62L217 76L221 73L211 85L216 83Q208 97 195 102L197 106L188 104Q171 109 155 105L159 110L146 104L149 107L137 101L139 105Q121 94 109 98L104 103L101 98Q79 110 71 83Z"/>
+<path fill="#d69651" opacity=".55" stroke="none" d="M78 64C92 39 116 62 152 53Q167 54 184 45L174 54L182 52Q164 65 159 75L159 68L147 78L149 72C130 85 105 53 78 64Z"/>
+<path stroke="none" fill="#ffefc6" d="M77 57C96 41 125 64 172 49Q145 60 111 55L121 60L99 55L102 57Q94 54 77 57M101 90Q116 92 126 86L124 91L140 85L137 91L151 87L147 93L176 92L166 96L176 102Q150 103 136 96L140 100L116 93Z"/>
+<path fill="none" stroke="#c68e4c" stroke-width="1.15" d="M125 74Q137 76 144 72M137 79L151 71M140 64L149 63M116 85L126 82M158 60L167 55M150 91L156 87"/>
+</g>
+<use href="#flyHind" x="93" y="77" style="--fly-offset:-.32s"/>
+<use href="#flyFront" x="182" y="76"/>
+<g class="flyBob">
+<path stroke="none" fill="#fff0c8" d="M171 50L203 32L217 61L212 73L217 69L207 83L212 81Q206 94 194 98L196 91L187 95L191 81L186 88L185 73L181 77Q182 61 193 53L181 57L192 45Z"/>
+<path fill="#db9f59" stroke="none" d="M200 45L218 58L207 76L206 70L199 81L201 67L195 72L202 57Z"/>
+<path fill="none" stroke-width="1.1" stroke="#c69151" d="M200 74L196 87L201 82M181 65L189 56M207 80L204 84M181 82L180 74"/>
+<g class="flyFace">
+<path d="M189 35L195 22Q196 11 211 9C225 4 238 10 242 22L248 27L269 32C269 43 267 46 257 48L250 55Q242 62 228 54L219 64Q195 62 189 35Z"/>
+<path stroke="none" fill="#fff3cd" d="M221 10C239 8 236 26 249 29L264 33L258 43L239 43Q226 43 224 48L217 49L211 40L219 30L224 36L226 25L234 21L228 20L237 19Z"/>
+<path fill="#ce9451" stroke="none" d="M205 45L213 15L226 24L221 40L237 52L219 48L221 54L207 52Z"/>
+<path fill="#a93822" d="M190 27Q198 52 224 57L223 65Q196 61 184 34Z"/>
+<path fill="none" stroke="#ed6840" stroke-width="3.3" d="M188 33Q196 51 220 59"/>
+<path d="M211 55L208 60L213 62L216 56M221 65L222 69" fill="none" stroke="#582e1e" stroke-width="2.1"/>
+<circle cx="221" cy="70" r="4" fill="#efb43f"/>
+<path stroke="none" fill="#fff8d0" d="M218 70L222 67L220 71Z"/>
+<path fill="#402322" stroke="#512d25" d="M231 40C239 46 252 42 264 41L258 46Q254 49 248 56C240 58 234 49 231 40Z"/>
+<path d="M235 49Q241 55 248 56L255 51Q249 59 241 56Z" fill="#ffedc8" stroke="none"/>
+<g class="flyTongue">
+<path fill="#e4776a" d="M241 48Q247 46 252 48L256 59C258 68 247 68 245 61Z"/>
+<path stroke="#b64743" fill="none" stroke-width=".95" d="M247 49L250 58"/>
+<path fill="none" stroke="#fbb0a0" d="M254 59Q255 62 252 63"/>
+</g>
+<path d="M229 40C237 48 245 39 250 44Q255 48 260 45L266 39L267 35" fill="#fff0ca"/>
+<path d="M249 37L250 37M253 39H254M245 39H246M256 36H256" stroke="#a5774c"/>
+<path d="M264 41Q255 32 261 30C269 28 275 29 273 34Q267 44 264 41Z" fill="#26211f" stroke="#271e19"/>
+<path stroke="#887763" d="M262 33Q266 31 270 32"/>
+<path d="M258 39Q262 38 264 41M228 40L232 39" fill="none" stroke="#563521"/>
+<g class="flyEye"><path d="M228 28Q233 20 240 26L239 30Q235 34 228 28Z" fill="#542d1d" stroke="#522911"/>
+<ellipse cx="235" cy="27.5" rx="3.3" ry="3.8" fill="#211915" stroke="none"/>
+<circle cx="236.4" cy="25.9" r="1.35" fill="white" stroke="none"/>
+</g><path d="M228 22Q232 18 237 20" fill="none" stroke="#b6783a" stroke-width="1.7"/>
+<g class="flyEar">
+<path d="M222 19Q222 27 225 29L222 28Q220 35 220 39L218 36L217 49L215 43Q209 57 202 51L203 54Q196 51 198 47C182 40 203 13 209 14" fill="url(#flyHoney)"/>
+<path d="M204 46Q211 46 214 37L214 42Q221 34 218 23Q217 32 212 36L214 26L207 40L205 32L201 41Z" fill="#ba773c" stroke="none"/>
+<path stroke="none" fill="#f3bf72" d="M200 34Q205 17 215 18L207 23L202 38Z"/>
+<path d="M212 24L208 33M211 45L208 48M202 40L203 35" fill="none" stroke="#8b5129" stroke-width="1"/>
+</g>
+</g></g></g>
+</svg>
