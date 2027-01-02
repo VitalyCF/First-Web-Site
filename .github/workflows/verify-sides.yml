@@ -16,27 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - name: Prepare WebKit
-        run: |
-          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-save playwright-core@1.58.2
-          "$RUNNER_TEMP/qa/node_modules/.bin/playwright-core" install --with-deps webkit
-      - name: Confirm public endpoints and archive portability
-        run: |
-          curl -fsS --retry 20 --retry-delay 7 --retry-all-errors --max-time 10 -o /dev/null https://classic.kirshchenya.com/
-          npm run check:sides
-          node --input-type=module <<'JS'
-          import assert from 'node:assert/strict';
-          import {sourcePages, classicAssets} from './sides/source.mjs';
-          const {published,archive,moved}=await sourcePages(true);
-          assert.ok(moved);
-          const frozen=await classicAssets(moved);
-          assert.equal(frozen.length,10);
-          const count=html=>html.match(/<article /g)?.length;
-          for(const k of ['projects','outside-work','work-notes']) {
-            console.log('RESULT Documents',k,count(archive[k]),count(published[k]));
-            assert.equal(count(archive[k]),count(published[k]));
-          }
-          console.log('RESULT Live repeat deployment inputs verified across main and classic');
-          JS
-      - name: Check public navigation on an iPhone viewport
-        run: NODE_PATH="$RUNNER_TEMP/qa/node_modules" node verify-sides.cjs
+      - name: Verify the full archived site, all vinyl assets and photo hashes
+        run: npm run check:live
+      - name: Verify public endpoints on the primary domain
+        run: npm run check:sides
