@@ -7,21 +7,55 @@ const origin = 'https://sides.kirshchenya.com';
     const page = await browser.newPage(devices['iPhone 14']);
     page.setDefaultTimeout(15000);
     const errors = [];
+    const cancelledByEmbed = new Set();
+    const spotifyReports = [];
+    // Only observe the event types sent to the public host by Spotify's embed.
+    await page.addInitScript(() => {
+      if (location.hostname !== 'sides.kirshchenya.com') return;
+      window.embedEvents = [];
+      window.addEventListener('message', (e) => {
+        if (e.origin !== 'https://open.spotify.com') return;
+        let item = e.data;
+        if (typeof item === 'string') {
+          try {
+            item = JSON.parse(item);
+          } catch {
+            return;
+          }
+        }
+        if (typeof item?.type === 'string') window.embedEvents.push(item.type);
+      });
+    });
     page.on('pageerror', (e) => {
-      console.log('DIAGNOSTIC',new URL(page.url()).pathname,e.message.slice(0,200));
-      errors.push(e.message);
+      console.log('DIAGNOSTIC', new URL(page.url()).pathname, e.message.slice(0, 200));
+      if (
+        page.url().startsWith(origin + '/vinyl/') &&
+        /spotify\.com\/.*due to access control checks/.test(e.message)
+      )
+        spotifyReports.push(e.message);
+      else errors.push(e.message);
     });
     page.on('requestfailed', (req) => {
       const host = new URL(req.url()).hostname;
       if (host.endsWith('.spotify.com')) {
-        console.log('DIAGNOSTIC network',host,new URL(req.frame().url()).hostname,req.failure()?.errorText?.slice(0,200));
+        const from = new URL(req.frame().url()).hostname;
+        const reason = req.failure()?.errorText;
+        console.log('DIAGNOSTIC network', host, from, reason?.slice(0, 200));
+        if (from === 'open.spotify.com' && reason?.includes('cancelled')) cancelledByEmbed.add(host);
       }
     });
     page.on('response', (response) => {
       const url = new URL(response.url());
-      if (url.hostname==='apresolve.spotify.com' ||
-        (url.hostname==='open.spotify.com' && response.request().resourceType()==='document')) {
-        console.log('DIAGNOSTIC response',url.hostname,response.status(),response.headers()['access-control-allow-origin']);
+      if (
+        url.hostname === 'apresolve.spotify.com' ||
+        (url.hostname === 'open.spotify.com' && response.request().resourceType() === 'document')
+      ) {
+        console.log(
+          'DIAGNOSTIC response',
+          url.hostname,
+          response.status(),
+          response.headers()['access-control-allow-origin'],
+        );
       }
     });
     page.on('response', (resp) => {
@@ -97,13 +131,37 @@ const origin = 'https://sides.kirshchenya.com';
     await page.tap('.sd-select [data-side="B"]');
     await page.tap('.sd-tracks a[href="/vinyl/"]');
     await page.waitForFunction(() => document.querySelector('#total')?.textContent === '121');
-    await page.waitForTimeout(5000);
-    console.log('RESULT vinyl room ready',await page.locator('#total').innerText(),page.frames().map(f=>new URL(f.url()).hostname));
+    await page
+      .waitForFunction(() => window.embedEvents.some((t) => /ready|playback_update/i.test(t)), null, {
+        timeout: 18000,
+      })
+      .catch(() => {});
+    await page.waitForTimeout(1000);
+    const types = await page.evaluate(() => [...new Set(window.embedEvents)]);
+    console.log('RESULT Spotify embed event types', types);
+    assert.ok(
+      types.some((t) => /ready|playback_update/i.test(t)),
+      'The Spotify player did not indicate readiness',
+    );
+    console.log(
+      'RESULT vinyl room ready',
+      await page.locator('#total').innerText(),
+      page.frames().map((f) => new URL(f.url()).hostname),
+    );
     await page.tap('a.return');
     await page.waitForURL(origin + '/life');
     await page.tap('.sd-index');
     await page.fill('.sd-search', 'Olivia Dean');
     await page.waitForSelector('a[href="/vinyl/#record/vinyl-2756"]');
+    for (const msg of spotifyReports) {
+      // Only a cancelled request from the external player may be classified
+      // separately. An absent ready signal above or a host error fails the job.
+      assert.ok(
+        [...cancelledByEmbed].some((name) => msg.includes(name + '/')),
+        msg,
+      );
+    }
+    console.log('RESULT external iframe reports matching cancelled requests', spotifyReports.length);
     assert.deepEqual(errors, []);
     console.log('RESULT iPhone WebKit passed the album, both sides, search, vinyl, Fly and return links');
   } finally {
