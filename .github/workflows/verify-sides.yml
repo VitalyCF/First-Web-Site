@@ -1,0 +1,32 @@
+name: Verify the public Cloudflare portfolio and preview
+on:
+  push:
+    branches: [sides/verify-914f396]
+    paths: ['.github/workflows/verify-sides.yml', 'verify-sides.cjs']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Prepare WebKit
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts --no-save playwright-core@1.58.2
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright-core" install --with-deps webkit
+      - name: Confirm published preview and assets
+        run: |
+          for attempt in {1..27}; do
+            curl -fsS --max-time 10 -o "$RUNNER_TEMP/preview.html" https://sides.kirshchenya.com/projects/physics || true
+            if grep -q "Physics research" "$RUNNER_TEMP/preview.html"; then break; fi
+            sleep 5
+          done
+          npm run check:sides
+      - name: Check public navigation on an iPhone viewport
+        run: NODE_PATH="$RUNNER_TEMP/qa/node_modules" node verify-sides.cjs
