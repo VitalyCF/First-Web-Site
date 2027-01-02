@@ -2,6 +2,8 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs'
 import { join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { tasks, hypothesis, criterion } from './lab-data.js';
+import { sourcePages, classicAssets } from './source.mjs';
 import { loadContent } from './content.mjs';
 import { buildVinyl } from './vinyl.mjs';
 
@@ -54,11 +56,20 @@ const markup = read('main.html')
 // Local checks stay offline. Deployments read the canonical public pages,
 // never authenticated sessions, draft entries, or a copy of the database.
 const synced = process.env.SIDES_LIVE === 'auto' || process.env.SIDES_LIVE === '1';
-const library = await loadContent({ live: synced }).catch((error) => {
-  if (process.env.SIDES_LIVE !== 'auto') throw error;
-  console.warn('Using repository pages for Side A/B. Could not import public pages:', error.message);
-  return loadContent({ live: false });
-});
+const { published, archive, moved } = await sourcePages(synced);
+const library = await loadContent({ source: published });
+for (const [name, html] of Object.entries(archive)) {
+  writeFileSync(join(out, 'classic-' + name + '.page'), html);
+}
+for (const [name, contents] of await classicAssets(moved)) {
+  writeFileSync(join(out, name + '.page'), contents);
+}
+const questions = tasks.map(({ id, question }) => '- `' + id + '` · ' + question).join('\n');
+const brief = ['## Working draft', hypothesis, criterion, '## Questions', questions].join('\n\n');
+writeFileSync(
+  join(out, 'agents.page'),
+  read('agents.md').replace('<!-- Questions -->', () => brief),
+);
 const catalog = JSON.parse(
   read('../public/vinyl/collection.js')
     .replace(/^const catalog\s*=\s*/, '')
@@ -89,15 +100,15 @@ const js = await build({
 });
 const script = js.outputFiles[0];
 writeFileSync(script.path, script.contents);
-const style = ['layout.css', 'main.css', 'scale.css', 'fly.css', 'books.css', 'physics.css'].map(read).join('\n');
+const style = ['layout.css', 'main.css', 'scale.css', 'fly.css', 'books.css', 'portrait.css', 'lab.css']
+  .map(read)
+  .join('\n');
 writeFileSync(join(out, 'sides.css'), style);
-writeFileSync(
-  join(out, 'portfolio.page'),
-  `<!doctype html>
+const portfolio = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vitaly Kirshchenya — Side A / Side B</title>
-<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="Vitaly Kirshchenya — Side A / Side B">
 <meta name="theme-color" content="#f8f7f3">
 <meta name="description" content="Work, projects, stories and records from Vitaly Kirshchenya in Amsterdam.">
 <link rel="icon" href="/vinyl/record.svg">
@@ -105,11 +116,30 @@ writeFileSync(
 <link rel="stylesheet" href="/sides-media/sides.css">
 <script type="module" src="/sides-media/${basename(script.path)}"></script>
 </head><body>
-<noscript><p>Enable JavaScript to turn the record, or <a href="https://kirshchenya.com/">visit the original site</a>.</p></noscript>
+<noscript><p>Enable JavaScript to turn the record, or <a href="https://classic.kirshchenya.com/">visit the original site</a>.</p></noscript>
 ${markup}
 <script type="application/json" id="library">${payload}</script>
-</body></html>`,
-);
+</body></html>`;
+writeFileSync(join(out, 'portfolio.page'), portfolio);
+const horizon = portfolio
+  .replaceAll('Vitaly Kirshchenya — Side A / Side B', 'Beyond the Horizon — Vitaly Kirshchenya')
+  .replace(
+    'Work, projects, stories and records from Vitaly Kirshchenya in Amsterdam.',
+    'Could our Universe be the expanding interior of a black hole? Explore the hypothesis and contribute a research note.',
+  )
+  .replace(
+    '</head>',
+    `<link rel="alternate" type="application/json" href="/api/lab" title="Research workspace">
+<link rel="alternate" type="text/markdown" href="/horizon/agents.md" title="Agent guide"></head>`,
+  )
+  .replace(
+    /<noscript>.*?<\/noscript>/,
+    `<noscript><style>#vk-sides{display:none}</style>
+    <h1>Beyond the Horizon</h1><p>Working draft</p><p>${hypothesis}</p><p>${criterion}</p>
+    <a href="/horizon/agents.md">Research questions and agent guide</a> ·
+    <a href="/api/lab">Published results (JSON)</a></noscript>`,
+  );
+writeFileSync(join(out, 'horizon.page'), horizon);
 console.log(
   'Side A / Side B built with',
   library.records.length,

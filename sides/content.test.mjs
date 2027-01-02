@@ -1,3 +1,5 @@
+import { host, classicHost } from './routes.js';
+import { sourcePages } from './source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -8,8 +10,9 @@ test('both sides contain the full portfolio, photos and links', async () => {
   const { data, intro, photos } = await loadContent({ live: false });
   assert.deepEqual(Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.length])), {
     work: 3,
-    projects: 5,
-    life: 13,
+    projects: 4,
+    life: 12,
+    journal: 1,
     cv: 5,
     awards: 3,
   });
@@ -17,15 +20,12 @@ test('both sides contain the full portfolio, photos and links', async () => {
   assert.match(intro, /href="\/outside-work"/);
   assert.match(data.projects.find((e) => e.id === 'listening').html, /href="\/work-notes#practice"/);
   assert.match(data.projects.find((e) => e.id === 'wordcards').html, /https:\/\/app\.kirshchenya\.com\//);
-  const research = data.projects[4];
-  assert.equal(research.id, 'physics');
-  assert.equal(research.title, 'Physics research');
-  assert.match(research.html, /Under construction/);
-  assert.match(
-    data.life.find((e) => e.id === 'amsterdam-without-vices').html,
-    /<h3>Daydreaming[\s\S]*<ul>[\s\S]*happy here!/,
+  assert.deepEqual(
+    data.journal.map((story) => story.id),
+    ['amsterdam-without-vices'],
   );
-  for (const { id } of data.life) {
+  assert.match(data.journal[0].html, /<h3>Daydreaming[\s\S]*<ul>[\s\S]*happy here!/);
+  for (const { id } of [...data.life, ...data.journal]) {
     const { src, alt, width, height, caption, thumb } = photos[id];
     assert.ok(alt && width && height && caption, id);
     assert.ok(media[src.slice(7)] && media[thumb.slice(7)], id);
@@ -54,20 +54,36 @@ test('public sync reads the four published pages and sanitizes editorial HTML', 
   assert.doesNotMatch(intro, /javascript:|onclick|<script|alert\(/);
 });
 
-test('a published physics project takes the place of the preview and keeps its editorial order', async (t) => {
-  t.mock.method(globalThis, 'fetch', async (url) => {
-    const page = new URL(url).pathname.slice(1) || 'index';
-    const html = await readFile(new URL(`../src/content/${page}.html`, import.meta.url), 'utf8');
-    const article = '<article id="physics"><h2>Published research</h2><p>First entry.</p></article>';
-    return new Response(page === 'projects' ? html.replace(/<article /, article + '<article ') : html);
+test('later builds keep the archive unchanged and import new Journal entries from the public CMS view', async (t) => {
+  const mock = t.mock.method(globalThis, 'fetch', async (url) => {
+    const { pathname, hostname } = new URL(url);
+    if (hostname === host && pathname === '/') {
+      return new Response('<div id="vk-sides"></div>', { headers: { 'X-Portfolio': 'sides' } });
+    }
+    const archived = hostname === classicHost;
+    if (!archived) assert.ok(hostname === host && pathname.startsWith('/api/portfolio-source/'));
+    const page = pathname.split('/').pop() || 'index';
+    const html = await readFile(new URL('../src/content/' + page + '.html', import.meta.url), 'utf8');
+    if (archived) return new Response(html, { headers: { 'X-Portfolio-Archive': 'classic' } });
+    const newPost = '<article id="new-post"><h2>New post</h2><p>First entry.</p></article>';
+    return Response.json({
+      html: page === 'outside-work' ? html.replace(/<article /, newPost + '<article ') : html,
+    });
   });
-  const { data } = await loadContent({ live: true });
-  assert.equal(data.projects.length, 5);
-  assert.deepEqual(data.projects[0], {
-    id: 'physics',
-    title: 'Published research',
-    html: '<p>First entry.</p>',
-  });
+  const { published, archive } = await sourcePages(true);
+  assert.equal(mock.mock.callCount(), 9);
+  assert.doesNotMatch(archive['outside-work'], /New post/);
+  const { data } = await loadContent({ source: published });
+  assert.equal(data.life.length, 12);
+  assert.deepEqual(
+    data.journal.map((s) => s.id),
+    ['new-post', 'amsterdam-without-vices'],
+  );
+});
+
+test('refuse to overwrite the archive with the new shell or a partial response', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response('<div id="vk-sides"></div>'));
+  await assert.rejects(sourcePages(true), /Invalid classic portfolio/);
 });
 
 test('an explicit live sync fails visibly on error instead of silently publishing stale content', async (t) => {

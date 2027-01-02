@@ -1,3 +1,6 @@
+import { mountLab } from './lab.js';
+import { mountPortrait, mountJournal } from './portrait.js';
+import { hypothesis, tasks } from './lab-data.js';
 import { mountFly } from './fly.js';
 import { mountBooks } from './books.js';
 import { createScore } from './music.js';
@@ -44,8 +47,9 @@ function mountSides(root, { data, photos, intro: about, records }) {
     projects: 'Projects',
     awards: 'Awards',
     vinyl: 'Vinyl collection',
-    about: 'About this place',
-    life: 'Personal journal',
+    life: 'About me',
+    journal: 'Journal',
+    horizon: 'Beyond the Horizon',
     books: 'Bookshelf',
     'fly-cut': 'Through Fly’s eyes',
     index: 'Index',
@@ -53,7 +57,7 @@ function mountSides(root, { data, photos, intro: about, records }) {
   };
   const sides = {
     A: ['cv', 'work', 'projects', 'awards'],
-    B: ['life', 'vinyl', 'books'],
+    B: ['life', 'journal', 'vinyl', 'books', 'horizon'],
   };
   const entries = new Map();
   for (const [group, items] of Object.entries(data)) {
@@ -61,7 +65,7 @@ function mountSides(root, { data, photos, intro: about, records }) {
   }
   const title = (id) => (Object.hasOwn(groups, id) ? groups[id] : entries.get(id)?.title);
   const legal = (id) => Object.hasOwn(groups, id) || entries.has(id);
-  const sideOf = (id) => (['books', 'life', 'fly-cut', 'vinyl'].includes(entries.get(id)?.group || id) ? 'B' : 'A');
+  const sideOf = (id) => ([...sides.B, 'fly-cut'].includes(entries.get(id)?.group || id) ? 'B' : 'A');
   let side = 'A',
     page = 'home',
     query = '',
@@ -70,6 +74,7 @@ function mountSides(root, { data, photos, intro: about, records }) {
     cleanup;
   const urlFor = (id, s = side) => {
     if (id === 'home') return s === 'A' ? '/' : '/life';
+    if (id === 'life') return '/about';
     if (id === 'index' && s === 'B') return '/search?side=B';
     if (Object.hasOwn(paths, id)) return paths[id];
     return paths[entries.get(id).group] + '/' + id;
@@ -228,6 +233,12 @@ function mountSides(root, { data, photos, intro: about, records }) {
     if (!href && id !== 'vinyl') el.dataset.go = id;
     if (extra) name.append(make('small', '', extra));
     el.append(make('span', 'sd-no', no), name, icon());
+    if (id === 'horizon') {
+      const orbit = icon('orbit');
+      orbit.classList.add('sd-orbit');
+      name.after(orbit);
+      el.setAttribute('aria-label', label + ' · Black hole cosmology research');
+    }
     if (id === 'vinyl' && !href) {
       const covers = make('span', 'sd-sleeves');
       covers.setAttribute('aria-hidden', 'true');
@@ -317,22 +328,19 @@ function mountSides(root, { data, photos, intro: about, records }) {
           results.append(group);
           ids.forEach((id, i) => row(group, s + (i + 1), title(id), id));
         }
-        row(results, 'VK', groups.about, 'about');
       } else {
         const match = [...entries.values()].filter((e) =>
           (e.title + ' ' + e.text + ' ' + (e.topic || '')).toLowerCase().includes(q),
         );
-        const groupsFound = [
-          'cv',
-          'work',
-          'projects',
-          'awards',
-          'life',
-          'books',
-          'vinyl',
-          'about',
-          'fly-cut',
-        ].filter((id) => groups[id].toLowerCase().includes(q));
+        const groupsFound = [...sides.A, ...sides.B, 'fly-cut'].filter((id) => {
+          const keywords =
+            id === 'horizon'
+              ? ['physics research black holes', hypothesis, ...tasks.map((task) => task.title)].join(' ')
+              : id === 'life'
+                ? plain(about)
+                : '';
+          return (groups[id] + ' ' + keywords).toLowerCase().includes(q);
+        });
         for (const id of groupsFound) row(results, '›', groups[id], id);
         listing(results, match, true);
         const volumes = books.filter((b) =>
@@ -343,7 +351,7 @@ function mountSides(root, { data, photos, intro: about, records }) {
           for (const book of volumes) {
             const link = row(
               results,
-              book.year || 'B3',
+              book.year || 'B4',
               book.title,
               'books',
               book.author,
@@ -384,7 +392,7 @@ function mountSides(root, { data, photos, intro: about, records }) {
     body.innerHTML = html;
     for (const link of body.querySelectorAll('a[href^="/"]')) {
       const next = fromUrl(new URL(link.href));
-      if (next) link.dataset.go = next.page;
+      if (next && next.page !== 'home') link.dataset.go = next.page;
     }
     return body;
   }
@@ -455,7 +463,11 @@ function mountSides(root, { data, photos, intro: about, records }) {
   function story(body, entry) {
     if (['fly', 'fly-cut'].includes(page)) {
       const fly = page === 'fly-cut';
-      const change = btn('sd-light', fly ? 'Read Vitaly’s version' : 'Read Fly’s version', fly ? 'fly' : 'fly-cut');
+      const change = btn(
+        'sd-light',
+        fly ? 'Read Vitaly’s version' : 'Read Fly’s version',
+        fly ? 'fly' : 'fly-cut',
+      );
       if (entries.has('fly')) get('.sd-headtools').append(change);
       if (fly) {
         album(body);
@@ -488,8 +500,8 @@ function mountSides(root, { data, photos, intro: about, records }) {
       body.append(fig);
     }
     body.append(articleBody(entry.html));
-    if (['music', 'anna'].includes(page)) row(body, 'B2', groups.vinyl, 'vinyl');
-    if (page === 'music') row(body, 'B3', groups.books, 'books');
+    if (['music', 'anna'].includes(page)) row(body, 'B3', groups.vinyl, 'vinyl');
+    if (page === 'music') row(body, 'B4', groups.books, 'books');
     const next = data[entry.group][entry.n + 1],
       nav = make('nav', 'sd-end');
     if (next) row(nav, 'Next', next.title, next.id);
@@ -520,7 +532,11 @@ function mountSides(root, { data, photos, intro: about, records }) {
           history.replaceState(history.state, '', id ? paths.books + '/' + id : paths.books);
         },
       });
-    } else if (page === 'about') body.append(articleBody(about));
+    } else if (page === 'life') {
+      cleanup = mountPortrait(body, tools, { intro: about, stories: data.life, photos, row, articleBody });
+    } else if (page === 'journal') {
+      cleanup = mountJournal(body, tools, { stories: data.journal, photos, row, articleBody });
+    } else if (page === 'horizon') cleanup = mountLab(body, tools);
     else if (page === 'cv') resume(body);
     else if (page === 'awards') recognition(body);
     else if (data[page]) listing(body, data[page]);
@@ -558,12 +574,16 @@ function mountSides(root, { data, photos, intro: about, records }) {
         ? 'Side ' + side + ' · ' + (side === 'A' ? 'Work' : 'Life')
         : entries.get(page)?.title || title(page)) + ' — Vitaly Kirshchenya';
     get('.sd-index').setAttribute('aria-expanded', String(page === 'index'));
-    get('.sd-index path').setAttribute('d', page === 'index' ? 'M4 4l16 16M4 20 20 4' : 'M2 8.5h20M2 15.5h20');
+    get('.sd-index path').setAttribute(
+      'd',
+      page === 'index' ? 'M4 4l16 16M4 20 20 4' : 'M2 8.5h20M2 15.5h20',
+    );
     for (const b of root.querySelectorAll('.sd-select button'))
       b.setAttribute('aria-pressed', String(b.dataset.side === side));
     record.setAttribute('aria-label', 'Flip record to Side ' + other());
     playing.setSide(side);
-    if (!sound.disabled) get('.sd-now').textContent = (playing.isPlaying() ? 'Pause' : 'Play') + ' Side ' + side;
+    if (!sound.disabled)
+      get('.sd-now').textContent = (playing.isPlaying() ? 'Pause' : 'Play') + ' Side ' + side;
     settle(instant || !onHome);
     if (onHome) {
       drawHome();
@@ -587,7 +607,7 @@ function mountSides(root, { data, photos, intro: about, records }) {
     if (!target) return null;
     const item = entries.get(target.item);
     if (target.page === 'books') return { page: 'books', side: 'B', bookId: target.item };
-    if (item && item.group === target.page) {
+    if (item && (item.group === target.page || (target.page === 'life' && item.group === 'journal'))) {
       return { page: item.id, side: sideOf(item.id) };
     }
     return { page: target.page, side: target.side || sideOf(target.page) };
@@ -642,7 +662,8 @@ function mountSides(root, { data, photos, intro: about, records }) {
   }
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-go]');
-    if (!b || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (!b || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0)
+      return;
     e.preventDefault();
     go(b.dataset.go, undefined, b.dataset.book);
   });

@@ -1,6 +1,7 @@
 import handler, { PluginBridge } from '@emdash-cms/cloudflare/worker';
+import { host } from '../sides/routes.js';
 import media from './worker.js';
-import { previewResponse } from '../sides/worker.js';
+import { portfolioResponse } from '../sides/worker.js';
 import home from './content/index.html?raw';
 import projects from './content/projects.html?raw';
 import notes from './content/work-notes.html?raw';
@@ -26,10 +27,35 @@ export default {
   ...handler,
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const preview = previewResponse(url, request, env, ctx);
-    if (preview) return preview;
+    const portfolio = portfolioResponse(url, request, env, ctx);
+    if (portfolio) return portfolio;
     if (url.hostname === 'goals.kirshchenya.com') return goalsFetch(request, env);
     const path = url.pathname;
+    // Re-render only the four public CMS views. A fresh request strips draft
+    // parameters, passkeys, cookies and all other incoming credentials.
+    if (url.hostname === host && path.startsWith('/api/portfolio-source/')) {
+      const name = path.slice('/api/portfolio-source/'.length);
+      const source = name === 'index' ? '/' : '/' + name;
+      if (!name || !originals.has(source) || !['GET', 'HEAD'].includes(request.method)) {
+        return new Response('Not found', { status: 404 });
+      }
+      let html = originals.get(source);
+      if (await ready(env.DB)) {
+        const page = await handler.fetch(new Request(new URL(source, url.origin)), env, ctx);
+        if (page.status !== 200 || !page.headers.get('Content-Type')?.includes('text/html')) {
+          return new Response('Editorial source unavailable', { status: 503 });
+        }
+        html = await page.text();
+      }
+      return new Response(request.method === 'HEAD' ? null : JSON.stringify({ html }), {
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'X-Robots-Tag': 'noindex',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
     if (path.startsWith('/api/kurs/')) return new Response('Not found', {status:404});
     if (path.startsWith('/media/')) return media.fetch(request, env, ctx);
     if (path === '/admin') return Response.redirect(new URL('/_emdash/admin', url), 302);

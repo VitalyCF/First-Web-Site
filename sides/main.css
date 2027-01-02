@@ -426,6 +426,12 @@
   margin-left: auto;
   transition: transform 0.35s var(--ease);
 }
+#vk-sides .sd-row svg.sd-orbit {
+  flex: none;
+  width: 2.45em;
+  height: 1.35em;
+  margin-left: -0.3em;
+}
 #vk-sides .sd-no {
   color: var(--soft);
   font: 400 clamp(12px, 1cqw, 16px)/1 var(--mono);

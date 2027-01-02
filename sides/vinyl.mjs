@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Keep the room's viewport calculations, catalog, audio and #record/<key> router
-// intact. Only the surrounding portfolio navigation changes on the preview.
+// intact. Only the surrounding portfolio navigation changes on the portfolio.
 const header = `<header class="mast">
   <div class="wrap bar">
     <a class="brand" href="/" aria-label="Vitaly Kirshchenya, home">
@@ -64,7 +64,7 @@ export function buildVinyl(outDir) {
   const html = readFileSync(new URL('index.html', source), 'utf8')
     .replace(
       '<meta name="theme-color" content="#f7f6f2">',
-      '<meta name="theme-color" content="#faf1e3">\n<meta name="robots" content="noindex,nofollow">',
+      '<meta name="theme-color" content="#faf1e3">',
     )
     .replace('href="/favicon.svg"', 'href="record.svg"')
     .replace('href="/styles.css"', 'href="/sides-media/vinyl.css"')

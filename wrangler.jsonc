@@ -10,6 +10,10 @@
       "custom_domain": true
     },
     {
+      "pattern": "classic.kirshchenya.com",
+      "custom_domain": true
+    },
+    {
       "pattern": "sides.kirshchenya.com",
       "custom_domain": true
     },
@@ -26,6 +30,15 @@
       "/api/kurs/*",
       "/vinyl",
       "/vinyl/",
+      "/styles.css",
+      "/script.js",
+      "/carousel.js",
+      "/vinyl/room.css",
+      "/vinyl/collection.js",
+      "/vinyl/file-match.js",
+      "/vinyl/spotify.js",
+      "/vinyl/guest.js",
+      "/vinyl/music.js",
       "/vinyl/index.html",
       "/sides-media",
       "/sides-media/*"

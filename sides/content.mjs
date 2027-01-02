@@ -1,9 +1,8 @@
-import { readFile } from 'node:fs/promises';
 import { DomUtils as dom, parseDocument } from 'htmlparser2';
 import sanitize from 'sanitize-html';
 import media from '../media.json' with { type: 'json' };
 import thumbnails from '../src/content/thumbnails.json' with { type: 'json' };
-import { physicsProject } from './physics.js';
+import { sourcePages } from './source.mjs';
 
 const origin = 'https://kirshchenya.com';
 const sections = { work: 'work-notes', life: 'outside-work', projects: 'projects' };
@@ -18,17 +17,21 @@ const slug = (title) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-// The static fallback pages and the published Astro/EmDash pages share the
-// same article markup. Read only the four public pages, never CMS credentials.
-async function page(name, live) {
-  if (!live) {
-    return parseDocument(await readFile(new URL(`../src/content/${name}.html`, import.meta.url), 'utf8'));
-  }
-  const path = name === 'index' ? '/' : '/' + name;
-  const response = await fetch(origin + path, { redirect: 'error', signal: AbortSignal.timeout(15000) });
-  if (!response.ok) throw new Error(`Failed to load ${path} (HTTP ${response.status})`);
-  return parseDocument(await response.text());
-}
+// Pin the twelve biographical entries. Future Outside Work posts go to Journal.
+const portrait = new Set([
+  'week',
+  'cold',
+  'away',
+  'slope',
+  'hiking',
+  'water',
+  'race',
+  'olympics',
+  'anna',
+  'theatre',
+  'music',
+  'fly',
+]);
 
 function prose(markup, path = '/') {
   return sanitize(markup, {
@@ -140,8 +143,9 @@ function awards(roles) {
   }));
 }
 
-export async function loadContent({ live = process.env.SIDES_LIVE === '1' } = {}) {
-  const [home, ...pages] = await Promise.all(['index', ...Object.values(sections)].map((name) => page(name, live)));
+export async function loadContent({ live = process.env.SIDES_LIVE === '1', source } = {}) {
+  const html = source || (await sourcePages(live)).published;
+  const [home, ...pages] = ['index', ...Object.values(sections)].map((name) => parseDocument(html[name]));
   const about = byClass(home, 'about-copy');
   const story = dom.getElementById('story', home.children);
   if (!about || !story) throw new Error('Missing introduction or experience on home page');
@@ -152,14 +156,23 @@ export async function loadContent({ live = process.env.SIDES_LIVE === '1' } = {}
   Object.entries(sections).forEach(([key, name], i) => {
     data[key] = stories(pages[i], name, photos);
   });
-  // Preview only. A published project with this slug replaces the placeholder
-  // in its editorial position without changing any shared links.
-  if (!data.projects.some(({ id }) => id === physicsProject.id)) data.projects.push(physicsProject);
+  data.journal = data.life.filter(({ id }) => !portrait.has(id));
+  data.life = data.life.filter(({ id }) => portrait.has(id));
   data.cv = roles.map(experience);
   data.awards = awards(roles);
 
   // The reader has one shared ID namespace across both sides and all sections.
-  const ids = new Set([...Object.keys(data), 'home', 'books', 'fly-cut', 'index', 'about', 'vinyl']);
+  const ids = new Set([
+    ...Object.keys(data),
+    'home',
+    'books',
+    'fly-cut',
+    'index',
+    'about',
+    'vinyl',
+    'horizon',
+    'physics',
+  ]);
   for (const [section, entries] of Object.entries(data)) {
     for (const { id, title, html } of entries) {
       if (

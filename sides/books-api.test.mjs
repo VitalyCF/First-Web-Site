@@ -87,7 +87,7 @@ test('other hosts, cross-site requests, invalid credentials and non-owners canno
   const badLogin = { method: 'POST', data: { key: randomBytes(32).toString('base64url') } };
   assert.equal((await call('/session', badLogin)).status, 401);
   assert.equal((await call('/session', { ...badLogin, from: null })).status, 403);
-  assert.equal((await call('', { url: 'https://kirshchenya.com/api/books' })).status, 404);
+  assert.equal((await call('', { url: 'https://sides.kirshchenya.com/api/books' })).status, 404);
   assert.equal((await call('/session/foo')).status, 404);
   assert.equal((await call('/session')).status, 405);
   assert.equal((await call('', { method: 'DELETE' })).status, 405);
@@ -165,7 +165,7 @@ test('expiry and logout invalidate only the matching owner session', async () =>
   const first = await login();
   const second = await login();
   assert.notEqual(first.cookie, second.cookie);
-  const blocked = await call('/dune', { ...first, method: 'DELETE', from: 'https://kirshchenya.com' });
+  const blocked = await call('/dune', { ...first, method: 'DELETE', from: 'https://sides.kirshchenya.com' });
   assert.equal(blocked.status, 403);
   const out = await call('/session', { ...first, method: 'DELETE' });
   assert.match(out.headers.get('Set-Cookie'), /Max-Age=0/);

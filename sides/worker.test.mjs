@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { previewResponse } from './worker.js';
-import { host, route } from './routes.js';
+import { classicFiles } from './classic.js';
+import { portfolioResponse } from './worker.js';
+import { host, route, classicHost, previewHost } from './routes.js';
 
 const assetRequests = [];
 const env = {
@@ -15,38 +16,40 @@ const env = {
 };
 const request = (path, hostname = host, method = 'GET') => {
   const url = new URL(path, 'https://' + hostname);
-  return previewResponse(url, new Request(url, { method, headers: { cookie: 'test=1' } }), env, {});
+  return portfolioResponse(url, new Request(url, { method, headers: { cookie: 'test=1' } }), env, {});
 };
 
-test('only the added hostname serves the redesigned portfolio', async () => {
+test('leave the personal journal host and main editorial routes alone', async () => {
   const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
-  assert.ok(config.routes.some((r) => r.custom_domain && r.pattern === host));
-  for (const original of ['kirshchenya.com', 'goals.kirshchenya.com']) {
-    assert.ok(config.routes.some((r) => r.custom_domain && r.pattern === original));
-    for (const path of [
-      '/',
-      '/admin',
-      '/outside-work',
-      '/projects',
-      '/work-notes',
-      '/media/x',
-      '/api/kurs/',
-      '/api/books',
-      '/books',
-      '/vinyl/guest.js',
-    ]) {
-      assert.equal(request(path, original), undefined);
-    }
-    for (const path of ['/vinyl', '/vinyl/', '/vinyl/index.html']) {
-      assert.ok(config.assets.run_worker_first.includes(path));
-      assert.equal(await (await request(path, original)).text(), path);
-    }
-    assert.equal((await request('/sides-media/portfolio.page', original)).status, 404);
+  const goals = 'goals.kirshchenya.com';
+  for (const domain of [host, classicHost, previewHost, goals]) {
+    assert.ok(config.routes.some((r) => r.custom_domain && r.pattern === domain));
+  }
+  for (const path of [
+    '/',
+    '/admin',
+    '/outside-work',
+    '/media/x',
+    '/api/kurs/',
+    '/api/lab',
+    '/api/books',
+    '/books',
+  ]) {
+    assert.equal(request(path, goals), undefined);
+  }
+  for (const path of ['/admin', '/_emdash/admin', '/api/kurs/', '/api/portfolio-source/index']) {
+    assert.equal(request(path), undefined);
+  }
+  for (const [path, key] of classicFiles) {
+    assert.ok(config.assets.run_worker_first.includes(path));
+    assert.equal(await (await request(path, classicHost)).text(), '/sides-media/' + key + '.page');
+    assert.equal(await (await request(path, host)).text(), path);
   }
   assert.ok(config.assets.run_worker_first.includes('/sides-media/*'));
+  assert.equal((await request('/sides-media/portfolio.page', goals)).status, 404);
 });
 
-test('preview HTML, assets and canonical links stay on their host', async () => {
+test('the primary now serves the indexed portfolio and the original deep links', async () => {
   for (const path of [
     '/',
     '/life',
@@ -62,16 +65,24 @@ test('preview HTML, assets and canonical links stay on their host', async () => 
     '/awards',
     '/search',
     '/about',
+    '/journal',
+    '/journal/amsterdam-without-vices',
+    '/horizon',
     '/fly',
     '/vinyl/',
   ]) {
     const response = await request(path);
     assert.equal(response.status, 200, path);
     assert.ok(response.headers.get('content-type').includes('text/html'));
-    assert.match(response.headers.get('x-robots-tag'), /noindex/);
+    assert.equal(response.headers.get('x-robots-tag'), null);
+    assert.equal(response.headers.get('x-portfolio'), 'sides');
     assert.equal(
       await response.text(),
-      path === '/vinyl/' ? '/sides-media/room.page' : '/sides-media/portfolio.page',
+      path === '/vinyl/'
+        ? '/sides-media/room.page'
+        : path === '/horizon'
+          ? '/sides-media/horizon.page'
+          : '/sides-media/portfolio.page',
     );
     assert.equal(assetRequests.at(-1).headers.has('cookie'), false);
   }
@@ -86,17 +97,44 @@ test('preview HTML, assets and canonical links stay on their host', async () => 
   assert.equal(route(new URL('https://' + host + '/books/bad%20id')), null);
 });
 
-test('preview disallows non-books writes and cannot dispatch admin, setup or private routes', async () => {
-  for (const path of [
-    '/admin',
-    '/_emdash/admin',
-    '/api/kurs/',
-    '/sides-media/room.page',
-    '/sides-media/portfolio.page',
-    '/unrelated',
-    '/cv/x/y',
-  ]) {
-    assert.equal((await request(path)).status, 404, path);
+test('preserve the preview and former project links without forwarding private requests', async () => {
+  for (const path of ['/life', '/outside-work/music', '/books?q=1', '/vinyl/']) {
+    const response = await request(path, previewHost);
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get('location'), 'https://' + host + path);
+  }
+  for (const path of ['/projects/physics', '/side-projects/physics', '/projects#physics']) {
+    assert.equal(route(new URL('https://' + host + path)).page, 'horizon');
+  }
+  assert.equal((await request('/projects/physics')).headers.get('location'), 'https://' + host + '/horizon');
+  assert.match((await request('/horizon/agents.md')).headers.get('content-type'), /text\/markdown/);
+  for (const path of ['/api/lab', '/admin', '/_emdash/admin', '/api/books', '/api/portfolio-source/index']) {
+    for (const domain of [previewHost, classicHost]) {
+      assert.equal((await request(path, domain)).status, 404);
+      assert.equal((await request(path, domain, 'POST')).status, 405);
+    }
+  }
+});
+
+test('the classic host serves only read-only snapshots and their assets', async () => {
+  for (const path of ['/', '/projects', '/work-notes', '/outside-work', '/vinyl/']) {
+    const response = await request(path, classicHost);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('x-portfolio-archive'), 'classic');
+    assert.match(response.headers.get('x-robots-tag'), /noindex/);
+    const name = path === '/' ? 'index' : path.slice(1).replace(/\/$/, '');
+    assert.equal(await response.text(), '/sides-media/classic-' + name + '.page');
+    assert.equal(assetRequests.at(-1).headers.has('cookie'), false);
+  }
+  assert.equal(
+    (await request('/outside-work/anna', classicHost)).headers.get('location'),
+    'https://' + classicHost + '/outside-work#anna',
+  );
+  for (const path of ['/horizon', '/books', '/api/kurs/', '/sides-media/portfolio.page']) {
+    assert.equal((await request(path, classicHost)).status, 404);
+  }
+  for (const path of ['portfolio', 'room', 'classic-index', 'agents']) {
+    assert.equal((await request('/sides-media/' + path + '.page')).status, 404);
   }
   for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
     assert.equal((await request('/life', host, method)).status, 405);

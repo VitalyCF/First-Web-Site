@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
+import { classicHost, host } from "../sides/routes.js";
+import { classicFiles } from "../sides/classic.js";
 import media from "../media.json" with { type: "json" };
 
-const origin = "https://kirshchenya.com";
+const origin = "https://" + host;
+const classic = "https://" + classicHost;
 const pages = [
   ["/", "Kirshchenya"],
   ["/projects", "AI Wordcards"],
@@ -13,22 +16,27 @@ const pages = [
   ["/vinyl/", "<title>Vinyl"]
 ];
 
-async function verify(path, checkResponse) {
-  for (let attempt = 1; attempt <= 4; attempt++) {
+async function verify(path, checkResponse, base = origin) {
+  // DNS and certificate provisioning may take a few minutes on first deploy.
+  const retries = base === classic && path === "/" ? 26 : 4;
+  for (let attempt = 1; attempt <= retries; attempt++) {
     try {
-      const response = await fetch(origin + path, { signal: AbortSignal.timeout(15000) });
+      const response = await fetch(base + path, { signal: AbortSignal.timeout(15000) });
+      assert.equal(new URL(response.url).origin, base, path);
       assert.equal(response.status, 200, path);
+      if (base === classic) assert.equal(response.headers.get("X-Portfolio-Archive"), "classic", path);
       await checkResponse(response);
       return;
     } catch (error) {
-      if (attempt === 4) throw new Error("Live verification failed for " + path, { cause: error });
-      await delay(5000 * attempt);
+      if (attempt === retries) throw new Error("Live verification failed for " + base + path, { cause: error });
+      await delay(Math.min(2000 * attempt, 12000));
     }
   }
 }
 
 for (const [path, heading] of pages) {
   await verify(path, async response => {
+    assert.match(response.headers.get("X-Robots-Tag") ?? "", /noindex/);
     const html = await response.text();
     assert.ok(html.includes(heading), path);
     const nav = html.match(/<nav\b[^>]*id="nav"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
@@ -39,7 +47,14 @@ for (const [path, heading] of pages) {
       assert.match(html, /<a class="brand" href="\/"/);
       assert.ok(html.includes('src="collection.js"'));
     }
-  });
+  }, classic);
+}
+for (const path of classicFiles.keys()) {
+  await verify(path, async response => {
+    assert.match(response.headers.get("content-type"), path.endsWith(".js") ? /javascript/ : /css/);
+    const text = await response.text();
+    assert.ok(text.length > 200 && !text.includes('id="vk-sides"'), path);
+  }, classic);
 }
 
 // Relative asset URLs require a trailing slash even when a visitor omits it.
@@ -71,4 +86,4 @@ for (const [key, item] of Object.entries(media)) {
   });
 }
 
-console.log("Verified " + pages.length + " live pages and " + Object.keys(media).length + " published images.");
+console.log("Verified " + pages.length + " archived pages and " + Object.keys(media).length + " published images.");

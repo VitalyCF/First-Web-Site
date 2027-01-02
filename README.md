@@ -1,6 +1,6 @@
 # kirshchenya.com
 
-The personal portfolio runs on Astro, EmDash and Cloudflare Workers. Open `/admin` to edit Home, Experience, Work Journal, Projects and Outside Work. Publish an entry to make it visible. The Experience display order is ascending, with the first role expanded. The three editorial sections show recent publications first and support the original fragment links.
+The personal portfolio runs on Astro, EmDash and Cloudflare Workers. Open `/admin` to edit Home, Experience, Work Journal, Projects and Outside Work. Published entries are imported on the next production build. The Experience display order is ascending, with the first role expanded. The three editorial sections show recent publications first and support the original fragment links.
 
 ## Deploying
 
@@ -24,18 +24,28 @@ Edit `public/vinyl/collection.js` to update the catalogue. Keep existing keys st
 
 Only optimized sleeve assets belong in the site. Keep camera files, personal inventory links, audio, login credentials and local playback sessions out of source control. The portfolio guest player uses Spotify Embed. Premium sign-in is disabled on this host pending a confirmed callback for this domain. Run `npm test` and `npm run check:bundle` after changes.
 
-## Side A / Side B preview
+## Side A / Side B
 
-The same Cloudflare Worker serves a separate public, noindex preview on `sides.kirshchenya.com`. It selects the new portfolio only on that hostname. Use `/` for work, `/life` for personal stories and interests, and `/vinyl/` for the collection. Old anchors and direct article paths work on the preview. Keep editing published material on the original site. The preview exposes neither EmDash nor private journal endpoints. All projects live on Side A at `/projects`. The old `/side-projects` links still resolve. On Side B, Fly opens `/fly` and the third track opens `/books`.
+The primary Worker serves the new site on `kirshchenya.com`. Side A has Experience, Work journal, Projects and Awards. Life at `/life` lists About me, Journal, Vinyl collection, Bookshelf and Beyond the Horizon. About me uses the homepage introduction and twelve photo stories identified in `sides/content.mjs`. New Outside Work entries go to Journal alongside the Copenhagen post. Original fragment links and `/side-projects` work. `/projects/physics` opens `/horizon`. The old `sides.kirshchenya.com` preview redirects public pages to the primary. API credentials are specific to their service and host.
 
-The preview reserves a place for Physics research at `/projects/physics`. When the project is ready, publish it with the slug `physics` in Projects. The next preview import uses the published article in place of the temporary illustration.
+### Research workspace
+
+Edit the working draft, assumptions, tests, tasks and reading list in `sides/lab-data.js`. Keep task IDs stable for submitted notes. The public JSON at `/api/lab` and guide at `/horizon/agents.md` share the site's task definitions. Research takes place on the contributor's machine. The Worker accepts plain-text notes and HTTPS references for review.
+
+Use **Research access** on `/horizon` with the private owner key. Under **Keys**, issue a separate named key per researcher or agent and save it when shown. Share only that key privately. The name is public on published submissions. Researchers can submit from the dialog or the agent API. Use **Review** to publish or hide a note. Revocation prevents further use of that key and preserves the submitted work. Secrets are kept in memory while the dialog is open. The Worker stores key digests and submissions at `horizon/workspace.json` in PHOTOS using conditional writes. The workspace holds up to 64 keys, 1,200 notes or 4 MiB. Plan an export and storage migration before hitting the cap. Rotate the owner key with a fresh 32-byte random base64url value, saving only its lowercase SHA-256 digest in `sides/lab-owner.js`. Never use the owner key as an agent credential.
+
+### Life
 
 Fly's activity order and hold times are in `sides/fly-routine.js`. Motion pauses while Life is hidden, and the same activity resumes after resizing. With reduced motion enabled, Fly stays asleep on the sofa and can still be selected to open his album.
 
-The bookshelf has an independent editor. Use **Manage** on `/books` with the private bookshelf key. Titles, authors, years and notes become public on save, with no build required. The preview Worker stores the shelf and expiring owner session digests under `sides/` in the PHOTOS R2 bucket, outside the public media allowlist. Before the first save, the initial three titles come from the published journal. Edits use conditional writes to prevent silent overwrites between tabs. The owner cookie lasts up to 30 days.
+The bookshelf has an independent editor. Use **Manage** on `/books` with the private bookshelf key. Titles, authors, years and notes become public on save, with no build required. The Worker stores the shelf and expiring owner session digests under `sides/` in the PHOTOS R2 bucket, outside the public media allowlist. Before the first save, the initial three titles come from the published journal. Edits use conditional writes to prevent silent overwrites between tabs. The owner cookie lasts up to 30 days.
 
 Keep the key in a password manager. To rotate it, generate 32 random bytes, encode them as base64url without padding and store the result privately. Replace only the lowercase hexadecimal SHA-256 digest of that text (without a newline) in `sides/books-owner.js`. Publishing that change also invalidates existing bookshelf sessions. Never commit the key itself.
 
-The deploy command checks for a conflicting hostname before registering a custom domain and imports the four public portfolio pages at build time. Changes in EmDash appear in the preview on the next deployment. An unavailable or incompatible public source produces a warning and uses the repository pages. Local builds use these pages by default. Run `SIDES_LIVE=1 node sides/build.mjs` to require a successful import. Published photos still come from the registered R2 objects. The record art, Fly illustrations, fonts and generated audio belong to the preview. The record room uses the existing catalogue and player.
+### Archive and publishing
 
-Run `npm test` and `npm run check:bundle` before publishing. For local testing after building, run `npx wrangler dev --local --local-upstream sides.kirshchenya.com` and open its local URL. Only locally seeded photos are available there. The deploy pipeline checks the original site and then runs `npm run check:sides` over HTTPS.
+Before the first cutover, the build captures the four public HTML pages from the old primary. The archive at `classic.kirshchenya.com` is read-only and excluded from indexing. Subsequent deployments carry its pages, styles, carousel, record player and catalogue forward from that host. Keep the shared fonts, covers and immutable R2 photos available. The original site code is at commit `914f396`.
+
+The production build imports current public content from the four allowlisted `/api/portfolio-source/` views, rendered by EmDash without request cookies, credentials or preview parameters. Publishing stops if an import fails. Edit the primary via `/admin`, then run a production build to refresh the portfolio. Preserve the existing D1 data and passkeys. Do not reseed. Local builds use the repository HTML and local bindings only.
+
+Run `npm test` and `npm run check:bundle` before publishing. For local testing after building, use `npx wrangler dev --local --local-upstream kirshchenya.com`. Use `classic.kirshchenya.com` for the archive. Only locally seeded photos are available there. After deployment `npm run check:live` checks the archive and media, and `npm run check:sides` verifies the main site, public APIs, CMS export and redirects.

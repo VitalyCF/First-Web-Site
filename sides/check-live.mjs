@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import { host } from './routes.js';
+import { host, previewHost, classicHost } from './routes.js';
 import media from '../media.json' with { type: 'json' };
 
 // TLS provisioning and DNS can lag the first deployment of a custom domain.
@@ -13,9 +13,16 @@ async function request(path, { status = 200, method = 'GET', attempts = 3 } = {}
       assert.equal(response.status, status, path);
       return response;
     } catch (error) {
-      if (n === attempts) throw new Error('Public preview check failed for ' + path, { cause: error });
+      if (n === attempts) throw new Error('Public site check failed for ' + path, { cause: error });
       const pause = Math.min(n * 2000, 12000);
-      console.warn('Retrying', origin + path, 'in', pause / 1000, 'seconds.', error.cause?.code || error.message);
+      console.warn(
+        'Retrying',
+        origin + path,
+        'in',
+        pause / 1000,
+        'seconds.',
+        error.cause?.code || error.message,
+      );
       await delay(pause);
     }
   }
@@ -24,19 +31,30 @@ async function request(path, { status = 200, method = 'GET', attempts = 3 } = {}
 // The deploy runner can still have a negative DNS answer from the initial
 // hostname check. Give the first HTTPS request a longer window than assets.
 const home = await request('/', { attempts: 26 });
-assert.equal(home.headers.get('x-portfolio-preview'), 'sides');
-assert.match(home.headers.get('x-robots-tag') ?? '', /noindex/);
+assert.equal(home.headers.get('x-portfolio'), 'sides');
+assert.doesNotMatch(home.headers.get('x-robots-tag') ?? '', /noindex/);
 const html = await home.text();
 assert.ok(html.includes('id="vk-sides"'));
-const library = JSON.parse(html.match(/<script type="application\/json" id="library">([\s\S]*?)<\/script>/)[1]);
+const library = JSON.parse(
+  html.match(/<script type="application\/json" id="library">([\s\S]*?)<\/script>/)[1],
+);
 assert.ok(library.records.length >= 121);
 assert.ok(
-  library.data.cv.length && library.data.work.length && library.data.projects.length && library.data.life.length,
+  library.data.cv.length &&
+    library.data.work.length &&
+    library.data.projects.length &&
+    library.data.life.length,
 );
-assert.equal(library.data.projects.filter(({ id }) => id === 'physics').length, 1);
+assert.ok(library.data.journal.some(({ id }) => id === 'amsterdam-without-vices'));
+assert.ok(!library.data.life.some(({ id }) => id === 'amsterdam-without-vices'));
+assert.ok(!library.data.projects.some(({ id }) => id === 'physics'));
 const script = html.match(/<script type="module" src="(\/sides-media\/listen-[A-Z0-9]+\.js)"/)[1];
 for (const path of [
   '/life',
+  '/about',
+  '/journal',
+  '/journal/amsterdam-without-vices',
+  '/horizon',
   '/cv',
   '/outside-work',
   '/work-notes',
@@ -49,7 +67,7 @@ for (const path of [
   '/search',
 ]) {
   const page = await request(path, { method: 'HEAD' });
-  assert.equal(page.headers.get('x-portfolio-preview'), 'sides', path);
+  assert.equal(page.headers.get('x-portfolio'), 'sides', path);
 }
 const shelf = await request('/api/books');
 assert.ok(shelf.headers.get('etag'));
@@ -58,7 +76,7 @@ assert.ok(Array.isArray(books));
 assert.equal(owner, false);
 const room = await request('/vinyl');
 assert.equal(new URL(room.url).pathname, '/vinyl/');
-assert.equal(room.headers.get('x-portfolio-preview'), 'sides');
+assert.equal(room.headers.get('x-portfolio'), 'sides');
 assert.ok((await room.text()).includes('href="/life"'));
 for (const path of [
   script,
@@ -79,7 +97,30 @@ for (const { src, thumb } of Object.values(library.photos)) {
     assert.equal((await photo.arrayBuffer()).byteLength, media[path.slice(7)].bytes, path);
   }
 }
-for (const path of ['/admin', '/api/kurs/', '/sides-media/portfolio.page']) {
+const lab = await (await request('/api/lab')).json();
+assert.equal(lab.role, 'guest');
+assert.ok(lab.hypothesis && lab.criterion && lab.tasks.length >= 4 && !lab.keys);
+assert.ok(lab.submissions.every((n) => n.status === 'published'));
+const guide = await (await request('/horizon/agents.md')).text();
+for (const task of lab.tasks) assert.ok(guide.includes(task.question));
+for (const name of ['index', 'projects', 'work-notes', 'outside-work']) {
+  const { html } = await (await request('/api/portfolio-source/' + name)).json();
+  assert.ok(html.includes(name === 'index' ? 'class="about-copy"' : 'id="slides"'));
+}
+for (const [url, destination] of [
+  ['https://' + previewHost + '/life', origin + '/life'],
+  [origin + '/projects/physics', origin + '/horizon'],
+  [origin + '/admin', origin + '/_emdash/admin'],
+]) {
+  const redirect = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(12000) });
+  assert.ok([302, 308].includes(redirect.status));
+  assert.equal(redirect.headers.get('location'), destination);
+}
+for (const path of ['/api/lab', '/api/books', '/admin']) {
+  const response = await fetch('https://' + classicHost + path, { method: 'HEAD', redirect: 'manual' });
+  assert.equal(response.status, 404);
+}
+for (const path of ['/api/kurs/', '/sides-media/portfolio.page', '/sides-media/classic-index.page']) {
   await request(path, { status: 404, method: 'HEAD' });
 }
 console.log('Verified ' + origin + ' and its published assets, reader routes and vinyl room.');
