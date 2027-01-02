@@ -7,7 +7,7 @@ export const paths = {
   projects: '/projects',
   awards: '/awards',
   life: '/outside-work',
-  personal: '/side-projects',
+  books: '/books',
   'fly-cut': '/fly',
   index: '/search',
   about: '/about',
@@ -31,9 +31,11 @@ export function route(url) {
     return { page, side: page === 'life' ? 'B' : 'A' };
   }
   const [, section, slug, extra] = clean.split('/');
-  const group = atPath.get('/' + section);
+  // Preserve shared links made before all projects moved to Work.
+  const group = section === 'side-projects' ? 'projects' : atPath.get('/' + section);
+  if (group === 'books' && slug && !/^[a-z0-9-]{1,64}$/.test(slug)) return null;
   if (!group || extra !== undefined) return null;
-  if (slug && !['work', 'life', 'projects', 'personal', 'cv', 'awards'].includes(group)) return null;
+  if (slug && !['work', 'life', 'projects', 'books', 'cv', 'awards'].includes(group)) return null;
   return {
     page: group,
     item: slug || url.hash.slice(1),

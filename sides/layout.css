@@ -9,10 +9,10 @@ body:has(#vk-sides[data-side='B']) {
 #vk-sides .sd-shell {
   min-height: 100svh;
 }
-@media screen and (min-width: 1000px) and (min-aspect-ratio: 148/100) {
+@media screen and (min-width: 1000px) and (min-aspect-ratio: 138/100) {
   #vk-sides {
     margin: auto;
-    max-width: max(996px, 154svh);
+    max-width: clamp(996px, 231svh - 620px, 154svh);
   }
   body #vk-sides .sd-nav {
     padding: clamp(12px, 1.8svh, 26px) 0;
@@ -21,7 +21,7 @@ body:has(#vk-sides[data-side='B']) {
     min-height: 72px;
   }
   body #vk-sides .sd-home {
-    padding: 12px 0 clamp(56px, 4.7cqw, 82px);
+    padding: 12px 0 clamp(76px, 4.7cqw, 82px);
     row-gap: 2.6cqw;
   }
   body #vk-sides .sd-table {

@@ -1,3 +1,5 @@
+import { mountFly } from './fly.js';
+import { mountBooks } from './books.js';
 import { createScore } from './music.js';
 import { mountScale } from './scale.js';
 import { drawVinyl } from './vinyl.js';
@@ -44,34 +46,27 @@ function mountSides(root, { data, photos, intro: about, records }) {
     vinyl: 'Vinyl collection',
     about: 'About this place',
     life: 'Personal journal',
-    music: 'Music & physics',
-    personal: 'Side projects',
-    fly: 'Meet Fly',
+    books: 'Bookshelf',
     'fly-cut': 'Through Fly’s eyes',
     index: 'Index',
     home: 'Home',
   };
   const sides = {
     A: ['cv', 'work', 'projects', 'awards'],
-    B: ['life', 'vinyl', 'music', 'personal', 'fly'].filter(
-      (id) => !['music', 'fly'].includes(id) || data.life.some((entry) => entry.id === id),
-    ),
+    B: ['life', 'vinyl', 'books'],
   };
-  const hobby = new Set(['portfolio', 'wordcards']);
-  data.personal = data.projects.filter((p) => hobby.has(p.id));
-  data.projects = data.projects.filter((p) => !hobby.has(p.id));
   const entries = new Map();
   for (const [group, items] of Object.entries(data)) {
     items.forEach((v, n) => entries.set(v.id, { ...v, group, n, text: plain(v.html) }));
   }
   const title = (id) => (Object.hasOwn(groups, id) ? groups[id] : entries.get(id)?.title);
   const legal = (id) => Object.hasOwn(groups, id) || entries.has(id);
-  const sideOf = (id) =>
-    ['personal', 'life', 'fly-cut', 'vinyl'].includes(entries.get(id)?.group || id) ? 'B' : 'A';
+  const sideOf = (id) => (['books', 'life', 'fly-cut', 'vinyl'].includes(entries.get(id)?.group || id) ? 'B' : 'A');
   let side = 'A',
     page = 'home',
     query = '',
     slide = 0,
+    bookId,
     cleanup;
   const urlFor = (id, s = side) => {
     if (id === 'home') return s === 'A' ? '/' : '/life';
@@ -122,19 +117,32 @@ function mountSides(root, { data, photos, intro: about, records }) {
   tick();
 
   // Keep the reflections stationary while the label and the picture turn beneath them.
-  drawVinyl(get('.sd-black canvas'));
-  let madeB = false,
-    phase = 0,
+  // Let the page respond to the first tap before drawing the fine grooves.
+  // Article and bookshelf visits need neither canvas.
+  const surfaces = new Map([
+    ['A', ['.sd-black canvas', 'work']],
+    ['B', ['.sd-colour canvas', 'life']],
+  ]);
+  let queued = false;
+  function prepareSurface() {
+    if (queued || !surfaces.size || page !== 'home') return;
+    queued = true;
+    const paint = () => {
+      queued = false;
+      if (page !== 'home') return;
+      const next = surfaces.has(side) ? side : other();
+      const [selector, print] = surfaces.get(next);
+      drawVinyl(get(selector), print);
+      surfaces.delete(next);
+      prepareSurface();
+    };
+    if ('requestIdleCallback' in window) window.requestIdleCallback(paint, { timeout: 850 });
+    else setTimeout(paint, 80);
+  }
+  let phase = 0,
     frame = 0,
     direction = 1,
     drag = null;
-  function prepareB() {
-    if (madeB) return;
-    drawVinyl(get('.sd-colour canvas'), true);
-    madeB = true;
-  }
-  if ('requestIdleCallback' in window) window.requestIdleCallback(prepareB, { timeout: 850 });
-  else setTimeout(prepareB, 120);
   const target = () => (side === 'A' ? 0 : 1);
   function pose(p) {
     phase = p;
@@ -157,7 +165,6 @@ function mountSides(root, { data, photos, intro: about, records }) {
     frame = 0;
     const from = phase,
       to = target();
-    if (to) prepareB();
     if (instant || motion.matches || from === to) {
       pose(to);
       return;
@@ -176,6 +183,8 @@ function mountSides(root, { data, photos, intro: about, records }) {
   }
   get('.sd-flip').onclick = () => flip();
   for (const b of root.querySelectorAll('.sd-select button')) b.onclick = () => flip(b.dataset.side);
+  const stage = get('.sd-fly-stage');
+  const fly = mountFly(stage);
   get('.sd-dog').onclick = () => go('fly-cut');
   record.onpointerdown = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
@@ -188,7 +197,6 @@ function mountSides(root, { data, photos, intro: about, records }) {
       dy = e.clientY - drag.y;
     if (!drag.active && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(dy)) {
       drag.active = true;
-      prepareB();
       cancelAnimationFrame(frame);
       direction = Math.sign(dx) * (side === 'A' ? 1 : -1);
     }
@@ -287,6 +295,18 @@ function mountSides(root, { data, photos, intro: about, records }) {
       contact = make('div', 'sd-tools-contacts');
     contact.append(get('.sd-nav .sd-network').cloneNode(true));
     body.append(input, results, contact);
+    let books = [];
+    const controller = new AbortController();
+    cleanup = () => controller.abort();
+    fetch('/api/books', { signal: controller.signal, credentials: 'omit' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((value) => {
+        if (!controller.signal.aborted && value?.books?.length) {
+          books = value.books;
+          if (query.trim()) refresh();
+        }
+      })
+      .catch(() => {}); // Journal and vinyl search still work offline.
     function refresh() {
       results.replaceChildren();
       const q = query.toLowerCase().trim();
@@ -308,13 +328,31 @@ function mountSides(root, { data, photos, intro: about, records }) {
           'projects',
           'awards',
           'life',
-          'personal',
+          'books',
           'vinyl',
           'about',
           'fly-cut',
         ].filter((id) => groups[id].toLowerCase().includes(q));
         for (const id of groupsFound) row(results, '›', groups[id], id);
         listing(results, match, true);
+        const volumes = books.filter((b) =>
+          [b.title, b.author, b.note, b.year].join(' ').toLowerCase().includes(q),
+        );
+        if (volumes.length) {
+          results.append(make('h3', 'sd-tag', 'Bookshelf  /  ' + volumes.length));
+          for (const book of volumes) {
+            const link = row(
+              results,
+              book.year || 'B3',
+              book.title,
+              'books',
+              book.author,
+              paths.books + '/' + book.id,
+            );
+            link.dataset.go = 'books';
+            link.dataset.book = book.id;
+          }
+        }
         const albums = records.filter((r) =>
           [r.artist, r.title, r.tracks, r.year].join(' ').toLowerCase().includes(q),
         );
@@ -386,11 +424,17 @@ function mountSides(root, { data, photos, intro: about, records }) {
     next.append(icon());
     prev.setAttribute('aria-label', 'Previous illustration');
     next.setAttribute('aria-label', 'Next illustration');
-    const captions = ['Upside down', 'On the sofa', 'Almost noon', 'One more picture'];
+    const captions = ['Upside down', 'Five more minutes', 'Found my ball', 'One more throw?'];
+    const descriptions = [
+      'Fly asleep on his back, with his teeth peeking out in a grin.',
+      'Fly curled up on his bed, belly up, paws folded against his chest.',
+      'Fly running through the autumn grass with a pink ball.',
+      'Fly in the sun, tongue out, waiting for another throw.',
+    ];
     const advance = (d) => {
       slide = (slide + d + 4) % 4;
-      image.style.backgroundPosition = (slide % 2 ? '100%' : '0%') + ' ' + (slide < 2 ? '7%' : '93%');
-      image.setAttribute('aria-label', 'Illustration of Fly · ' + captions[slide]);
+      image.style.backgroundPosition = (slide % 2 ? '100%' : '0%') + ' ' + (slide < 2 ? '0%' : '100%');
+      image.setAttribute('aria-label', 'Illustration. ' + descriptions[slide]);
       label.textContent = captions[slide] + ' · ' + (slide + 1) + '/4';
       if (d) save();
     };
@@ -445,6 +489,7 @@ function mountSides(root, { data, photos, intro: about, records }) {
     }
     body.append(articleBody(entry.html));
     if (['music', 'anna'].includes(page)) row(body, 'B2', groups.vinyl, 'vinyl');
+    if (page === 'music') row(body, 'B3', groups.books, 'books');
     const next = data[entry.group][entry.n + 1],
       nav = make('nav', 'sd-end');
     if (next) row(nav, 'Next', next.title, next.id);
@@ -466,7 +511,16 @@ function mountSides(root, { data, photos, intro: about, records }) {
     const body = make('div', 'sd-body');
     reader.append(heading, body);
     if (page === 'index') index(body);
-    else if (page === 'about') body.append(articleBody(about));
+    else if (page === 'books') {
+      cleanup = mountBooks(body, tools, {
+        bookId,
+        select(id) {
+          if (id === bookId) return;
+          bookId = id;
+          history.replaceState(history.state, '', id ? paths.books + '/' + id : paths.books);
+        },
+      });
+    } else if (page === 'about') body.append(articleBody(about));
     else if (page === 'cv') resume(body);
     else if (page === 'awards') recognition(body);
     else if (data[page]) listing(body, data[page]);
@@ -496,7 +550,8 @@ function mountSides(root, { data, photos, intro: about, records }) {
     home.hidden = !onHome;
     reader.hidden = onHome;
     reader.replaceChildren();
-    get('.sd-dog').hidden = side === 'A' || !onHome || !entries.has('fly');
+    stage.hidden = side !== 'B' || !onHome;
+    fly.setActive(!stage.hidden);
     document.querySelector('meta[name=theme-color]').content = side === 'A' ? '#f8f7f3' : '#eff5fc';
     document.title =
       (onHome
@@ -512,6 +567,7 @@ function mountSides(root, { data, photos, intro: about, records }) {
     settle(instant || !onHome);
     if (onHome) {
       drawHome();
+      prepareSurface();
       if (!instant) {
         animate(intro, swapped ? 125 : 0);
         animate(tracks, swapped ? 210 : 50);
@@ -530,7 +586,8 @@ function mountSides(root, { data, photos, intro: about, records }) {
     const target = route(url);
     if (!target) return null;
     const item = entries.get(target.item);
-    if (item && (item.group === target.page || (target.page === 'projects' && item.group === 'personal'))) {
+    if (target.page === 'books') return { page: 'books', side: 'B', bookId: target.item };
+    if (item && item.group === target.page) {
       return { page: item.id, side: sideOf(item.id) };
     }
     return { page: target.page, side: target.side || sideOf(target.page) };
@@ -544,6 +601,7 @@ function mountSides(root, { data, photos, intro: about, records }) {
   function show(target, initial = false) {
     const old = side;
     page = target.page;
+    bookId = target.bookId;
     side = target.side;
     const state = history.state;
     query = state?.query || '';
@@ -560,11 +618,11 @@ function mountSides(root, { data, photos, intro: about, records }) {
       focus = get('.sd-select [aria-pressed=true]');
     if (focus) focus.focus({ preventScroll: true });
   }
-  function go(id, to) {
+  function go(id, to, book) {
     if (!legal(id)) return;
     if (id === 'index' && id === page) return goBack();
-    const next = { page: id, side: to || (['index', 'home'].includes(id) ? side : sideOf(id)) };
-    const url = urlFor(id, next.side);
+    const next = { page: id, side: to || (['index', 'home'].includes(id) ? side : sideOf(id)), bookId: book };
+    const url = book ? paths.books + '/' + book : urlFor(id, next.side);
     if (page === id && next.side === side) {
       settle(false);
       return;
@@ -586,9 +644,10 @@ function mountSides(root, { data, photos, intro: about, records }) {
     const b = e.target.closest('[data-go]');
     if (!b || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
-    go(b.dataset.go);
+    go(b.dataset.go, undefined, b.dataset.book);
   });
   window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || root.querySelector('dialog[open]')) return;
     if (e.key === 'Escape' && page !== 'home') {
       goBack();
       return;

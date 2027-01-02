@@ -155,7 +155,7 @@ export async function loadContent({ live = process.env.SIDES_LIVE === '1' } = {}
   data.awards = awards(roles);
 
   // The reader has one shared ID namespace across both sides and all sections.
-  const ids = new Set([...Object.keys(data), 'home', 'personal', 'fly-cut', 'index', 'about', 'vinyl']);
+  const ids = new Set([...Object.keys(data), 'home', 'books', 'fly-cut', 'index', 'about', 'vinyl']);
   for (const [section, entries] of Object.entries(data)) {
     for (const { id, title, html } of entries) {
       if (

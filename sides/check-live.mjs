@@ -41,6 +41,7 @@ for (const path of [
   '/work-notes',
   '/projects',
   '/side-projects',
+  '/books',
   '/awards',
   '/fly',
   '/search',
@@ -48,6 +49,11 @@ for (const path of [
   const page = await request(path, { method: 'HEAD' });
   assert.equal(page.headers.get('x-portfolio-preview'), 'sides', path);
 }
+const shelf = await request('/api/books');
+assert.ok(shelf.headers.get('etag'));
+const { books, owner } = await shelf.json();
+assert.ok(Array.isArray(books));
+assert.equal(owner, false);
 const room = await request('/vinyl');
 assert.equal(new URL(room.url).pathname, '/vinyl/');
 assert.equal(room.headers.get('x-portfolio-preview'), 'sides');
@@ -55,7 +61,9 @@ assert.ok((await room.text()).includes('href="/life"'));
 for (const path of [
   script,
   '/sides-media/sides.css',
-  '/sides-media/art/b.webp',
+  '/sides-media/art/work.webp',
+  '/sides-media/art/life.webp',
+  '/sides-media/art/fly-days.webp',
   '/sides-media/vinyl.css',
   '/vinyl/collection.js',
 ]) {

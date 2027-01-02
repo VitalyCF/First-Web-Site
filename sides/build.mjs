@@ -14,7 +14,7 @@ cpSync(join(base, 'art'), join(out, 'art'), { recursive: true });
 buildVinyl(out);
 function label(side) {
   const b = side === 'B',
-    fill = b ? '#fff5d5' : '#ff5028',
+    fill = b ? '#f8efdc' : '#ff5028',
     ink = b ? '#122e60' : '#171614';
   return `<svg class="sd-label" viewBox="0 0 300 300" fill="${ink}" font-family="Sides,Arial,sans-serif">
   <circle cx="150" cy="150" r="150" fill="${fill}"/>
@@ -45,6 +45,7 @@ const wave = heights
   .join('');
 
 const markup = read('main.html')
+  .replace('<!-- work print -->', () => read('work.svg'))
   .replace('<!-- dog -->', () => read('fly.svg'))
   .replace('<!-- wave -->', wave)
   .replace('<!-- label-A -->', label('A'))
@@ -88,7 +89,7 @@ const js = await build({
 });
 const script = js.outputFiles[0];
 writeFileSync(script.path, script.contents);
-const style = ['layout.css', 'main.css', 'scale.css'].map(read).join('\n');
+const style = ['layout.css', 'main.css', 'scale.css', 'fly.css', 'books.css'].map(read).join('\n');
 writeFileSync(join(out, 'sides.css'), style);
 writeFileSync(
   join(out, 'portfolio.page'),

@@ -1,5 +1,5 @@
 // The two surfaces share the same groove spacing, pressing and studio lights.
-export function drawVinyl(canvas, picture = false) {
+export function drawVinyl(canvas, print) {
   const size = canvas.width,
     ctx = canvas.getContext('2d');
   const film = ctx.createImageData(size, size),
@@ -69,7 +69,11 @@ export function drawVinyl(canvas, picture = false) {
       if (r >= 591) {
         v = 5 + (78 + 65 * tilt + specular) * bell((r - 596) / 1.35) + (36 + specular) * bell(r - 591);
         alpha = Math.min(1, ((600 - r) * size) / 1200) * 255;
-      } else if (picture) {
+      } else if (print === 'work') {
+        // Slightly metallic grooves over the black engraving. Keep the ink visible.
+        alpha = 18 + light * 0.94 + 30 * Math.max(0, 1 - g);
+        v = (255 * (light + 4)) / alpha;
+      } else if (print === 'life') {
         alpha = light + 8 + 42 * Math.max(0, 1 - g);
         v = (255 * light) / alpha;
       }

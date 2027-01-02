@@ -1,15 +1,17 @@
 import { host, route } from './routes.js';
+import { booksApi } from './books-api.js';
 import media from '../src/worker.js';
 
 const vinylPaths = new Set(['/vinyl', '/vinyl/', '/vinyl/index.html']);
 const missing = () => new Response('Not found', { status: 404 });
 
-// Only the two public HTML documents are substituted. Never pass requests
-// from this host to admin, the private journal, or the portfolio API.
+// The bookshelf has its own owner session. Other preview routes stay read-only.
+// Never forward requests to the CMS, journal, or portfolio API.
 export async function serveSides(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname;
   if (url.hostname !== host) return missing();
+  if (path === '/api/books' || path.startsWith('/api/books/')) return booksApi(request, env);
   if (!['GET', 'HEAD'].includes(request.method)) {
     return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
   }

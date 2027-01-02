@@ -31,6 +31,8 @@ test('only the added hostname serves the redesigned portfolio', async () => {
       '/work-notes',
       '/media/x',
       '/api/kurs/',
+      '/api/books',
+      '/books',
       '/vinyl/guest.js',
     ]) {
       assert.equal(request(path, original), undefined);
@@ -55,6 +57,8 @@ test('preview HTML, assets and canonical links stay on their host', async () => 
     '/outside-work/music',
     '/projects',
     '/side-projects/wordcards',
+    '/books',
+    '/books/dune',
     '/awards',
     '/search',
     '/about',
@@ -77,9 +81,12 @@ test('preview HTML, assets and canonical links stay on their host', async () => 
   assert.equal(route(new URL('https://' + host + '/#story')).page, 'cv');
   assert.deepEqual(route(new URL('https://' + host + '/#outside')), { page: 'life', side: 'B' });
   assert.equal(route(new URL('https://' + host + '/projects#portfolio')).item, 'portfolio');
+  assert.equal(route(new URL('https://' + host + '/side-projects/wordcards')).page, 'projects');
+  assert.equal(route(new URL('https://' + host + '/books/dune')).item, 'dune');
+  assert.equal(route(new URL('https://' + host + '/books/bad%20id')), null);
 });
 
-test('preview cannot dispatch admin, setup or private routes or write data', async () => {
+test('preview disallows non-books writes and cannot dispatch admin, setup or private routes', async () => {
   for (const path of [
     '/admin',
     '/_emdash/admin',

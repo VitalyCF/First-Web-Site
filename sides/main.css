@@ -234,7 +234,7 @@
   align-content: center;
   align-items: center;
   row-gap: clamp(28px, 3.3cqw, 64px);
-  padding: clamp(28px, 3.6cqw, 68px) 0 clamp(56px, 5.25cqw, 95px);
+  padding: clamp(20px, 2.7cqw, 56px) 0 clamp(76px, 5.5cqw, 95px);
 }
 #vk-sides .sd-intro {
   grid-area: intro;
@@ -342,7 +342,7 @@
 #vk-sides .sd-colour {
   transform: rotateY(180deg) translateZ(1px);
 }
-#vk-sides .sd-colour img {
+#vk-sides .sd-face img {
   width: 99%;
   height: 99%;
   inset: 0.5%;
@@ -352,7 +352,7 @@
   place-items: center;
 }
 #vk-sides .sd-label {
-  width: 33.4%;
+  width: 26.4%;
   aspect-ratio: 1;
   height: auto;
   border-radius: 50%;
@@ -367,7 +367,7 @@
   color: #122e60;
 }
 #vk-sides.sd-playing[data-side='A'] .sd-black .sd-spin {
-  animation: sd-spin 11s linear infinite;
+  animation: sd-spin 19s linear infinite;
 }
 #vk-sides.sd-playing[data-side='B'] .sd-colour .sd-spin {
   animation: sd-spin 19s linear 0.92s infinite;
@@ -525,23 +525,6 @@
 #vk-sides .sd-catalog svg {
   width: 2.1em;
   aspect-ratio: 34/21;
-}
-#vk-sides .sd-dog {
-  display: block;
-  position: absolute;
-  bottom: calc(100% - 2px);
-  left: 2%;
-  width: clamp(82px, 7.7cqw, 147px);
-  min-height: 44px;
-  --dogspace: clamp(80px, 8cqw, 152px);
-  animation: sd-flywalk 34s linear infinite;
-  filter: drop-shadow(0 3px 1px #32180b20);
-}
-#vk-sides .sd-dog svg {
-  width: 100%;
-}
-#vk-sides .sd-dog:is(:hover, :focus-visible) {
-  animation-play-state: paused;
 }
 /* Liner notes */
 #vk-sides .sd-reader {
@@ -737,9 +720,10 @@
   margin-top: 24px;
 }
 #vk-sides .sd-photo {
-  background-image: url(/sides-media/art/album.webp);
+  background-image: url(/sides-media/art/fly-days.webp);
   background-size: 201% auto;
-  aspect-ratio: 1.24;
+  aspect-ratio: 1;
+  width: min(100%, 64svh);
   touch-action: pan-y pinch-zoom;
   cursor: grab;
 }
@@ -748,6 +732,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
+  width: min(100%, 64svh);
   margin: 6px 0 16px;
 }
 #vk-sides .sd-pages span {
@@ -824,9 +809,6 @@
   #vk-sides .sd-intro p {
     font-size: 15.65px;
   }
-  #vk-sides .sd-dog {
-    width: 72px;
-  }
   #vk-sides .sd-home {
     column-gap: 4%;
     grid-template-columns: 48% 48%;
@@ -855,16 +837,13 @@
   #vk-sides .sd-headtools .sd-light {
     padding: 0 9px;
   }
-  #vk-sides .sd-dog {
-    animation-duration: 26s;
-  }
 }
 @container sides (max-width:700px) {
   #vk-sides .sd-shell {
     width: 89%;
   }
   #vk-sides .sd-nav {
-    padding: 16px 0 8px;
+    padding: 13px 0 8px;
   }
   #vk-sides .sd-logo svg {
     width: clamp(43px, 10.6cqw, 55px);
@@ -889,8 +868,11 @@
     grid-template-columns: 100%;
     grid-template-areas: 'intro' 'table' 'tracks';
     grid-template-rows: auto auto auto;
-    gap: 20px;
-    padding: 26px 0 56px;
+    gap: clamp(12px, 1.55svh, 20px);
+    padding: 13px 0 35px;
+  }
+  #vk-sides[data-side='B'] .sd-home {
+    padding-bottom: 84px;
   }
   #vk-sides .sd-intro h1 {
     font-size: min(15cqw, 81px);
@@ -904,14 +886,14 @@
   #vk-sides .sd-intro p {
     max-width: 29em;
     font-size: clamp(15px, 3.98cqw, 18px);
-    margin-top: 16px;
+    margin-top: 13px;
   }
   #vk-sides .sd-table {
     gap: 7px;
     margin: 2px 0 -7px;
   }
   #vk-sides .sd-perspective {
-    width: min(72cqw, 358px);
+    width: min(72cqw, max(240px, 32svh), 358px);
   }
   #vk-sides .sd-flip {
     font-size: 14px;
@@ -940,10 +922,6 @@
   #vk-sides .sd-wave i {
     flex: none;
     width: 1.65px;
-  }
-  #vk-sides .sd-dog {
-    width: 75px;
-    animation-duration: 19s;
   }
   #vk-sides .sd-reader {
     display: block;
@@ -989,28 +967,6 @@
   #vk-sides .sd-intro p {
     font-size: 14.5px;
     min-height: 4.23em;
-  }
-}
-@keyframes sd-flywalk {
-  0% {
-    left: 0;
-    transform: scaleX(1);
-  }
-  49% {
-    left: calc(100% - var(--dogspace));
-    transform: scaleX(1);
-  }
-  50% {
-    left: calc(100% - var(--dogspace));
-    transform: scaleX(-1);
-  }
-  99% {
-    left: 0;
-    transform: scaleX(-1);
-  }
-  100% {
-    left: 0;
-    transform: scaleX(1);
   }
 }
 #vk-sides .sd-body .vkZoom .vzTrack button {
@@ -1137,5 +1093,33 @@
   }
   #vk-sides .sd-thumb {
     width: 40px;
+  }
+}
+
+#vk-sides .sd-etch > svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+#vk-sides[data-side='A'] .sd-packet {
+  animation: sd-packet 3.4s cubic-bezier(0.27, 0.4, 0.5, 0.75) infinite;
+}
+@keyframes sd-packet {
+  0%,
+  74%,
+  100% {
+    opacity: 0;
+  }
+  13%,
+  59% {
+    opacity: 1;
+  }
+  0% {
+    transform: translateX(0);
+  }
+  80%,
+  100% {
+    transform: translateX(110px);
   }
 }
