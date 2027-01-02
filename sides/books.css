@@ -176,7 +176,7 @@
   box-shadow:
     0 0.2cqw 0.38cqw #4c33162d,
     0 1.1cqw 2cqw -0.15cqw #222c3c4d,
-    0 3.4cqw 4cqw -1.6cqw #192d4947;
+    0 3.4cqw 4cqw -1.6cqw #4c311b47;
 }
 #vk-sides .bk-book {
   display: block;
@@ -323,7 +323,7 @@
 #vk-sides .bk-item .bk-cover {
   flex: none;
   width: 38px;
-  box-shadow: 1px 2px 4px #172e5226;
+  box-shadow: 1px 2px 4px #3e312b26;
 }
 #vk-sides .bk-info {
   font-weight: 550;
@@ -350,7 +350,7 @@
     box-shadow:
       0.2cqw 0.3cqw 0.45cqw #34170054,
       0.65cqw 1cqw 1cqw #1a1f2e21,
-      2cqw 2cqw 2.6cqw #172e5240;
+      2cqw 2cqw 2.6cqw #3e312b40;
   }
   #vk-sides :is(.bk-item, .bk-manage, .bk-icon-button):hover {
     color: var(--rust);
@@ -377,13 +377,13 @@ body:has(.bk-dialog[open]) {
   max-height: 91dvh;
   overscroll-behavior: contain;
   padding: clamp(32px, 4.3vw, 60px);
-  box-shadow: 0 34px 100px #081e4250;
+  box-shadow: 0 34px 100px #38200f50;
 }
 #vk-sides .bk-dialog[open] {
   animation: bk-open 0.35s var(--ease);
 }
 #vk-sides .bk-dialog::backdrop {
-  background: #0e244d61;
+  background: #39251561;
   backdrop-filter: blur(8px);
 }
 @keyframes bk-open {

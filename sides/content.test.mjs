@@ -8,7 +8,7 @@ test('both sides contain the full portfolio, photos and links', async () => {
   const { data, intro, photos } = await loadContent({ live: false });
   assert.deepEqual(Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.length])), {
     work: 3,
-    projects: 4,
+    projects: 5,
     life: 13,
     cv: 5,
     awards: 3,
@@ -17,6 +17,10 @@ test('both sides contain the full portfolio, photos and links', async () => {
   assert.match(intro, /href="\/outside-work"/);
   assert.match(data.projects.find((e) => e.id === 'listening').html, /href="\/work-notes#practice"/);
   assert.match(data.projects.find((e) => e.id === 'wordcards').html, /https:\/\/app\.kirshchenya\.com\//);
+  const research = data.projects[4];
+  assert.equal(research.id, 'physics');
+  assert.equal(research.title, 'Physics research');
+  assert.match(research.html, /Under construction/);
   assert.match(
     data.life.find((e) => e.id === 'amsterdam-without-vices').html,
     /<h3>Daydreaming[\s\S]*<ul>[\s\S]*happy here!/,
@@ -48,6 +52,22 @@ test('public sync reads the four published pages and sanitizes editorial HTML', 
   assert.equal(mock.mock.callCount(), 4);
   assert.match(intro, /New intro/);
   assert.doesNotMatch(intro, /javascript:|onclick|<script|alert\(/);
+});
+
+test('a published physics project takes the place of the preview and keeps its editorial order', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    const page = new URL(url).pathname.slice(1) || 'index';
+    const html = await readFile(new URL(`../src/content/${page}.html`, import.meta.url), 'utf8');
+    const article = '<article id="physics"><h2>Published research</h2><p>First entry.</p></article>';
+    return new Response(page === 'projects' ? html.replace(/<article /, article + '<article ') : html);
+  });
+  const { data } = await loadContent({ live: true });
+  assert.equal(data.projects.length, 5);
+  assert.deepEqual(data.projects[0], {
+    id: 'physics',
+    title: 'Published research',
+    html: '<p>First entry.</p>',
+  });
 });
 
 test('an explicit live sync fails visibly on error instead of silently publishing stale content', async (t) => {

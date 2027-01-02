@@ -1,16 +1,16 @@
 <svg class="sd-fly-art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 960 256" preserveAspectRatio="xMinYMax meet" stroke-linecap="round" stroke-linejoin="round">
   <defs>
     <linearGradient id="flyBack" x2=".12" y2="1">
-      <stop stop-color="#f8dfaf"/><stop offset=".25" stop-color="#fff5da"/><stop offset=".67" stop-color="#fff9ee"/><stop offset="1" stop-color="#dac4a1"/>
+      <stop stop-color="#f7e4c2"/><stop offset=".25" stop-color="#fff3dc"/><stop offset=".67" stop-color="#fffbf0"/><stop offset="1" stop-color="#dac4a1"/>
     </linearGradient>
     <linearGradient id="flyLeg" x2=".94" y2=".23">
-      <stop stop-color="#d4b68c"/><stop offset=".42" stop-color="#f6e5c4"/><stop offset=".83" stop-color="#fffdf3"/><stop offset="1" stop-color="#fff3d4"/>
+      <stop stop-color="#d4b68c"/><stop offset=".42" stop-color="#f6e5c4"/><stop offset=".83" stop-color="#fffdf3"/><stop offset="1" stop-color="#fff4dc"/>
     </linearGradient>
     <linearGradient id="flyEar" x2=".2" y2="1">
-      <stop stop-color="#fff3d5"/><stop offset=".54" stop-color="#edd4a7"/><stop offset="1" stop-color="#c59e73"/>
+      <stop stop-color="#fff3d5"/><stop offset=".54" stop-color="#ecd1a3"/><stop offset="1" stop-color="#c59e73"/>
     </linearGradient>
     <radialGradient id="flyCream" cx=".59" cy=".35" r=".72">
-      <stop stop-color="#fffef5"/><stop offset=".63" stop-color="#fff3d4"/><stop offset="1" stop-color="#ead3a9"/>
+      <stop stop-color="#fffef5"/><stop offset=".63" stop-color="#fff4dc"/><stop offset="1" stop-color="#ead2a9"/>
     </radialGradient>
     <linearGradient id="flyNose" x2=".3" y2="1">
       <stop stop-color="#524c48"/><stop offset=".48" stop-color="#231f1e"/><stop offset="1" stop-color="#141210"/>
@@ -42,18 +42,58 @@
       <path fill="none" stroke="#323831" opacity=".6" stroke-width="2.1" d="M-52 95q10 3 19 2l12-3M-34 91v10M22 97q18 5 31-4M39 92v11"/>
       <path fill="#abae91" opacity=".55" d="M-48 103l15-5 12 4-13-1zm75-1 13-4 10 5-10-2z"/>
     </g>
+    <!-- Fly's light ears, long pale muzzle and dark, rounded nose. -->
+    <radialGradient id="flyMuzzle" cx=".49" cy=".29" r=".75">
+      <stop stop-color="#fffefd"/><stop offset=".58" stop-color="#fffdf3"/><stop offset="1" stop-color="#e1cfb8"/>
+    </radialGradient>
+    <linearGradient id="flyPetal" x2=".28" y2="1">
+      <stop stop-color="#803447"/><stop offset=".36" stop-color="#e17b83"/><stop offset=".76" stop-color="#f39493"/><stop offset="1" stop-color="#be5769"/>
+    </linearGradient>
+    <linearGradient id="flyWaves" x2=".8" y2=".58">
+      <stop stop-color="#e0c397"/><stop offset=".3" stop-color="#fcedce"/><stop offset=".68" stop-color="#fffae9"/><stop offset="1" stop-color="#e2c99e"/>
+    </linearGradient>
     <g id="flyButtonNose" stroke="none">
-      <path fill="url(#flyNose)" d="M-15-5C-14-12 13-11 15-6Q18 0 7 8Q0 14-7 8Q-17 1-15-5Z"/>
-      <path fill="#0c0b09" d="M-13 0q1-6 7-1l4 4q-7-5-7 1zm26-1q-2-5-6-2l-5 6q6-5 7 1z"/>
-      <path fill="none" stroke="#958e87" stroke-width="2.8" d="M-10-6q4-2 10-1"/>
-      <path fill="none" stroke="#e0ded7" stroke-width="1.6" d="M-8-7l3-.2"/>
-      <path fill="none" stroke="#1b1614" stroke-width="2.2" d="M0 9v5"/>
+      <path fill="url(#flyNose)" d="M-14-4C-14-11-6-10 0-10C6-10 14-11 14-4C15 5 7 11 0 11C-7 11-15 5-14-4Z"/>
+      <path fill="#0c0a08" d="M-13 0C-12-5-6-4-4 3C-6 0-9 0-9 5Q-13 3-13 0M13 0C12-5 6-4 4 3C6 0 9 0 9 5Q13 3 13 0"/>
+      <path fill="none" stroke="#958e87" stroke-width="2.2" d="M-10-6Q-8-8-3-7M2-8L5-7.5"/>
+      <path fill="none" stroke="#e0ded7" stroke-width="1.3" d="M-9-6L-7-7"/>
+      <path fill="none" stroke="#120f0e" stroke-width="1.8" d="M0 5V15"/>
     </g>
     <g id="flyEye" stroke="none">
-      <path fill="#ad865d" d="M-10-1Q-6-12 5-8L10 1Q4 7-3 6Z"/>
-      <path fill="#291d18" d="M-9-1Q-1-12 8-2Q9 5 2 6Q-5 7-9-1Z"/>
-      <circle r="5" cx="1" fill="#14110f"/>
-      <circle r="1.9" cx="3" cy="-2.5" fill="#fffef6"/>
+      <path fill="#dec190" d="M-10-1C-5-13 6-11 10 3L6 2Q3 10-10 3Z"/>
+      <path fill="#261b15" d="M-9 1Q-1-12 8 0L9 3Q6 2 4 5C-2 8-7 5-9 1Z"/>
+      <ellipse cx="0" cy="0" rx="5.6" ry="5.2" fill="#573627"/>
+      <circle r="4.3" cx=".3" cy="-.6" fill="#15110f"/>
+      <circle r="1.7" cx="1.9" cy="-2.7" fill="#fffef6"/>
+      <path stroke="#b48b60" stroke-width="1.2" fill="none" d="M-8 4Q-4 8 1 7"/>
+    </g>
+    <g id="flyLop">
+      <path fill="url(#flyEar)" d="M-25-38Q-34-41-40-32C-48-20-42-9-49 5L-46 2Q-53 16-46 23L-46 19Q-43 25-35 22L-37 25C-25 23-22 8-22-5Z"/>
+      <path fill="#fff2d6" stroke="none" d="M-38-32Q-50-14-43 9L-41 1Q-43 14-37 17Q-39 6-34-2L-32 1L-30-31Z"/>
+      <path fill="none" stroke="#d3af7b" stroke-width="1.3" d="M-43 15Q-45 9-43 2M-38 19Q-35 13-36 8M-40-23Q-42-17-41-11"/>
+    </g>
+    <g id="flyFrontFace">
+      <use href="#flyLop" transform="translate(-.6 -6.5) scale(.96 .84)"/>
+      <use href="#flyLop" transform="translate(.6 -5.5) scale(-.96 .84)"/>
+      <path fill="url(#flyCream)" d="M-35-16C-39-42-21-54-4-55L-5-56Q7-56 17-52C30-47 39-34 34-15L36-4L34-7Q35 6 27 14L27 12Q18 32 0 31Q-16 30-28 11L-28 14Q-36 6-34-6L-36 0Z"/>
+      <path fill="#fffdf1" stroke="none" d="M-30-35Q-20-52-2-50L-4-42Q-4-33-18-36L-16-37Q-24-40-30-35M5-50Q26-47 31-31Q22-39 13-35L17-38Q7-36 5-50M0-48Q2-35 6-28Q8-18 17-11L21-7L12 3H-12L-17-11Q-6-20-5-31Z"/>
+      <path stroke="none" fill="#e9d1ab" d="M-31-28Q-24-39-15-33L-7-22Q-24-29-31-21L-28-25M31-28Q24-39 15-33L7-22Q24-29 31-21L28-25M-28-21Q-19-17-13-19Q-23-12-28-21M28-21Q19-17 13-19Q23-12 28-21"/>
+      <path fill="none" stroke="#d6b787" stroke-width="1.1" d="M-22-35Q-14-38-10-32M22-35Q14-38 10-32M-7-20Q-11-15-12-12M8-19L11-13M-1-50Q0-43-1-41"/>
+    </g>
+    <g id="flyFrontEyes">
+      <use href="#flyEye" transform="translate(-18 -26) scale(.78)"/>
+      <use href="#flyEye" transform="translate(18 -26) scale(-.78 .78)"/>
+    </g>
+    <g id="flyFrontMuzzle">
+      <path stroke="#a08a6d" stroke-width="1.25" fill="url(#flyMuzzle)" d="M-27 3C-22-2-16-3-11-10Q-6-14 1-13Q11-13 15-8C19-2 25-2 27 3Q27 14 17 18Q8 20 0 15Q-7 20-17 18Q-27 15-27 3Z"/>
+      <path fill="none" stroke="#ad9374" stroke-width="1.6" d="M-18 5h.3M-14 9h.3M-19 11h.3M-10 13h.3M18 5h.3M14 9h.3M19 11h.3M10 13h.3"/>
+      <path fill="#ac947a" stroke="none" opacity=".6" d="M-14 0Q-10 13 0 14Q10 13 14 0Z"/>
+      <use href="#flyButtonNose" transform="scale(.89 .97)"/>
+    </g>
+    <g id="flyPinkTongue">
+      <path fill="url(#flyPetal)" stroke="#924154" d="M-12 16Q-1 14 11 17L15 35C17 63-17 66-16 39Q-16 25-12 16Z"/>
+      <path fill="#feb2a4" stroke="none" d="M-11 24Q-16 38-12 43Q-11 29-8 23M11 25Q15 35 12 41L9 27M-5 51Q4 54 9 48Q6 57-5 51"/>
+      <path fill="none" stroke="#a84656" stroke-width="1.8" d="M0 18Q1 23-1 35M-9 36L-11 37"/>
     </g>
     <g id="flyRope">
       <circle r="13" fill="#d53d64" stroke="#932743" stroke-width="1.8"/>
@@ -62,12 +102,12 @@
       <path fill="none" stroke="#ffd5ce" stroke-width="2.5" d="M-9-5l4-1M-3-3l1-1"/>
     </g>
     <g id="flyFoot">
-      <path fill="url(#flyLeg)" d="M-6-4Q-9 1-8 7Q-8 11-3 12H13Q20 11 17 6L14 3Q13-1 7-1L5-6"/>
+      <path fill="url(#flyLeg)" d="M-6-1Q-9 1-8 7Q-8 11-3 12H13Q20 11 17 6L14 3Q13-1 7-1L6-2"/>
       <path fill="#fff9ec" stroke="none" d="M-5 4Q5-3 13 5L9 4L9 8Q5 3-5 4Z"/>
       <path d="M6 12Q8 8 4 6M13 11Q14 8 11 6" fill="none" stroke="#9e7b59" stroke-width="1.4"/>
     </g>
     <g id="flyShin">
-      <path fill="url(#flyLeg)" d="M-11-3Q-7-7 9-3L6 46H-6Q-5 28-10 21L-15 28Q-12 18-12 11L-17 16Z"/>
+      <path fill="url(#flyLeg)" stroke="none" d="M-11-3Q-7-7 9-3L6 46H-6Q-6 28-10 21L-15 28Q-12 18-12 11L-17 16Z"/><path fill="none" d="M8 3Q6 29 6 46M-6 46Q-6 28-10 21L-15 28Q-12 18-12 11L-17 16L-13 0"/>
       <path fill="#fffdf0" stroke="none" d="M5-1Q8 2 3 42L1 14L-5 18Z"/>
     </g>
     <g id="flyShoulder">
@@ -76,8 +116,8 @@
       <path fill="#fffaf0" stroke="none" d="M-11-12Q-2-4 12-14L9 3L14-3Q10 19 5 35L1 18L-5 23L-6 9L-11 14Z"/>
     </g>
     <g id="flyThigh">
-      <path fill="url(#flyBack)" stroke="none" d="M-24-11C-32 6-28 15-33 34L-28 30L-30 43L-24 39L-24 53L-18 44L-15 51Q-10 42 2 44Q15 46 21 29Q27 11 20-7Q13-20-9-15Z"/>
-      <path fill="none" stroke="#a88764" d="M-27 4C-32 16-28 23-33 34L-28 30L-30 43L-24 39L-24 53L-18 44L-15 51Q-10 42-4 44M22-1Q26 10 22 22"/>
+      <path fill="url(#flyBack)" stroke="none" d="M-24-11C-32 6-28 15-33 34L-29 30Q-27 37-30 43L-24 39Q-24 47-27 50Q-19 48-16 42L-16 48Q-10 41 2 44Q15 46 21 29Q27 11 20-7Q13-20-9-15Z"/>
+      <path fill="none" stroke="#a88764" d="M-27 4C-32 16-28 23-33 34L-29 30Q-27 37-30 43L-24 39Q-24 47-27 50Q-19 48-16 42L-16 48Q-10 41-4 44M22-1Q26 10 22 22"/>
       <path fill="#fffdf2" stroke="none" d="M-6-7Q15-9 17 11L11 7L13 22L5 12Q10 23 6 31L3 25L-5 30L-14 3L-14 20L-18 12L-21 25Q-23 4-15-6L-14-1Z"/>
       <path fill="none" stroke="#d7bd99" stroke-width="1.5" d="M5 5Q17 18 9 32M-7 15l5 8M-10 23l1 7"/>
     </g>
@@ -86,13 +126,34 @@
       <path fill="#fffef0" stroke="none" d="M9 4L3 28L-1 15L-3 18L-2 6Z"/>
     </g>
     <g id="flyHock">
-      <path fill="url(#flyLeg)" d="M-7-3L-6 22H6L7-3Z"/>
+      <path fill="url(#flyLeg)" stroke="none" d="M-7-3L-6 22H6L7-3Z"/><path fill="none" d="M-7-3L-6 22M6 22L7-3"/>
     </g>
     <g id="flyTail">
-      <path fill="url(#flyBack)" d="M6-9C-24-10-48-2-77 9Q-89 14-101 25L-92 23L-106 36L-97 34L-100 39Q-86 39-77 35L-83 40Q-71 41-61 36L-67 41Q-48 40-35 33L-39 39Q-27 37-18 29L-21 34Q-15 34-3 23L-5 27Q9 20 12 12Z"/>
-      <path fill="#fffdf3" stroke="none" d="M2-4Q-47-2-96 31L-53 15L-70 27L-44 17L-51 26L-25 16L-30 25L-14 16Z"/>
-      <path fill="#ead1a0" stroke="none" d="M-7-4Q-54 1-81 17L-34 5L-44 9L-20 5L-30 12Z"/>
-      <path fill="none" stroke="#ccb089" stroke-width="1.7" d="M-13 5Q-26 20-55 27M-21 5l-10 7M-68 26l-15 7M-29 26l-14 6M-59 32l14-4M-53 13l-7 3"/>
+      <path fill="url(#flyBack)" d="M6-9C-24-17-42-5-70 2C-88 6-105 9-114 19L-108 18Q-117 21-123 29L-113 27L-116 32Q-105 32-94 27L-102 33Q-78 34-65 25L-75 34C-61 34-45 31-34 22L-41 31Q-22 29-12 18L-21 26Q8 23 12 12Z"/>
+      <path fill="#fffdf4" stroke="none" d="M3-6C-38-11-63 12-108 18Q-83 17-61 10Q-77 21-95 25Q-65 22-45 10L-54 19Q-33 12-19 3L-25 14Q-9 4 3-6Z"/>
+      <path fill="#e4ca98" stroke="none" d="M-9-6Q-37-11-69 7L-42-1L-45 4L-23-3L-30 3Z"/>
+      <path fill="none" stroke="#cfb589" stroke-width="1.4" d="M-12 2Q-29 15-55 23M-28 4L-41 11M-72 22Q-90 28-102 26M-31 23L-44 27M-61 27L-53 24M-81 9L-98 14"/>
+    </g>
+    <!-- Ground poses share the same face and paws. The origin is at the floor. -->
+    <g id="flySitLeg">
+      <path fill="url(#flyLeg)" d="M-16-94Q-17-74-11-59L-13-61Q-8-28-13-16Q-21-9-14-2Q-8 1 4-2Q14-1 14-7L11-20Q7-36 11-55L13-52C13-65 19-74 12-91Z"/>
+      <path fill="#fffdf3" stroke="none" d="M-11-86Q-7-70-9-64L-5-71Q-7-34-10-14Q-14-10-11-6Q-1-16 8-11L5-17L6-45L4-36L6-65Q9-79 7-88Z"/>
+      <path stroke="#b8996a" stroke-width="1.4" fill="none" d="M-7-2Q-9-6-5-10M3-2Q0-8 4-10M-10-15Q-4-20 1-17M-8-49L-9-57M8-58L6-47"/>
+    </g>
+    <g id="flyHip">
+      <path fill="url(#flyWaves)" d="M-36-85Q-56-87-59-58L-61-64C-66-52-64-40-58-34L-63-36Q-59-24-54-21L-56-21Q-53-16-47-16L-52-13Q-33-10-19-20L-13-56Z"/>
+      <path fill="url(#flyLeg)" d="M-47-37L-45-30Q-56-21-46-11Q-41-8-31-10L-15-16L-21-39Z"/>
+      <path fill="none" stroke="#ad8f69" stroke-width="1.5" d="M-42-10Q-43-13-39-17M-47-14L-45-16M-57-52L-55-41M-52-59L-50-53"/>
+    </g>
+    <g id="flyLowTail">
+      <path fill="url(#flyBack)" d="M17-9Q-19 8-40 7C-60 6-84-5-101-1L-96 1Q-106-1-111 5L-103 6L-111 10Q-98 8-91 14L-95 15Q-77 16-65 22L-71 22Q-55 27-43 23L-49 26Q-11 27 17 10Z"/>
+      <path fill="#fffdf2" stroke="none" d="M4 1Q-36 17-64 8Q-84 0-98 2Q-79 6-76 9L-84 10Q-63 13-57 18L-54 15Q-45 21-17 16L-25 14Q-1 10 4 1Z"/>
+      <path fill="none" stroke="#cead7c" stroke-width="1.3" d="M-96 8L-84 9M-65 14Q-50 22-36 19M-53 12Q-44 15-33 14"/>
+    </g>
+    <g id="flyLongPaw">
+      <path fill="url(#flyLeg)" d="M-14-28Q-8-11 9-5Q28 0 52-2L71-1Q80-1 82-6Q88-10 82-16Q80-21 73-21Q69-25 61-23Q28-21 20-36L12-39"/>
+      <path fill="#fffdf0" stroke="none" d="M-7-27Q0-7 32-7L28-10Q46-7 60-12Q74-17 81-11Q78-18 68-18Q65-21 57-19L27-18Z"/>
+      <path fill="none" stroke="#b8996a" stroke-width="1.5" d="M62-22Q56-20 55-17M83-8Q80-13 72-13M75-2Q74-7 68-8M47-9Q39-13 34-11"/>
     </g>
   </defs>
 
@@ -138,121 +199,162 @@
         <g data-fly="backFar"><use href="#flyFoot"/><use href="#flyHock"/><use href="#flyCalf"/><use href="#flyThigh"/></g>
         <g data-fly="frontFar"><use href="#flyFoot"/><use href="#flyShin"/><use href="#flyShoulder"/></g>
       </g>
-      <path fill="url(#flyBack)" d="M-31 17Q-36-3-28-18Q-19-39 17-34L10-37Q32-37 45-33L41-36Q63-30 84-34L77-37Q108-35 120-41L117-38Q139-48 158-32L164-21Q168 10 159 21L166 17L153 32L157 30Q144 47 127 48L130 52Q121 51 115 45L108 54L104 48Q87 49 75 45L78 49L62 43L65 47Q47 42 39 35L43 40L31 35Q8 32-5 43L-4 37L-17 40L-15 35L-29 40Z"/>
-      <path fill="#ecd3a2" stroke="none" d="M-22-20Q-11-38 15-31L55-29Q101-25 118-42L111-29L117-31Q104-14 96-12L98-18Q78 2 55-4L69-9Q38-7 18-18Q0-24-22-20Z"/>
-      <path fill="#fff8e4" stroke="none" d="M-22-23Q-6-38 29-29Q45-25 75-30Q56-20 35-26L43-21Q8-30 8-26L14-22Q-2-30-22-23Z"/>
-      <path fill="#fffdf3" stroke="none" d="M18 29Q35 28 54 15L48 25Q65 15 79 15L73 20Q83 17 97 5L89 16L102 13L86 29L71 31L77 34Q49 33 37 29L39 33Z"/>
-      <path fill="none" stroke="#c4a978" stroke-width="1.4" d="M48-18Q66-12 82-20M62-13Q81-11 90-18M36-1Q42 3 57 2M42 8L51 7M53 36L71 40M30 17Q36 17 42 13"/>
+      <path fill="url(#flyBack)" d="M-31 16Q-36-5-27-19C-12-36 17-28 33-29L30-31Q43-28 53-30C89-28 108-35 126-44L122-39Q137-48 151-50Q169-45 159-27Q165-1 157 12L162 10Q155 26 146 28L151 27Q138 40 127 40L131 41Q116 43 101 39L99 41L90 37Q64 39 40 31L44 36Q21 27 8 35L7 32Q-9 37-14 40L-13 35Q-18 40-30 41Q-26 35-30 25L-32 31Z"/>
+      <path fill="#f3ddb4" stroke="none" d="M-22-19Q-8-32 28-25C65-22 98-30 118-38L111-29L117-31Q104-14 96-12L98-18Q78 2 55-4L69-9Q38-7 18-18Q0-24-22-19Z"/>
+      <path fill="#fff9e9" stroke="none" d="M-25-16Q-15-33 23-25Q52-21 77-28Q59-18 36-22L43-18Q8-26 5-23L12-18Q-2-26-25-16Z"/>
+      <path fill="#fffdf3" stroke="none" d="M14 24Q35 28 54 12L48 21Q65 15 79 15L73 20Q83 17 97 5L89 16L102 13Q85 38 62 28L67 31Q49 29 37 26L39 29Z"/>
+      <path fill="none" stroke="#cfb58b" stroke-width="1.3" d="M48-18Q66-12 82-20M62-13Q81-11 90-18M36-1Q42 3 57 2M42 8L51 7M53 31L71 34M30 17Q36 17 42 13"/>
       <g data-fly="back"><use href="#flyFoot"/><use href="#flyHock"/><use href="#flyCalf"/><use href="#flyThigh"/></g>
       <g data-fly="front"><use href="#flyFoot"/><use href="#flyShin"/><use href="#flyShoulder"/></g>
-      <path stroke="none" fill="url(#flyCream)" d="M92-17Q99-28 131-43L123-37L151-45L165-13L157 10L160 6L145 23L148 22L128 40L132 29L119 36L126 23L118 27L122 16L117 20L119 8L108 16L109 4L103 10L108-9L93 1L104-16Z"/>
-      <path stroke="none" fill="#d4bf9e" d="M118-25L149-39L162-9L151 17L150 11L137 21L142 6L128 11L134-8L122-1Z"/>
-      <path stroke="none" fill="#fffdf4" d="M124 1L133-9L131 5L139 1L133 20L139 19L122 34L128 20L119 28L124 11L118 13Z"/>
+      <path fill="url(#flyCream)" stroke="none" d="M93-13Q99-28 131-43L123-37L151-45L159-13L154 10L160 6Q155 20 145 22L148 22Q139 36 127 35L132 29L119 36L126 23L118 27L122 16L117 20L119 8L108 16L109 4L103 10L108-9L93 1L104-16Z"/>
+      <path fill="#e1cfb1" stroke="none" d="M117-25L149-39L162-9Q152 8 143 12L147 4L134 13L137 3L126 11L125-5L117 0Z"/>
+      <path fill="#fffdf4" stroke="none" d="M124 1Q127 5 139 1L133 20L139 19L122 34L128 20L119 28L124 11L118 13Z"/>
       <path fill="none" stroke="#bda37f" stroke-width="1.3" d="M103-14L112-19M102-7L108-12M128 19L132 12M128 31L133 26"/>
       <g data-fly="head">
-        <path fill="url(#flyEar)" d="M18-28Q30-43 42-23Q56 6 48 11L39 19L31 11Z"/>
-        <path fill="url(#flyCream)" d="M-38-8Q-36-40-6-40Q18-43 29-32Q41-20 42-8L47 2L38 19L29 28Q23 43 7 41Q-13 38-25 24L-30 25L-29 21L-37 17L-32 16Q-39 7-38-8Z"/>
-        <path fill="#f5deb2" stroke="none" d="M-23-20Q-4-34 5-25Q-9-13-5 12L-17 6L-10 18L-23 13L-23 20L-37 5Z"/>
-        <path fill="#fffef0" stroke="none" d="M-27-28Q-8-42 11-37L6-34Q26-36 37-19L27-24L31-16L20-20L21-8L32 2L12 4L12-8L8-15L10-27L0-23L3-29Q-14-33-27-28Z"/>
-        <path fill="none" stroke="#b69465" d="M-10-17Q-3-21 6-18M26-19Q33-21 37-17"/>
+        <path fill="url(#flyEar)" d="M18-28Q30-37 40-23Q49-10 46 3L48 6Q48 14 42 18L41 15L31 16Z"/>
+        <path fill="url(#flyCream)" d="M-35-9C-37-28-19-43-5-43L-8-45C14-46 30-36 35-23L39-10L43-6L42-4L48 8L33 24C27 34 15 37 5 32L-9 28Q-23 27-27 21L-26 25L-34 19Q-39 8-35-9Z"/>
+        <path fill="#f7e1bc" stroke="none" d="M-23-20Q-4-34 5-25Q-9-13-5 12L-17 6L-10 18L-23 13L-23 20L-35 5Z"/>
+        <path fill="#fffef5" stroke="none" d="M-26-31Q-9-43 9-40L6-38Q27-37 35-17L29-25Q24-25 23-20L24-14L33-6L17 4L10-3L11-15L10-27L0-26L3-30Q-13-33-26-31Z"/>
+        <path fill="none" stroke="#d7ba88" stroke-width="1.5" d="M-10-19Q-1-26 6-20M25-22Q29-25 35-20M9-20Q9-12 14-8M16-38L19-29"/>
         <g data-fly="eyes">
-          <use href="#flyEye" transform="translate(0 -8) rotate(6)"/>
-          <use href="#flyEye" transform="translate(33 -9) scale(-.72 .86)"/>
+          <use href="#flyEye" transform="translate(-1 -12) scale(.93 .91)"/>
+          <use href="#flyEye" transform="translate(30 -14) scale(-.71 .78)"/>
         </g>
-        <path fill="#f6daa6" stroke="none" d="M-10-2L2 2L-8 5L3 10L-12 8L-11 15Q-18 8-10-2"/>
-        <path fill="#2f211e" stroke="#221d1a" d="M-9 11Q1 19 24 11L41 12Q35 25 27 33Q13 43 3 32Q-3 26-9 11Z"/>
-        <path fill="#fff" stroke="none" d="M-4 17L5 19L3 24ZM25 20L29 18L28 24Z"/>
+        <path fill="#f6dfb4" stroke="none" d="M-8-4Q-4 0 0-3L-7 6L2 10L-12 8L-11 15Q-18 8-8-4"/>
+        <path fill="#291c19" stroke="none" d="M-11 6Q-3 15 19 14L43 14Q32 26 26 30Q17 36 6 31Q-6 22-11 6Z"/>
+        <path fill="#fff" stroke="none" d="M-5 15L4 18L2 22ZM30 18L34 16L31 22Z"/>
         <g data-fly="tongue">
-          <path fill="#ef837c" stroke="#af4d51" d="M5 21Q14 17 25 23Q29 36 25 43C21 52 3 50 3 41Z"/>
-          <path fill="#ffb5a4" stroke="none" d="M8 27Q12 25 13 42L16 32L19 27Q23 26 24 40Q19 50 9 43Z"/>
-          <path fill="none" stroke="#c8595b" d="M14 24L14 36"/>
+          <use href="#flyPinkTongue" transform="translate(16 5) scale(.84 .91)"/>
         </g>
-        <path fill="#fff9e8" d="M-11 8Q-2 7 7 0Q21-9 39 0Q48 3 47 11Q46 20 36 19Q28 19 23 14Q13 23 5 19L7 22Q-5 18-11 8"/>
-        <path stroke="#977f66" stroke-width="2" d="M6 11h.5M11 8h.6M12 14h.4M17 12h.2M38 10h.2M41 14h.2"/>
-        <use href="#flyButtonNose" transform="translate(26 3) rotate(-6)"/>
+        <path fill="url(#flyMuzzle)" d="M-10 7Q0 10 5 2L15-6Q26-11 37-6L46-2Q54 3 52 13C51 19 43 24 33 18C23 23 10 22 5 17L7 20Q-6 16-10 7Z"/>
+        <path stroke="#977f66" stroke-width="1.6" d="M9 10h.2M14 6h.2M15 14h.2M20 11h.2M44 11h.2M46 15h.2"/>
+        <use href="#flyButtonNose" transform="translate(34 4) rotate(-5) scale(.99 .96)"/>
         <g data-fly="ear">
-          <path fill="url(#flyEar)" d="M-19-30Q-28-37-37-28Q-44-18-48-12Q-55 2-51 10L-53 15Q-50 19-45 19L-46 21Q-38 25-32 20L-31 23Q-20 19-19 8L-16 11Q-14-4-12-11Q-9-22-14-24"/>
-          <path fill="#fff6dc" stroke="none" d="M-39-22Q-29-36-18-26Q-11-19-20-4L-19-13L-29 5L-27-5L-38 8L-35-5L-44 2L-37-13L-42-10Z"/>
-          <path fill="none" stroke="#c7a472" d="M-17-19Q-20-6-31 6M-32 1L-30-6M-42 12L-45 8M-35-16L-39-8"/>
+          <path fill="url(#flyEar)" d="M-16-29C-27-37-40-21-42-10Q-44 1-47 4L-44 3Q-51 18-42 23L-41 20Q-37 26-28 24L-30 26Q-18 26-14 13Q-16 5-12-7C-10-15-11-23-15-26"/>
+          <path fill="#fff4dc" stroke="none" d="M-36-19Q-30-31-19-27Q-13-21-17-9L-19-17L-24 0Q-25-5-28-7Q-29 1-38 11L-35 0L-41 5L-35-11L-39-8Z"/>
+          <path fill="none" stroke="#ccaa78" stroke-width="1.3" d="M-16-17Q-20-4-27 7M-32 1L-30-6M-42 16L-41 10M-35-16L-39-8M-30 20L-25 15"/>
         </g>
       </g>
     </g>
     <!-- A second, foreshortened set of limbs lets Fly roll onto his back. -->
     <g data-fly="rest">
       <g data-fly="sleepBody">
-      <g data-fly="hindUp">
-        <path fill="url(#flyLeg)" d="M-89 9C-110-7-119-26-123-56L-132-59Q-142-59-142-69Q-139-80-130-79L-107-80Q-98-82-94-66L-71-25Z"/>
-        <path fill="#fffdf3" stroke="none" d="M-104-73L-74-24L-93-37V-32L-111-55L-111-63L-131-65Z"/>
-        <path stroke="#bca581" fill="none" d="M-128-76L-123-72M-135-70L-129-68"/>
-      </g>
-      <g data-fly="frontUp">
-        <path fill="url(#flyLeg)" d="M36-11Q22-42 32-62Q33-86 45-88Q57-89 73-80L89-80Q105-82 105-68Q111-63 102-56Q99-50 86-52L55-63Q59-22 52-9Z"/>
-        <path fill="#fffcee" stroke="none" d="M45-84Q60-83 82-73L95-75L88-70L100-68L91-63L68-66L70-70L45-74L36-50Z"/>
-        <path fill="none" stroke="#ad8a63" d="M80-77L81-68M104-67L95-65M102-59L94-59M55-64Q47-58 52-42"/>
-      </g>
-      <g data-fly="sleepBack">
-        <path fill="url(#flyCream)" d="M-101 26Q-115 18-118 6L-123 10Q-121-11-106-21L-112-23Q-85-52-54-43L-60-49Q-43-48-29-39Q-9-33 10-42L7-45Q19-42 30-45L24-49Q38-52 47-49L41-54Q70-53 77-39L79-44Q99-30 98-16L103-22Q119 9 100 32Q84 50 50 43Q38 50 4 43Q-41 41-53 37Q-82 42-101 26Z"/>
-        <path fill="#efd5a8" stroke="none" d="M-104 23Q-83 28-68 5L-67 13L-44 9L-49 14L-19 18L-29 21L-11 26L-14 20L20 27L30 20L57 22L57 38Q21 46 2 38Q-44 38-61 32Q-93 37-104 23Z"/>
-        <path fill="#fffdf4" stroke="none" d="M-87-35L-45-37L-30-32L-35-29L-11-30L-14-26Q34-45 44-31L32-14L17-21L14 0L6-9L-8-4L-4-10L-27-6L-23-14L-58-16L-52-22L-77-20Z"/>
-        <path fill="none" stroke="#e2bf8c" stroke-width="2.1" d="M-21 7Q-5 12 4 6M-27 21L-13 22M0 12L9 10M-19-20L-9-22M36-32L41-33"/>
-      </g>
-      <g data-fly="pawUp">
-        <path fill="url(#flyBack)" d="M-53 11C-91 35-124 13-127-10Q-135-36-156-41Q-175-43-169-62Q-163-72-150-69Q-132-68-117-47L-104-28Q-79-32-66-22L-60-24L-58-17L-53-20L-54-8L-49-12Q-44-1-53 11Z"/>
-        <path fill="#fffdf1" stroke="none" d="M-154-62Q-141-59-131-44L-104-18L-117-24L-100-8L-106-8L-93 4Q-118-6-127-21L-125-18L-145-48Z"/>
-        <path stroke="none" fill="#584538" d="M-143-60C-148-63-161-56-159-51Q-156-45-141-50Q-136-56-143-60Z"/>
-        <g fill="#4a3a2f" stroke="none"><ellipse cx="-155" cy="-64" rx="4" ry="3"/><ellipse cx="-163" cy="-60" rx="3.3" ry="4"/><circle cx="-165" cy="-51" r="3.3"/></g>
-        <path fill="none" stroke="#c7a576" d="M-102-28Q-95-17-97-9L-90-12M-62-14Q-58-4-66 4M-68-8L-69-1"/>
-      </g>
-      <g data-fly="sleepTail">
-        <path fill="url(#flyBack)" d="M-85 29Q-134 50-170 24C-194 7-188-26-172-42L-177-42L-153-56L-160-56Q-135-68-105-52Q-82-41-63-60L-68-49L-53-55Q-60-43-75-40L-67-40Q-76-33-90-31L-81-28L-107-28L-103-27Q-118-26-133-33Q-156-45-163-23Q-178 8-144 10Q-118 9-107 3"/>
-        <path fill="#f3dfb9" stroke="none" d="M-107 4L-103 10L-95 6L-99 16L-86 10L-84 18L-77 16L-82 27L-106 33L-134 27Z"/>
-        <path fill="#fffdf4" stroke="none" d="M-169-33Q-155-53-123-43L-130-48L-107-41L-110-45Q-97-38-79-48Q-92-31-119-38Q-155-52-169-24Z"/>
-        <path fill="none" stroke="#d3b288" d="M-178-17Q-181 5-153 17M-134 17L-146 19M-164-43Q-144-58-119-47M-112-34L-101-32"/>
-      </g>
+        <g data-fly="hindUp">
+          <path fill="url(#flyLeg)" d="M-89 9C-110-7-119-26-123-56L-132-59Q-142-59-142-69Q-139-80-130-79L-107-80Q-98-82-94-66L-71-25Z"/>
+          <path fill="#fffdf3" stroke="none" d="M-104-73L-74-24L-93-37V-32L-111-55L-111-63L-131-65Z"/>
+          <path stroke="#bca581" fill="none" d="M-128-76L-123-72M-135-70L-129-68"/>
+        </g>
+        <g data-fly="frontUp">
+          <path fill="url(#flyLeg)" d="M36-11Q22-42 32-62Q33-86 45-88Q57-89 73-80L89-80Q105-82 105-68Q111-63 102-56Q99-50 86-52L55-63Q59-22 52-9Z"/>
+          <path fill="#fffcee" stroke="none" d="M45-84Q60-83 82-73L95-75L88-70L100-68L91-63L68-66L70-70L45-74L36-50Z"/>
+          <path fill="none" stroke="#ad8a63" d="M80-77L81-68M104-67L95-65M102-59L94-59M55-64Q47-58 52-42"/>
+        </g>
+        <g data-fly="sleepBack">
+          <path fill="url(#flyCream)" d="M-101 26Q-115 18-118 6L-123 10Q-121-11-106-21L-112-23Q-85-52-54-43L-60-49Q-43-48-29-39Q-9-33 10-42L7-45Q19-42 30-45L24-49Q38-52 47-49L41-54Q70-53 77-39L79-44Q99-30 98-16L103-22Q119 9 100 32Q84 50 50 43Q38 50 4 43Q-41 41-53 37Q-82 42-101 26Z"/>
+          <path fill="#efd5a8" stroke="none" d="M-104 23Q-83 28-68 5L-67 13L-44 9L-49 14L-19 18L-29 21L-11 26L-14 20L20 27L30 20L57 22L57 38Q21 46 2 38Q-44 38-61 32Q-93 37-104 23Z"/>
+          <path fill="#fffdf4" stroke="none" d="M-87-35L-45-37L-30-32L-35-29L-11-30L-14-26Q34-45 44-31L32-14L17-21L14 0L6-9L-8-4L-4-10L-27-6L-23-14L-58-16L-52-22L-77-20Z"/>
+          <path fill="none" stroke="#e2bf8c" stroke-width="2.1" d="M-21 7Q-5 12 4 6M-27 21L-13 22M0 12L9 10M-19-20L-9-22M36-32L41-33"/>
+        </g>
+        <g data-fly="pawUp">
+          <path fill="url(#flyBack)" d="M-53 11C-91 35-124 13-127-10Q-135-36-156-41Q-175-43-169-62Q-163-72-150-69Q-132-68-117-47L-104-28Q-79-32-66-22L-60-24L-58-17L-53-20L-54-8L-49-12Q-44-1-53 11Z"/>
+          <path fill="#fffdf1" stroke="none" d="M-154-62Q-141-59-131-44L-104-18L-117-24L-100-8L-106-8L-93 4Q-118-6-127-21L-125-18L-145-48Z"/>
+          <path stroke="none" fill="#584538" d="M-143-60C-148-63-161-56-159-51Q-156-45-141-50Q-136-56-143-60Z"/>
+          <g fill="#4a3a2f" stroke="none"><ellipse cx="-155" cy="-64" rx="4" ry="3"/><ellipse cx="-163" cy="-60" rx="3.3" ry="4"/><circle cx="-165" cy="-51" r="3.3"/></g>
+          <path fill="none" stroke="#c7a576" d="M-102-28Q-95-17-97-9L-90-12M-62-14Q-58-4-66 4M-68-8L-69-1"/>
+        </g>
+        <g data-fly="sleepTail">
+          <path fill="url(#flyBack)" d="M-85 29Q-134 50-170 24C-194 7-188-26-172-42L-177-42L-153-56L-160-56Q-135-68-105-52Q-82-41-63-60L-68-49L-53-55Q-60-43-75-40L-67-40Q-76-33-90-31L-81-28L-107-28L-103-27Q-118-26-133-33Q-156-45-163-23Q-178 8-144 10Q-118 9-107 3"/>
+          <path fill="#f3dfb9" stroke="none" d="M-107 4L-103 10L-95 6L-99 16L-86 10L-84 18L-77 16L-82 27L-106 33L-134 27Z"/>
+          <path fill="#fffdf4" stroke="none" d="M-169-33Q-155-53-123-43L-130-48L-107-41L-110-45Q-97-38-79-48Q-92-31-119-38Q-155-52-169-24Z"/>
+          <path fill="none" stroke="#d3b288" d="M-178-17Q-181 5-153 17M-134 17L-146 19M-164-43Q-144-58-119-47M-112-34L-101-32"/>
+        </g>
       </g>
       <g data-fly="seated">
         <path fill="url(#flyBack)" d="M-25-30Q-45-22-51 6L-45 3L-50 13L-44 10L-49 20L-42 17L-41 27L-34 25Q-26 41-11 38L-15 41L-3 40L0 45L15 37L15 40Q28 40 36 25L43 32L42 20L47 24L45 13L49 16Q49-27 21-40Z"/>
-        <path fill="#fffdf3" stroke="none" d="M-27-13L-36 11L-28 5L-29 21L-15 14L-15 25L-5 18L4 34L14 12L19 20L24 0L32 10L26-15Z"/>
-        <path fill="url(#flyLeg)" d="M-47 15L-28 12Q-15 22-13 34Q-10 45-31 45Q-51 47-49 38ZM47 15L28 12Q15 22 13 34Q10 45 31 45Q51 47 49 38Z"/>
+        <path fill="#fffdf3" stroke="none" d="M-33-13Q-40 10-28 16L-29 11Q-19 26-8 20L-9 23Q7 36 14 12L19 20L24 0L32 10L26-15Z"/>
+        <path stroke="#d7bb8d" stroke-width="1.4" fill="none" d="M-37-4Q-35 7-29 11M-25 10Q-20 18-13 17M26 16Q35 13 36 3M5 31L10 24"/>
+        <path fill="url(#flyLeg)" d="M-46 17Q-36 14-29 15Q-25 18-19 25Q-9 33-15 41Q-19 46-27 44Q-33 47-38 44Q-46 47-50 38Q-48 24-46 17ZM46 17Q36 14 29 15Q25 18 19 25Q9 33 15 41Q19 46 27 44Q33 47 38 44Q46 47 50 38Q48 24 46 17Z"/>
         <path fill="none" stroke="#b8996a" d="M-37 45L-36 38M-26 45L-27 38M37 45L36 38M26 45L27 38"/>
       </g>
       <g data-fly="sleepHead">
-        <g data-fly="leftFlap">
-          <g id="flyFlap">
-            <path fill="url(#flyEar)" d="M-31-32Q-44-33-54-19Q-67-9-69-18L-70-12L-74-16Q-72 4-57 12Q-61 19-44 24Q-36 29-25 16L-22-9Z"/>
-            <path fill="#fff1d2" stroke="none" d="M-62-9Q-57-10-49-18L-42-10L-37 16L-47 8L-50 14Q-61 6-62-9Z"/>
-            <path fill="none" d="M-63-4L-52 4M-55-12L-47-19" stroke="#d4b481"/>
-          </g>
-        </g>
-        <g data-fly="rightFlap"><use href="#flyFlap" transform="scale(-1 1)"/></g>
-        <path fill="url(#flyCream)" d="M-40-18Q-36-39-15-44L-20-45L-11-46L-13-49Q-3-45 5-47L4-49L17-44Q36-40 41-17L44 0L49 6L45 7L45 14Q39 24 31 30Q24 47 1 44Q-25 44-31 31L-46 17L-44 14L-48 12L-45 8L-48 4L-43 5Z"/>
-        <path fill="#fffef4" stroke="none" d="M-28-30Q-3-47 24-32L14-31L12-18L24-2L43 9L34 16L21 26L-21 26L-28 18L-42 14L-29 8L-37 7L-10-7L-13-21L-9-27Z"/>
-        <path fill="#d8bd93" stroke="none" d="M-32-18Q-30-8-12-12L-19-8L-10-6L-28-6Z M32-18Q30-8 12-12L19-8L10-6L28-6Z"/>
         <g data-fly="grin">
-        <path fill="none" stroke="#36251d" stroke-width="3.7" d="M-29-14Q-23-22-12-15M29-14Q24-22 12-15"/>
-        <path fill="#f3d9ac" stroke="none" d="M-25 26Q-11 38 12 34L24 25Q23 40 1 42Q-19 41-25 26Z"/>
-        <path fill="#211915" stroke="none" d="M-37 11Q-28 8-16 13Q0 21 18 12Q31 9 37 10L32 16Q27 21 23 29Q16 38 0 38Q-18 37-23 29Q-28 19-37 11Z"/>
-        <path fill="#db8375" stroke="none" d="M-18 22Q-3 15 18 22L15 29Q2 33-15 29Z"/>
-        <path fill="#fffef1" stroke="#b99772" stroke-width=".75" d="M-22 16L-18 20L-21 31Q-24 25-22 16 M22 16L18 20L21 31Q24 25 22 16 M-16 23Q-16 20-10 21L-10 27L-13 29Q-16 29-16 23 M-10 21L-4 22L-4 28Q-8 31-10 27Z M-4 22H2V28Q-1 32-4 28Z M2 22L9 21L9 27Q4 32 2 28Z M9 21L15 20L15 27Q12 30 9 27Z"/>
+          <g data-fly="leftFlap">
+            <g id="flyFlap">
+              <path fill="url(#flyEar)" d="M-31-32Q-44-33-54-19Q-67-9-69-18L-70-12L-74-16Q-72 4-57 12Q-61 19-44 24Q-36 29-25 16L-22-9Z"/>
+              <path fill="#fff1d2" stroke="none" d="M-62-9Q-57-10-49-18L-42-10L-37 16L-47 8L-50 14Q-61 6-62-9Z"/>
+              <path fill="none" d="M-63-4L-52 4M-55-12L-47-19" stroke="#d4b481"/>
+            </g>
+          </g>
+          <g data-fly="rightFlap"><use href="#flyFlap" transform="scale(-1 1)"/></g>
+          <path fill="url(#flyCream)" d="M-40-18Q-36-39-15-44L-20-45L-11-46L-13-49Q-3-45 5-47L4-49L17-44Q36-40 41-17L44 0L49 6L45 7L45 14Q39 24 31 30Q24 47 1 44Q-25 44-31 31L-46 17L-44 14L-48 12L-45 8L-48 4L-43 5Z"/>
+          <path fill="#fffef4" stroke="none" d="M-28-30Q-3-47 24-32L14-31L12-18L24-2L43 9L34 16L21 26L-21 26L-28 18L-42 14L-29 8L-37 7L-10-7L-13-21L-9-27Z"/>
+          <path fill="#d8bd93" stroke="none" d="M-32-18Q-30-8-12-12L-19-8L-10-6L-28-6Z M32-18Q30-8 12-12L19-8L10-6L28-6Z"/>
+          <path fill="none" stroke="#36251d" stroke-width="3.7" d="M-29-14Q-23-22-12-15M29-14Q24-22 12-15"/>
+          <path fill="#f3d9ac" stroke="none" d="M-25 26Q-11 38 12 34L24 25Q23 40 1 42Q-19 41-25 26Z"/>
+          <path fill="#211915" stroke="none" d="M-37 11Q-28 8-16 13Q0 21 18 12Q31 9 37 10L32 16Q27 21 23 29Q16 38 0 38Q-18 37-23 29Q-28 19-37 11Z"/>
+          <path fill="#db8375" stroke="none" d="M-18 22Q-3 15 18 22L15 29Q2 33-15 29Z"/>
+          <path fill="#fffef1" stroke="#b99772" stroke-width=".75" d="M-22 16L-18 20L-21 31Q-24 25-22 16 M22 16L18 20L21 31Q24 25 22 16 M-16 23Q-16 20-10 21L-10 27L-13 29Q-16 29-16 23 M-10 21L-4 22L-4 28Q-8 31-10 27Z M-4 22H2V28Q-1 32-4 28Z M2 22L9 21L9 27Q4 32 2 28Z M9 21L15 20L15 27Q12 30 9 27Z"/>
+          <path fill="#fff9e9" stroke="#8c7358" d="M-34 7Q-20-9-4-3L26-3L34 6Q35 12 24 14L27 17Q16 16 11 19Q4 21 0 16Q-7 22-18 17L-26 16L-25 14Q-34 12-34 7Z"/>
+          <path fill="none" stroke="#9c835d" stroke-width="1.7" d="M-20 8h1M-22 4h1M-16 12h1M20 8h-1M22 4h-1M16 12h-1"/>
+          <use href="#flyButtonNose" transform="translate(0 1) scale(1.24 1.24)"/>
         </g>
         <g data-fly="hello">
-          <use href="#flyEye" transform="translate(-19 -15)"/>
-          <use href="#flyEye" transform="translate(19 -15) scale(-1 1)"/>
-          <path fill="#291b19" stroke="none" d="M-37 10L-20 14L-2 17L15 14L37 10Q25 37 0 42Q-25 37-37 10Z"/>
-          <path fill="#ee887b" stroke="#b05d53" d="M-13 25Q0 21 13 25L15 47C15 67-14 65-15 48Z"/>
-          <path fill="#ffb5a9" stroke="none" d="M-9 29L-2 54L8 32L12 49Q8 62-9 55Z"/>
-          <path fill="none" d="M0 26V43" stroke="#ba5c55" stroke-width="2.4"/>
+          <use href="#flyFrontFace"/>
+          <use data-fly="sofaEyes" href="#flyFrontEyes"/>
+          <path fill="#291c19" stroke="none" d="M-30 2Q-22 13-5 12Q13 13 29 2Q20 16 18 24Q13 31 0 32Q-16 32-21 18Z"/>
+          <use href="#flyPinkTongue"/>
+          <use href="#flyFrontMuzzle"/>
         </g>
-        <path fill="#fff9e9" stroke="#8c7358" d="M-34 7Q-20-9-4-3L26-3L34 6Q35 12 24 14L27 17Q16 16 11 19Q4 21 0 16Q-7 22-18 17L-26 16L-25 14Q-34 12-34 7Z"/>
-        <path fill="none" stroke="#9c835d" stroke-width="1.7" d="M-20 8h1M-22 4h1M-16 12h1M20 8h-1M22 4h-1M16 12h-1"/>
-        <use href="#flyButtonNose" transform="translate(0 1) scale(1.24 1.24)"/>
       </g>
-      <g data-fly="fold"><g data-fly="foreFold">
-        <path fill="url(#flyBack)" d="M33 31C3 20 4-22 17-44Q28-62 50-54L73-46Q95-47 92-37Q98-31 88-26Q88-18 68-23L46-31Q51-12 47 4L54-1L48 16L52 15Q43 30 33 31Z"/>
-        <path fill="#fffdf1" stroke="none" d="M23-41L45-46L37-40Q48-36 68-37L61-36L77-29L44-34L37-28L40-20L33-24L35-4L28-15L23 2L22-11L15-9Z"/>
-        <path fill="none" stroke="#ae895e" d="M92-38L83-38M89-28L82-30M75-43L68-36M48-31L39-32M21-28L18-15M28 0L27 15"/>
+      <g data-fly="fold">
+        <g data-fly="foreFold">
+          <path fill="url(#flyBack)" d="M33 31C3 20 4-22 17-44Q28-62 50-54L73-46Q95-47 92-37Q98-31 88-26Q88-18 68-23L46-31Q51-12 47 4L54-1L48 16L52 15Q43 30 33 31Z"/>
+          <path fill="#fffdf1" stroke="none" d="M23-41L45-46L37-40Q48-36 68-37L61-36L77-29L44-34L37-28L40-20L33-24L35-4L28-15L23 2L22-11L15-9Z"/>
+          <path fill="none" stroke="#ae895e" d="M92-38L83-38M89-28L82-30M75-43L68-36M48-31L39-32M21-28L18-15M28 0L27 15"/>
+        </g>
       </g>
     </g>
+    <g data-fly="sit" opacity="0">
+      <g data-fly="sitTail"><use href="#flyLowTail" transform="translate(-43 -29) scale(.93 1)"/></g>
+      <path fill="url(#flyBack)" d="M-29-142Q-49-113-47-70Q-63-12-10-13L26-15Q52-16 47-56Q52-90 25-145Z"/>
+      <use href="#flyHip"/><use href="#flyHip" transform="scale(-1 1)"/>
+      <path fill="#c6a579" stroke="none" d="M-26-26Q-13-67-35-85L8-121L32-87Q13-55 17-20Z"/>
+      <use href="#flySitLeg" transform="translate(-25 0) rotate(4)"/>
+      <use href="#flySitLeg" transform="translate(22 0) scale(-1 1) rotate(4)"/>
+      <path fill="url(#flyBack)" d="M-30-169Q-48-152-46-133L-48-139Q-53-117-45-101L-49-107Q-46-89-36-84L-39-85Q-33-74-19-78L-26-74Q-12-72-9-64L-9-69Q-5-62 1-62L-1-57Q10-59 13-72L14-67Q24-71 27-81L24-74Q38-76 42-91L39-87Q53-104 46-122L49-118Q48-153 27-169Z"/>
+      <path fill="#ebd2a4" stroke="none" d="M-38-150Q-29-104-9-89L-10-98Q-2-79 12-80L9-87Q23-86 34-117L39-113Q43-135 35-151Z"/>
+      <path fill="#fffdf4" stroke="none" d="M-38-136Q-48-109-26-92L-33-93Q-27-82-9-81L-15-84Q-6-85 0-71L2-77L4-67Q9-72 7-84Q17-82 24-91L18-91Q41-109 40-124L32-117L31-137L26-119L21-124Q16-110 8-107L10-115Q2-104-12-106L-11-100Q-20-102-24-119L-28-111Z"/>
+      <path fill="none" stroke="#d0af81" stroke-width="1.45" d="M-40-126Q-42-110-33-103M-29-98Q-23-90-12-91M-1-87L4-80M27-101Q36-108 36-114M12-94L18-101M-12-77Q-3-76-3-71"/>
+      <g data-fly="sitHead" transform="translate(0 -166)">
+        <use href="#flyFrontFace"/>
+        <use data-fly="sitEyes" href="#flyFrontEyes"/>
+        <path fill="#291c19" stroke="none" d="M-30 2Q-22 13-5 12Q13 13 29 2Q20 16 18 24Q13 31 0 32Q-16 32-21 18Z"/>
+        <path fill="#fffcf0" stroke="none" d="M-21 14L-17 17L-17 21ZM22 14L17 17L18 21Z"/>
+        <use data-fly="sitTongue" href="#flyPinkTongue"/>
+        <use href="#flyFrontMuzzle"/>
+      </g>
+    </g>
+
+    <g data-fly="lie" opacity="0">
+      <g data-fly="lieTail"><use href="#flyLowTail" transform="translate(-77 -27) scale(.84 .94)"/></g>
+      <use href="#flyLongPaw" transform="translate(52 -7) scale(.93 1)"/>
+      <path fill="url(#flyBack)" d="M-105-24Q-111-44-99-55L-104-54C-89-76-67-75-45-72L-51-75Q-40-74-26-70L-29-73Q-2-69 19-88Q58-110 78-83L82-85Q102-51 83-27Q65-3 20-8Q-1-5-20-9L-17-7Q-41-15-73-9L-70-13Q-98-11-105-24Z"/>
+      <path fill="#fffdf0" stroke="none" d="M-94-48Q-70-77-43-67L-47-69Q-19-59 7-74L5-69L22-75Q7-52-24-52L-21-56Q-54-46-63-53Z"/>
+      <path fill="url(#flyLeg)" d="M-100-31Q-95-20-58-23L-41-20Q-31-23-25-14Q-20-6-33-6L-71-9Q-91-6-101-20"/>
+      <path fill="url(#flyCream)" d="M-42-48C-36-22-58-17-83-16L-80-14Q-104-12-109-23L-109-19Q-116-29-109-43L-113-40Q-109-64-82-67Q-47-69-42-48Z"/>
+      <path fill="none" stroke="#c5a372" stroke-width="1.5" d="M-94-57Q-70-65-57-55M-108-34L-105-39M-100-43L-92-51M-31-9Q-35-14-39-13M-32-19L-37-19M-32-29L-20-26"/>
+      <use href="#flyLongPaw" transform="translate(-4 0)"/>
+      <path fill="url(#flyCream)" d="M-14-46Q-18-60 0-78L-11-74Q37-119 75-83L81-68Q96-45 85-24L81-29Q73-15 58-19L59-15L32-20L34-17Q-5-20-12-35L-16-33Z"/>
+      <path fill="#edd6ad" stroke="none" d="M0-77Q-10-55 21-30L18-38Q30-25 46-29L40-34Q60-24 74-31L82-41Q92-60 73-84Z"/>
+      <path fill="#fffdf3" stroke="none" d="M-8-64Q-1-74 7-75Q-5-56 14-50L7-50Q17-40 36-42L29-46Q48-36 65-42L58-39Q38-30 21-42L23-38Q6-43 1-52L3-48Q-5-53-4-64Z"/>
+      <path fill="none" stroke="#d0b181" stroke-width="1.4" d="M-8-47Q-7-34 10-29M-3-50L3-42M-10-69L-1-74M17-26L26-24M-34-57Q-24-55-13-60"/>
+      <g data-fly="lieHead" transform="translate(57 -86)">
+        <use href="#flyFrontFace"/>
+        <use data-fly="lieEyes" href="#flyFrontEyes"/>
+        <path data-fly="lieClosed" opacity="0" fill="none" stroke="#382823" stroke-width="3.3" d="M-26-25Q-20-19-11-24M11-24Q20-19 26-25"/>
+        <path fill="none" stroke="#32241c" stroke-width="3.4" d="M-27 9Q-18 23 0 17Q18 23 27 9"/>
+        <use href="#flyFrontMuzzle"/>
+      </g>
     </g>
     <ellipse data-fly="ballShadow" cy="248" rx="19" ry="4.5" stroke="none" fill="url(#flyShade)"/>
     <use data-fly="ball" href="#flyRope"/>

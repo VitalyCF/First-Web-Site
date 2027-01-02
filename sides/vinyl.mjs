@@ -21,7 +21,7 @@ const header = `<header class="mast">
 
 const css = `@font-face{font-family:Inter;src:url(/fonts/Inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
 :root{
-  --paper:#eff5fc;--ink:#172e52;--muted:#53647a;--line:#18345635;--accent:#a73817;
+  --paper:#faf1e3;--ink:#3e312b;--muted:#756056;--line:#633d2842;--accent:#983a1b;
   font-family:Inter,Arial,sans-serif;color-scheme:light;scroll-padding-top:var(--mast-height)
 }
 *{box-sizing:border-box}
@@ -45,7 +45,7 @@ h2{font-size:clamp(24px,2.25vw,34px);letter-spacing:-.058em;font-weight:535;line
 .mast nav a{justify-content:center;width:clamp(106px,8vw,133px);border-radius:32px}
 .mast nav span{display:grid;place-items:center;width:1.75em;height:1.75em;line-height:1;border:1px solid var(--line);font-size:.84em;border-radius:50%;font-weight:650}
 .mast [aria-current]{background:var(--ink);color:white}
-.mast [aria-current] span{background:#f4512c;border-color:transparent}
+.mast [aria-current] span{background:#d3572f;border-color:transparent}
 .return{justify-self:end;min-width:44px;justify-content:center}
 .home-link{white-space:nowrap}
 @media(max-width:620px){
@@ -64,7 +64,7 @@ export function buildVinyl(outDir) {
   const html = readFileSync(new URL('index.html', source), 'utf8')
     .replace(
       '<meta name="theme-color" content="#f7f6f2">',
-      '<meta name="theme-color" content="#eff5fc">\n<meta name="robots" content="noindex,nofollow">',
+      '<meta name="theme-color" content="#faf1e3">\n<meta name="robots" content="noindex,nofollow">',
     )
     .replace('href="/favicon.svg"', 'href="record.svg"')
     .replace('href="/styles.css"', 'href="/sides-media/vinyl.css"')

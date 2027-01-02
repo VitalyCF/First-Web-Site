@@ -28,6 +28,10 @@ Only optimized sleeve assets belong in the site. Keep camera files, personal inv
 
 The same Cloudflare Worker serves a separate public, noindex preview on `sides.kirshchenya.com`. It selects the new portfolio only on that hostname. Use `/` for work, `/life` for personal stories and interests, and `/vinyl/` for the collection. Old anchors and direct article paths work on the preview. Keep editing published material on the original site. The preview exposes neither EmDash nor private journal endpoints. All projects live on Side A at `/projects`. The old `/side-projects` links still resolve. On Side B, Fly opens `/fly` and the third track opens `/books`.
 
+The preview reserves a place for Physics research at `/projects/physics`. When the project is ready, publish it with the slug `physics` in Projects. The next preview import uses the published article in place of the temporary illustration.
+
+Fly's activity order and hold times are in `sides/fly-routine.js`. Motion pauses while Life is hidden, and the same activity resumes after resizing. With reduced motion enabled, Fly stays asleep on the sofa and can still be selected to open his album.
+
 The bookshelf has an independent editor. Use **Manage** on `/books` with the private bookshelf key. Titles, authors, years and notes become public on save, with no build required. The preview Worker stores the shelf and expiring owner session digests under `sides/` in the PHOTOS R2 bucket, outside the public media allowlist. Before the first save, the initial three titles come from the published journal. Edits use conditional writes to prevent silent overwrites between tabs. The owner cookie lasts up to 30 days.
 
 Keep the key in a password manager. To rotate it, generate 32 random bytes, encode them as base64url without padding and store the result privately. Replace only the lowercase hexadecimal SHA-256 digest of that text (without a newline) in `sides/books-owner.js`. Publishing that change also invalidates existing bookshelf sessions. Never commit the key itself.

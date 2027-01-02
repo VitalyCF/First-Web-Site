@@ -14,8 +14,8 @@ cpSync(join(base, 'art'), join(out, 'art'), { recursive: true });
 buildVinyl(out);
 function label(side) {
   const b = side === 'B',
-    fill = b ? '#f8efdc' : '#ff5028',
-    ink = b ? '#122e60' : '#171614';
+    fill = b ? '#ffeecf' : '#ff5028',
+    ink = b ? '#383635' : '#171614';
   return `<svg class="sd-label" viewBox="0 0 300 300" fill="${ink}" font-family="Sides,Arial,sans-serif">
   <circle cx="150" cy="150" r="150" fill="${fill}"/>
   <g stroke="currentColor" stroke-width="1.4" fill="none" opacity=".37"><circle cx="150" cy="150" r="142"/><circle cx="150" cy="150" r="50" opacity=".42"/></g>
@@ -89,7 +89,7 @@ const js = await build({
 });
 const script = js.outputFiles[0];
 writeFileSync(script.path, script.contents);
-const style = ['layout.css', 'main.css', 'scale.css', 'fly.css', 'books.css'].map(read).join('\n');
+const style = ['layout.css', 'main.css', 'scale.css', 'fly.css', 'books.css', 'physics.css'].map(read).join('\n');
 writeFileSync(join(out, 'sides.css'), style);
 writeFileSync(
   join(out, 'portfolio.page'),

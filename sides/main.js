@@ -552,7 +552,7 @@ function mountSides(root, { data, photos, intro: about, records }) {
     reader.replaceChildren();
     stage.hidden = side !== 'B' || !onHome;
     fly.setActive(!stage.hidden);
-    document.querySelector('meta[name=theme-color]').content = side === 'A' ? '#f8f7f3' : '#eff5fc';
+    document.querySelector('meta[name=theme-color]').content = side === 'A' ? '#f8f7f3' : '#faf1e3';
     document.title =
       (onHome
         ? 'Side ' + side + ' · ' + (side === 'A' ? 'Work' : 'Life')

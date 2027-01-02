@@ -43,12 +43,12 @@
   -webkit-tap-highlight-color: transparent;
 }
 #vk-sides[data-side='B'] {
-  --ink: #172e52;
-  --paper: #eff5fc;
-  --soft: #53647a;
-  --line: #18345635;
-  --accent: #f4512c;
-  --rust: #a73817;
+  --ink: #3e312b;
+  --paper: #faf1e3;
+  --soft: #756056;
+  --line: #633d2842;
+  --accent: #d3572f;
+  --rust: #983a1b;
 }
 #vk-sides * {
   box-sizing: border-box;
@@ -347,6 +347,10 @@
   height: 99%;
   inset: 0.5%;
 }
+/* Keep the blue print but let the warm paper show through its highlights. */
+#vk-sides .sd-colour img {
+  filter: sepia(0.33) saturate(0.92);
+}
 #vk-sides .sd-spin {
   display: grid;
   place-items: center;
@@ -364,7 +368,7 @@
 }
 #vk-sides .sd-colour .sd-label {
   width: 22%;
-  color: #122e60;
+  color: #383635;
 }
 #vk-sides.sd-playing[data-side='A'] .sd-black .sd-spin {
   animation: sd-spin 19s linear infinite;
@@ -974,6 +978,8 @@
   height: 44px;
 }
 @media (prefers-reduced-motion: reduce) {
+  body,
+  #vk-sides,
   #vk-sides *,
   #vk-sides *:before,
   #vk-sides *:after {

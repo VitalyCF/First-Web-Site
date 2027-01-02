@@ -4,7 +4,7 @@ body {
   transition: background 0.65s ease;
 }
 body:has(#vk-sides[data-side='B']) {
-  background: #eff5fc;
+  background: #faf1e3;
 }
 #vk-sides .sd-shell {
   min-height: 100svh;

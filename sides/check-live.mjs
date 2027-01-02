@@ -33,6 +33,7 @@ assert.ok(library.records.length >= 121);
 assert.ok(
   library.data.cv.length && library.data.work.length && library.data.projects.length && library.data.life.length,
 );
+assert.equal(library.data.projects.filter(({ id }) => id === 'physics').length, 1);
 const script = html.match(/<script type="module" src="(\/sides-media\/listen-[A-Z0-9]+\.js)"/)[1];
 for (const path of [
   '/life',
@@ -40,6 +41,7 @@ for (const path of [
   '/outside-work',
   '/work-notes',
   '/projects',
+  '/projects/physics',
   '/side-projects',
   '/books',
   '/awards',

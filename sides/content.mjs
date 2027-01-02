@@ -3,6 +3,7 @@ import { DomUtils as dom, parseDocument } from 'htmlparser2';
 import sanitize from 'sanitize-html';
 import media from '../media.json' with { type: 'json' };
 import thumbnails from '../src/content/thumbnails.json' with { type: 'json' };
+import { physicsProject } from './physics.js';
 
 const origin = 'https://kirshchenya.com';
 const sections = { work: 'work-notes', life: 'outside-work', projects: 'projects' };
@@ -151,6 +152,9 @@ export async function loadContent({ live = process.env.SIDES_LIVE === '1' } = {}
   Object.entries(sections).forEach(([key, name], i) => {
     data[key] = stories(pages[i], name, photos);
   });
+  // Preview only. A published project with this slug replaces the placeholder
+  // in its editorial position without changing any shared links.
+  if (!data.projects.some(({ id }) => id === physicsProject.id)) data.projects.push(physicsProject);
   data.cv = roles.map(experience);
   data.awards = awards(roles);
 
