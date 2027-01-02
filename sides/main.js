@@ -264,7 +264,7 @@ function mountSides(root, { data, photos, intro: about, records }) {
     intro.querySelector('p').textContent =
       side === 'A'
         ? 'I lead a sales team at Cloudflare in Amsterdam. Here’s what I’m learning along the way.'
-        : 'I collect records with Anna, play guitar and share a sofa with Fly, our golden retriever.';
+        : 'I collect records with Anna, play guitar and share a sofa with Fly.';
     tracks.replaceChildren();
     tracks.setAttribute('aria-label', 'Side ' + side + ' tracks');
     sides[side].forEach((id, i) => {
